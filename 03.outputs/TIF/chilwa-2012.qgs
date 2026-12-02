@@ -35,36 +35,36 @@
     <customproperties>
       <Option/>
     </customproperties>
-    <layer-tree-group name="Random forest 2012" expanded="0" checked="Qt::Unchecked" groupLayer="">
+    <layer-tree-group name="Class maps 2012" expanded="0" checked="Qt::Unchecked" groupLayer="">
       <customproperties>
         <Option/>
       </customproperties>
-      <layer-tree-layer source="forest_2012/2012-02-20_class.tif" legend_exp="" name="Classes 2012-02-20" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_02_20_fa276362_9dc8_428d_b04e_8ad46794f784">
+      <layer-tree-layer source="class_2012/2012-02-20_class.tif" legend_exp="" name="Classes 2012-02-20" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_02_20_fa276362_9dc8_428d_b04e_8ad46794f784">
         <customproperties>
           <Option/>
         </customproperties>
       </layer-tree-layer>
-      <layer-tree-layer source="forest_2012/2012-02-22_class.tif" legend_exp="" name="Classes 2012-02-22" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_02_22_b2de1332_4346_4c89_9176_ab2890866b42">
+      <layer-tree-layer source="class_2012/2012-02-22_class.tif" legend_exp="" name="Classes 2012-02-22" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_02_22_b2de1332_4346_4c89_9176_ab2890866b42">
         <customproperties>
           <Option/>
         </customproperties>
       </layer-tree-layer>
-      <layer-tree-layer source="forest_2012/2012-03-29_class.tif" legend_exp="" name="Classes 2012-03-29" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_03_29_f8f24012_4853_4386_bcaf_cff04a5fa139">
+      <layer-tree-layer source="class_2012/2012-03-29_class.tif" legend_exp="" name="Classes 2012-03-29" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_03_29_f8f24012_4853_4386_bcaf_cff04a5fa139">
         <customproperties>
           <Option/>
         </customproperties>
       </layer-tree-layer>
-      <layer-tree-layer source="forest_2012/2012-04-19_class.tif" legend_exp="" name="Classes 2012-04-19" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_04_19_378f5827_10cf_4e7f_9177_08c057d5e366">
+      <layer-tree-layer source="class_2012/2012-04-19_class.tif" legend_exp="" name="Classes 2012-04-19" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_04_19_378f5827_10cf_4e7f_9177_08c057d5e366">
         <customproperties>
           <Option/>
         </customproperties>
       </layer-tree-layer>
-      <layer-tree-layer source="forest_2012/2012-05-20_class.tif" legend_exp="" name="Classes 2012-05-20" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_05_20_191ed912_2899_4a5f_94c5_9a52663b7995">
+      <layer-tree-layer source="class_2012/2012-05-20_class.tif" legend_exp="" name="Classes 2012-05-20" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_05_20_191ed912_2899_4a5f_94c5_9a52663b7995">
         <customproperties>
           <Option/>
         </customproperties>
       </layer-tree-layer>
-      <layer-tree-layer source="forest_2012/2012-09-26_class.tif" legend_exp="" name="Classes 2012-09-26" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_09_26_b9e08e15_6ccc_4bdb_a46a_8c0adbe39e96">
+      <layer-tree-layer source="class_2012/2012-09-26_class.tif" legend_exp="" name="Classes 2012-09-26" expanded="1" checked="Qt::Unchecked" patch_size="-1,-1" legend_split_behavior="0" providerKey="gdal" id="Classes_2012_09_26_b9e08e15_6ccc_4bdb_a46a_8c0adbe39e96">
         <customproperties>
           <Option/>
         </customproperties>
@@ -2176,7 +2176,7 @@
         <ymax>-15.0479300033547414</ymax>
       </wgs84extent>
       <id>Classes_2012_02_20_fa276362_9dc8_428d_b04e_8ad46794f784</id>
-      <datasource>forest_2012/2012-02-20_class.tif</datasource>
+      <datasource>class_2012/2012-02-20_class.tif</datasource>
       <layername>Classes 2012-02-20</layername>
       <srs>
         <spatialrefsys nativeFormat="Wkt">
@@ -2381,7 +2381,7 @@
         <ymax>-15.0479300033547414</ymax>
       </wgs84extent>
       <id>Classes_2012_02_22_b2de1332_4346_4c89_9176_ab2890866b42</id>
-      <datasource>forest_2012/2012-02-22_class.tif</datasource>
+      <datasource>class_2012/2012-02-22_class.tif</datasource>
       <layername>Classes 2012-02-22</layername>
       <srs>
         <spatialrefsys nativeFormat="Wkt">
@@ -2586,7 +2586,7 @@
         <ymax>-15.0479300033547414</ymax>
       </wgs84extent>
       <id>Classes_2012_03_29_f8f24012_4853_4386_bcaf_cff04a5fa139</id>
-      <datasource>forest_2012/2012-03-29_class.tif</datasource>
+      <datasource>class_2012/2012-03-29_class.tif</datasource>
       <layername>Classes 2012-03-29</layername>
       <srs>
         <spatialrefsys nativeFormat="Wkt">
@@ -2791,7 +2791,7 @@
         <ymax>-15.0479300033547414</ymax>
       </wgs84extent>
       <id>Classes_2012_04_19_378f5827_10cf_4e7f_9177_08c057d5e366</id>
-      <datasource>forest_2012/2012-04-19_class.tif</datasource>
+      <datasource>class_2012/2012-04-19_class.tif</datasource>
       <layername>Classes 2012-04-19</layername>
       <srs>
         <spatialrefsys nativeFormat="Wkt">
@@ -2996,7 +2996,7 @@
         <ymax>-15.0479300033547414</ymax>
       </wgs84extent>
       <id>Classes_2012_05_20_191ed912_2899_4a5f_94c5_9a52663b7995</id>
-      <datasource>forest_2012/2012-05-20_class.tif</datasource>
+      <datasource>class_2012/2012-05-20_class.tif</datasource>
       <layername>Classes 2012-05-20</layername>
       <srs>
         <spatialrefsys nativeFormat="Wkt">
@@ -3201,7 +3201,7 @@
         <ymax>-15.0479300033547414</ymax>
       </wgs84extent>
       <id>Classes_2012_09_26_b9e08e15_6ccc_4bdb_a46a_8c0adbe39e96</id>
-      <datasource>forest_2012/2012-09-26_class.tif</datasource>
+      <datasource>class_2012/2012-09-26_class.tif</datasource>
       <layername>Classes 2012-09-26</layername>
       <srs>
         <spatialrefsys nativeFormat="Wkt">
