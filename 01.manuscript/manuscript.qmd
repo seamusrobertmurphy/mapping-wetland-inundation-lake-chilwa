@@ -1940,6 +1940,53 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_fill.csv
 }
 ```
 
+```{r chilwa-candidates-top}
+#| echo: true
+#| eval: true
+#| output: false
+if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_top.csv")) {
+  need <- dplyr::tibble(date = c("2012-02-20", "2012-02-22", "2012-03-29", "2012-09-26", "2012-02-22", "2012-04-19", "2012-09-26"), code = c(4L, 4L, 4L, 3L, 1L, 1L, 1L), k = c(8, 4, 12, 4, 4, 4, 4))
+  # Every candidate already labelled, kept 500 m away so a new candidate never sits beside an earlier one
+  old <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_select = c(id, x, y), show_col_types = FALSE))) |> dplyr::semi_join(readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_labels.csv", col_types = "cic"), by = "id")
+  Lm <- lapply(setNames(unique(need$date), unique(need$date)), layers)
+  set.seed(2019)
+  more <- dplyr::bind_rows(lapply(seq_len(nrow(need)), function(i) {
+    L <- Lm[[need$date[i]]]
+    tw <- terra::values(L$to_water, mat = FALSE)
+    cells <- which(terra::values(zone(L, need$code[i]) & L$valid, mat = FALSE) %in% TRUE & tw <= 1500)
+    xy <- terra::xyFromCell(L$rgb, cells)
+    rel <- sapply(seq_len(nrow(areas)), function(a) sqrt((xy[, 1] - centres[a, 1])^2 + (xy[, 2] - centres[a, 2])^2) / (areas$km[a] * 1000))
+    home <- apply(rel, 1, function(r) if (min(r) <= 1) which.min(r) else 0L)
+    dplyr::bind_rows(lapply(1:4, function(a) {
+      k <- cells[home == a & (a != 2 | tw[cells] <= 1000)]; k <- k[sample.int(length(k), min(length(k), 400))]
+      kxy <- terra::xyFromCell(L$rgb, k); ok <- integer(0)
+      for (j in seq_along(k)) if (min(sqrt((old$x - kxy[j, 1])^2 + (old$y - kxy[j, 2])^2)) >= 500 && (!length(ok) || min(sqrt((kxy[ok, 1] - kxy[j, 1])^2 + (kxy[ok, 2] - kxy[j, 2])^2)) >= 500)) ok <- c(ok, j)
+      k <- k[head(ok, need$k[i])]
+      dplyr::tibble(date = need$date[i], area = a, zone = need$code[i], cell = k, x = terra::xFromCell(L$rgb, k), y = terra::yFromCell(L$rgb, k), mndwi = terra::values(L$m)[k], to_water = tw[k])
+    }))
+  })) |> dplyr::arrange(area, zone, date) |> dplyr::mutate(id = sprintf("A%d-%03d", area, 400 + dplyr::row_number()), .by = area)
+  q <- lapply(Lm, function(L) sapply(1:3, function(k) stats::quantile(terra::values(L$rgb[[k]]), c(0.02, 0.98), na.rm = TRUE)))
+  for (d in unique(more$date)) {
+    p <- dplyr::filter(more, date == d); L <- Lm[[d]]
+    png(sprintf("03.outputs/PNG/training_points_chilwa/top_%s.png", d), width = 8 * 190, height = ceiling(nrow(p) / 8) * 205)
+    par(mfrow = c(ceiling(nrow(p) / 8), 8), mar = c(0.2, 0.2, 1.4, 0.2))
+    for (i in seq_len(nrow(p))) {
+      rc <- terra::rowColFromCell(L$rgb, p$cell[i])
+      A <- terra::as.array(L$rgb[max(1, rc[1] - 40):min(terra::nrow(L$rgb), rc[1] + 39), max(1, rc[2] - 40):min(terra::ncol(L$rgb), rc[2] + 39), drop = FALSE])
+      for (k in 1:3) A[, , k] <- pmin(pmax((A[, , k] - q[[d]][1, k]) / (q[[d]][2, k] - q[[d]][1, k]), 0), 1)
+      A[is.na(A)] <- 0
+      plot.new(); plot.window(c(0, 80), c(0, 80), asp = 1)
+      rasterImage(as.raster(A), 0, 0, 80, 80, interpolate = FALSE)
+      rect(38.5, 38.5, 41.5, 41.5, border = "red", lwd = 1.6); segments(c(40, 40, 30, 44), c(30, 44, 40, 40), c(40, 40, 36, 50), c(36, 50, 40, 40), col = "red", lwd = 1.2)
+      title(sprintf("%s %s %s", p$id[i], c("OW", "FV", "DV", "BS")[p$zone[i]], format(as.Date(d), "%d %b")), cex.main = 1.05, line = 0.3)
+    }
+    dev.off()
+  }
+  ll <- terra::geom(terra::project(terra::vect(as.data.frame(more), geom = c("x", "y"), crs = "EPSG:32736"), "EPSG:4326"))
+  more |> dplyr::mutate(lon = round(ll[, "x"], 6), lat = round(ll[, "y"], 6)) |> dplyr::select(id, date, area, zone, lon, lat, x, y, mndwi, to_water) |> readr::write_csv("03.outputs/CSV/training_points_chilwa_2012_candidates_top.csv")
+}
+```
+
 ```{r chilwa-points}
 #| echo: true
 #| eval: true
@@ -1976,6 +2023,14 @@ if (!file.exists("03.outputs/SHP/training_points_chilwa_2012.shp")) {
   review <- c("1053" = 3L, "1201" = 2L, "2017" = 3L, "2202" = 2L, "3003" = 2L, "3224" = 2L, "6025" = 2L, "2031" = NA, "3240" = NA, "1008" = NA, "1016" = NA, "1036" = NA, "3027" = NA, "3229" = NA, "3236" = NA)
   pts <- dplyr::filter(lab, id %in% picked) |> dplyr::transmute(cand = id, id = area * 1000L + as.integer(sub(".*-", "", cand)), area, date = as.Date(date), code, class = c("open water", "flooded vegetation", "dry vegetation", "bare soil")[code], feature, lon, lat) |> dplyr::relocate(id)
   pts <- pts |> dplyr::mutate(code = dplyr::if_else(as.character(id) %in% names(review), review[as.character(id)], code)) |> dplyr::filter(!is.na(code)) |> dplyr::mutate(class = c("open water", "flooded vegetation", "dry vegetation", "bare soil")[code])
+  # Class and date cells below six points topped up, spare labelled points first and then the chilwa-candidates-top draw, kept 500 m from every other point, with areas 2 and 6 taken only from draws held near the water
+  pool <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill", "_top"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_types = readr::cols(date = "c", area = "i", .default = "?")) |> dplyr::mutate(src = f))) |> dplyr::inner_join(readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_labels.csv", col_types = "cic"), by = "id") |> dplyr::mutate(num = area * 1000L + as.integer(sub(".*-", "", id))) |> dplyr::filter(!id %in% pts$cand, !num %in% as.integer(names(review)), !id %in% names(moves), !area %in% c(2, 6) | dplyr::coalesce(to_water, Inf) <= 1000) |> dplyr::mutate(r = dplyr::row_number(), .by = c(src, area, date, code)) |> dplyr::arrange(src == "_top", r, area)
+  short <- tidyr::expand_grid(date = dates, code = 1:4) |> dplyr::left_join(dplyr::count(pts, date = as.character(date), code), by = c("date", "code")) |> dplyr::mutate(n = 6L - dplyr::coalesce(n, 0L)) |> dplyr::filter(n > 0)
+  xy <- terra::crds(terra::project(terra::vect(as.data.frame(pts), geom = c("lon", "lat"), crs = "EPSG:4326"), "EPSG:32736"))
+  for (i in seq_len(nrow(short))) {
+    p <- dplyr::filter(pool, date == short$date[i], code == short$code[i]); got <- 0
+    for (j in seq_len(nrow(p))) if (got < short$n[i] && min(sqrt((xy[, 1] - p$x[j])^2 + (xy[, 2] - p$y[j])^2)) >= 500) { pts <- dplyr::bind_rows(pts, dplyr::transmute(p[j, ], cand = id, id = num, area, date = as.Date(date), code, class = c("open water", "flooded vegetation", "dry vegetation", "bare soil")[code], feature, lon, lat)); xy <- rbind(xy, c(p$x[j], p$y[j])); got <- got + 1 }
+  }
   readr::write_csv(pts, "03.outputs/CSV/training_points_chilwa_2012.csv")
   sf::st_write(sf::st_as_sf(dplyr::select(pts, id, date, code, class, feature, lon, lat), coords = c("lon", "lat"), crs = 4326), "03.outputs/SHP/training_points_chilwa_2012.shp", quiet = TRUE)
 }

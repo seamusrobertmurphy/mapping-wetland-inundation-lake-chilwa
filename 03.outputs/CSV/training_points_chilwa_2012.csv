@@ -136,3 +136,19 @@ id,cand,area,date,code,class,feature,lon,lat
 3327,A3-327,3,2012-03-29,4,bare soil,bare sandy shore,35.553175,-15.275625
 3328,A3-328,3,2012-03-29,4,bare soil,bare sandy shore,35.563176,-15.260064
 3333,A3-333,3,2012-04-19,4,bare soil,bare sandy shore,35.554347,-15.280219
+1202,A1-202,1,2012-02-20,3,dry vegetation,dense vegetation on dry ground,35.752395,-15.533654
+2416,A2-416,2,2012-02-20,4,bare soil,bare sandy ground,35.86763,-15.408776
+2418,A2-418,2,2012-02-20,4,bare soil,bare sandy shore,35.826706,-15.418513
+3006,A3-006,3,2012-02-22,1,open water,open water among reed clumps,35.581571,-15.303347
+5010,A5-010,5,2012-02-22,1,open water,open water beside a reed island,35.653073,-15.183279
+3320,A3-320,3,2012-02-22,4,bare soil,bare cultivated ground,35.521618,-15.309723
+2419,A2-419,2,2012-02-22,4,bare soil,bare sandy ground,35.853624,-15.446616
+3326,A3-326,3,2012-03-29,4,bare soil,bare sandy shore,35.559092,-15.268647
+1011,A1-011,1,2012-04-19,1,open water,open lake,35.742214,-15.492867
+3010,A3-010,3,2012-04-19,1,open water,open lake,35.551427,-15.350169
+1012,A1-012,1,2012-04-19,1,open water,open lake,35.737292,-15.511624
+3016,A3-016,3,2012-09-26,1,open water,open water beside the reed fringe,35.558239,-15.301854
+5026,A5-026,5,2012-09-26,1,open water,open lake,35.618385,-15.232599
+5028,A5-028,5,2012-09-26,1,open water,open water beside a reed island,35.653724,-15.201834
+1047,A1-047,1,2012-09-26,3,dry vegetation,green vegetation on dry ground,35.661037,-15.514588
+1413,A1-413,1,2012-09-26,3,dry vegetation,grassland,35.682423,-15.493465
