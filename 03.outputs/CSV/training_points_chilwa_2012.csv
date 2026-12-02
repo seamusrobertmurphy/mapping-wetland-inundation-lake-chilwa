@@ -1,7 +1,7 @@
 id,cand,area,date,code,class,feature,lon,lat
 1002,A1-002,1,2012-02-20,1,open water,open lake,35.737244,-15.497399
 1007,A1-007,1,2012-03-29,1,open water,open lake,35.684655,-15.482328
-1008,A1-008,1,2012-03-29,1,open water,open lake,35.691832,-15.497144
+1008,A1-008,1,2012-03-29,2,flooded vegetation,open lake,35.691832,-15.497144
 1010,A1-010,1,2012-04-19,1,open water,open lake,35.752218,-15.488678
 1014,A1-014,1,2012-05-20,1,open water,open water beside the shore,35.675153,-15.460495
 1016,A1-016,1,2012-09-26,1,open water,open water beside the reed fringe,35.677035,-15.46562
@@ -17,7 +17,7 @@ id,cand,area,date,code,class,feature,lon,lat
 1041,A1-041,1,2012-03-29,3,dry vegetation,green cropland,35.663243,-15.468632
 1043,A1-043,1,2012-04-19,3,dry vegetation,green cropland,35.700106,-15.54243
 1044,A1-044,1,2012-04-19,3,dry vegetation,green cropland,35.665267,-15.484866
-1053,A1-053,1,2012-03-29,4,bare soil,bare cultivated ground,35.660731,-15.468797
+1053,A1-053,1,2012-03-29,3,dry vegetation,bare cultivated ground,35.660731,-15.468797
 1056,A1-056,1,2012-04-19,4,bare soil,bare cultivated ground,35.685648,-15.515916
 1059,A1-059,1,2012-09-26,4,bare soil,bare dry ground,35.63682,-15.522195
 2002,A2-002,2,2012-02-20,1,open water,open water beside the reed fringe,35.83344,-15.431026
@@ -26,15 +26,14 @@ id,cand,area,date,code,class,feature,lon,lat
 2011,A2-011,2,2012-05-20,1,open water,open lake,35.827676,-15.428254
 2012,A2-012,2,2012-05-20,1,open water,open lake,35.844824,-15.395251
 2014,A2-014,2,2012-09-26,1,open water,open lake,35.831246,-15.403147
-2017,A2-017,2,2012-02-20,2,flooded vegetation,reed marsh near open water,35.858734,-15.442351
+2017,A2-017,2,2012-02-20,3,dry vegetation,reed marsh near open water,35.858734,-15.442351
 2020,A2-020,2,2012-02-22,2,flooded vegetation,reed fringe at the open-water edge,35.839345,-15.43393
 2021,A2-021,2,2012-02-22,2,flooded vegetation,reed marsh at the open-water edge,35.843729,-15.407187
 2024,A2-024,2,2012-04-19,2,flooded vegetation,reed clumps standing in water,35.821393,-15.418038
 2027,A2-027,2,2012-05-20,2,flooded vegetation,reed clumps standing in water,35.821834,-15.419658
-2031,A2-031,2,2012-09-26,2,flooded vegetation,reed marsh at the open-water edge,35.836096,-15.410671
 2051,A2-051,2,2012-04-19,4,bare soil,bare ground,35.84226,-15.422378
 2056,A2-056,2,2012-09-26,4,bare soil,bare dry ground,35.84806,-15.438018
-3003,A3-003,3,2012-02-20,1,open water,open water among reed clumps,35.568615,-15.294147
+3003,A3-003,3,2012-02-20,2,flooded vegetation,open water among reed clumps,35.568615,-15.294147
 3007,A3-007,3,2012-03-29,1,open water,open lake,35.55429,-15.355963
 3008,A3-008,3,2012-03-29,1,open water,open lake,35.571193,-15.322301
 3009,A3-009,3,2012-03-29,1,open water,open water beside the reed fringe,35.556211,-15.307297
@@ -44,7 +43,7 @@ id,cand,area,date,code,class,feature,lon,lat
 3022,A3-022,3,2012-02-20,2,flooded vegetation,reed marsh near open water,35.58216,-15.260253
 3023,A3-023,3,2012-02-22,2,flooded vegetation,reed marsh near open water,35.594127,-15.280032
 3026,A3-026,3,2012-02-22,2,flooded vegetation,reed clumps standing in water,35.579532,-15.296461
-3027,A3-027,3,2012-03-29,2,flooded vegetation,reed fringe at the open-water edge,35.543695,-15.322887
+3027,A3-027,3,2012-03-29,3,dry vegetation,reed fringe at the open-water edge,35.543695,-15.322887
 3028,A3-028,3,2012-03-29,2,flooded vegetation,reed marsh at the open-water edge,35.569739,-15.248878
 3029,A3-029,3,2012-03-29,2,flooded vegetation,emergent vegetation patch in open water,35.568144,-15.255401
 3035,A3-035,3,2012-05-20,2,flooded vegetation,reed clumps standing in water,35.59929,-15.313846
@@ -105,12 +104,12 @@ id,cand,area,date,code,class,feature,lon,lat
 5054,A5-054,5,2012-05-20,2,flooded vegetation,floating reed island in open water,35.679779,-15.176866
 5055,A5-055,5,2012-05-20,2,flooded vegetation,reed clumps standing in water,35.682705,-15.154476
 5056,A5-056,5,2012-09-26,2,flooded vegetation,floating reed island in open water,35.656842,-15.127549
-6025,A6-025,6,2012-04-19,3,dry vegetation,green cropland,35.528677,-15.164521
+6025,A6-025,6,2012-04-19,2,flooded vegetation,green cropland,35.528677,-15.164521
 6036,A6-036,6,2012-09-26,4,bare soil,bare dry ground,35.527152,-15.165352
 1101,A1-101,1,2012-02-22,3,dry vegetation,dense vegetation on dry ground,35.705602,-15.567291
 1105,A1-105,1,2012-02-22,4,bare soil,bare cultivated ground,35.665167,-15.520635
 3112,A3-112,3,2012-05-20,4,bare soil,bare ground,35.564232,-15.369669
-1201,A1-201,1,2012-02-20,3,dry vegetation,dense vegetation on dry ground,35.706351,-15.549804
+1201,A1-201,1,2012-02-20,2,flooded vegetation,dense vegetation on dry ground,35.706351,-15.549804
 1206,A1-206,1,2012-02-22,3,dry vegetation,green cropland,35.668141,-15.46925
 1211,A1-211,1,2012-03-29,3,dry vegetation,green cropland,35.673939,-15.485574
 1212,A1-212,1,2012-03-29,3,dry vegetation,green cropland,35.654686,-15.498677
@@ -121,17 +120,16 @@ id,cand,area,date,code,class,feature,lon,lat
 1223,A1-223,1,2012-09-26,3,dry vegetation,grassland,35.65158,-15.507115
 1226,A1-226,1,2012-02-20,4,bare soil,bare cultivated ground,35.656576,-15.526294
 1247,A1-247,1,2012-05-20,4,bare soil,bare cultivated ground,35.669825,-15.480746
-2202,A2-202,2,2012-02-20,3,dry vegetation,dense vegetation on dry ground,35.85201,-15.451108
+2202,A2-202,2,2012-02-20,2,flooded vegetation,dense vegetation on dry ground,35.85201,-15.451108
 2225,A2-225,2,2012-02-20,4,bare soil,bare sandy ground,35.843577,-15.416536
 2235,A2-235,2,2012-04-19,4,bare soil,bare sandy ground,35.83578,-15.418261
 3212,A3-212,3,2012-03-29,3,dry vegetation,grassland,35.515249,-15.279171
 3213,A3-213,3,2012-03-29,3,dry vegetation,grassland,35.516005,-15.307347
 3217,A3-217,3,2012-05-20,3,dry vegetation,grassland,35.553758,-15.369654
-3224,A3-224,3,2012-09-26,3,dry vegetation,dense vegetation on dry ground,35.534421,-15.329496
+3224,A3-224,3,2012-09-26,2,flooded vegetation,dense vegetation on dry ground,35.534421,-15.329496
 3229,A3-229,3,2012-02-20,4,bare soil,bare cultivated ground,35.521481,-15.309995
 3232,A3-232,3,2012-02-22,4,bare soil,bare ground,35.511321,-15.289242
-3236,A3-236,3,2012-03-29,4,bare soil,bare ground,35.578025,-15.2874
-3240,A3-240,3,2012-03-29,4,bare soil,bare sandy shore,35.559506,-15.268236
+3236,A3-236,3,2012-03-29,3,dry vegetation,bare ground,35.578025,-15.2874
 4201,A4-201,4,2012-02-20,3,dry vegetation,dense vegetation on dry ground,35.602532,-15.338875
 4211,A4-211,4,2012-05-20,3,dry vegetation,dense vegetation on dry ground,35.620752,-15.333242
 1301,A1-301,1,2012-09-26,3,dry vegetation,grassland,35.655552,-15.511809

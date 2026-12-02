@@ -1972,7 +1972,10 @@ if (!file.exists("03.outputs/SHP/training_points_chilwa_2012.shp")) {
     for (j in seq_len(nrow(pool))) if (got < need$n[i] && min(sqrt((xy[, 1] - pool$x[j])^2 + (xy[, 2] - pool$y[j])^2)) >= 500) { picked <- c(picked, pool$id[j]); xy <- rbind(xy, c(pool$x[j], pool$y[j])); got <- got + 1 }
   }
   lab <- dplyr::bind_rows(lab, dplyr::select(more, -to_water, -src))
+  # Twelve points flagged by the diagnostics were reviewed on the 15 m image, ten relabelled to the code given and two dropped
+  review <- c("1008" = 2L, "1053" = 3L, "1201" = 2L, "2017" = 3L, "2202" = 2L, "3003" = 2L, "3027" = 3L, "3224" = 2L, "3236" = 3L, "6025" = 2L, "2031" = NA, "3240" = NA)
   pts <- dplyr::filter(lab, id %in% picked) |> dplyr::transmute(cand = id, id = area * 1000L + as.integer(sub(".*-", "", cand)), area, date = as.Date(date), code, class = c("open water", "flooded vegetation", "dry vegetation", "bare soil")[code], feature, lon, lat) |> dplyr::relocate(id)
+  pts <- pts |> dplyr::mutate(code = dplyr::if_else(as.character(id) %in% names(review), review[as.character(id)], code)) |> dplyr::filter(!is.na(code)) |> dplyr::mutate(class = c("open water", "flooded vegetation", "dry vegetation", "bare soil")[code])
   readr::write_csv(pts, "03.outputs/CSV/training_points_chilwa_2012.csv")
   sf::st_write(sf::st_as_sf(dplyr::select(pts, id, date, code, class, feature, lon, lat), coords = c("lon", "lat"), crs = 4326), "03.outputs/SHP/training_points_chilwa_2012.shp", quiet = TRUE)
 }
