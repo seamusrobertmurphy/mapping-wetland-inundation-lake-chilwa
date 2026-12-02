@@ -11,38 +11,35 @@ author:
     email: laurenkbnks@gmail.com
 abstract: > 
   Surface water and open water are treated as synonyms across the wetland
-  literature, so every surface water record reports only the fraction of water
-  lying open to the sky, and where a reed belt holds much of the standing water
-  that is a measurement of the wrong quantity. Few studies measure the vegetated
+  literature, so surface water records report only the water lying open to the
+  sky. Where a reed belt holds much of the standing water, that is a
+  measurement of the wrong quantity. Few studies have measured the vegetated
   fraction directly, because no optical sensor resolves water beneath a stand
-  and the reference labels cannot be collected from above. This study built a
-  sixteen-day record of inundated area for the Lake Chilwa basin, a shallow
-  endorheic lake in southern Malawi that recedes and refills across roughly
-  fifteen years, spanning forty-one years from 1984 to 2024 (936 steps, 8,752
-  km2, 562 of them carrying a direct observation). Water area measured by
-  Landsat and by the Moderate Resolution Imaging Spectroradiometer was combined
-  in a state-space model, a statistical model that updated its estimate of the
-  lake at each sixteen-day step as observations arrived and gave the uncertainty
-  of every estimate. The design followed a published pixel-by-pixel method for
-  combining the two satellites but was applied to the water area of the whole
-  basin, and it filled the seventeen months from October 2011 to March 2013 when
-  the only Landsat satellite over the basin, Landsat 7, recorded images with
-  strips of missing data. Water standing within vegetation was measured from the
-  horizontally polarised double bounce recorded by Envisat Advanced Synthetic
-  Aperture Radar in 2011 and 2012 and by ALOS Phased Array L-band Synthetic
-  Aperture Radar. Open water averaged 1,187 km2 and ranged from 48 km2
-  to 2,010 km2, and water within vegetation averaged 130 km2, a tenth of the
-  combined footprint and a fifth of it on the 22 February 2012 radar date rather
-  than the majority that the framing anticipated. The deepest drawdown of the
-  satellite era fell in 2018, whose seasonal minimum of 48 km2 approached
-  desiccation, against 530 km2 in the 1995 recession and 925 km2 in 2012, so an
-  annual record built on composites had missed the largest event it contained.
-  Credible intervals averaged 873 km2 before 2000, where Landsat supplies about
-  four usable observations a year, against 98 km2 from 2015, which states rather
-  than conceals how much of the early record is measured. Reporting inundation
-  at the interval a lake actually moves, with the uncertainty that the archive
-  earns, changes which years read as recessions and therefore which years a
-  migratory fishery is understood to have responded to.
+  and reference labels cannot be collected from above. This study built a
+  sixteen-day record of open water for the Lake Chilwa basin, a shallow
+  endorheic lake in southern Malawi (1984 to 2024, 936 steps, 8,752 km2).
+  Landsat and Moderate Resolution Imaging Spectroradiometer water areas were
+  combined in a state-space model, which updated the estimate at each step and
+  gave the uncertainty of every estimate. Annual spectral mixture analysis of
+  Landsat separated open water from flooded vegetation across 37 years. For
+  the 2012 fieldwork year, a random forest was trained on 153 points labelled
+  on 15 m Landsat 7 images. The Landsat 7 gaps were filled pixel by pixel with
+  the Highly Scalable Temporal Adaptive Reflectance Fusion Model. Open water
+  averaged 1,187 km2 and ranged from 48 km2 in November 2018 to 2,010 km2 in
+  July 2023. The 2018 minimum was the deepest drawdown of the record, against
+  530 km2 in the 1995 recession and 925 km2 in 2012. Flooded vegetation
+  averaged 39% of the combined water footprint in the annual record and 24% to
+  32% on the six 2012 dates, less than the majority the framing anticipated.
+  Both values were lower bounds, because image-derived labels read water
+  beneath dense stands as open water. The random forest classified 96.7% of
+  the points correctly when each sampling area was held out in turn, 95%
+  confidence interval [92.5, 98.9]. On the gap-filled images, agreement fell
+  to 82.4% and was lower at filled pixels than at observed ones, 76.5% against
+  89.7% (p < 0.05). Credible intervals averaged 872 km2 before 2000, when
+  Landsat supplied about four usable observations a year, against 98 km2 from
+  2015. Reporting inundation at sixteen-day steps changed which years read as
+  recessions. Counting flooded vegetation beside open water showed how much of
+  the wetland a record of open water omitted.
 keywords:
   - Wetland inundation dynamics
   - SAR backscatter
@@ -458,7 +455,7 @@ print(paste("Ground-truth points:", gt_points$size()$getInfo()))
 
 The remote sensing workflow integrates multi-temporal SAR backscatter analysis with optical spectral indices to map surface water extent variability. Its design priority is the detection of water beneath emergent vegetation, following the primary objective of Section 1.6, and each element is chosen for what it contributes to that class rather than to open water, which any of the sensors resolves. The elements are not alternatives to be ranked against one another but components of one model, and four choices follow from the priority. An ALOS PALSAR L-band layer in HH and HV is carried alongside the Sentinel-1 C-band series, because vertically polarised C-band does not reliably reach the water surface beneath vegetation (Adeli et al., 2020). Cover fractions are estimated at sub-pixel scale by endmember mixture analysis and enter the model as continuous predictors, because the water-and-vegetation mixture falls below the 30 m pixel and hard assignment discards it. Training labels come from the participatory and field record of Section 2.1.1 rather than from image interpretation, because inundation beneath the vegetation is a state that an interpreter cannot read from imagery at any resolution. And the flooded-vegetation class is retained through every stage of the feature screen and the classification instead of being masked out to protect the accuracy figures (Slagter et al., 2020). The clip boundary for all raster and vector queries is the self-derived basin polygon of Section 1.4, delineated by flow routing over a conditioned elevation model (Section 2.2.A), not a public basin product. The temporal window extends as far back as Landsat data quality permits, driven by the need to capture multiple recession events that recur at approximately 15 to 20-year intervals.
 
-The workflow runs within Google Earth Engine, which hosts the full multi-sensor archive and applies radiometric calibration and terrain correction on demand, so no scene is downloaded or processed locally (Gorelick et al., 2017). Three data streams are developed in parallel and then combined. The radar stream (Section 2.2.B) builds a monthly Sentinel-1 C-band backscatter and water-mask series from the Ground Range Detected archive, and adds an ALOS PALSAR L-band layer that reaches beneath the Typha stand where C-band cannot. The Landsat stream (Sections 2.2.4 to 2.2.6) treated the Thematic Mapper, Enhanced Thematic Mapper Plus and Operational Land Imager records as one Collection 2 series, computed the five water indices and estimated the cover within each pixel by spectral mixture analysis. A MODIS series at 500 m was combined with it at sixteen-day steps to fill the gaps left by cloud and by the seventeen months in which Landsat 7 was the only Landsat satellite over the basin (Section 2.3). An independent terrain stream (Section 2.2.A) routes flow across the basin floor to ground the drainage-structure interpretation. The modelling operations that carry these series into the analysis, the feature selection, supervised classification, and accuracy assessment of Sections 2.2.F to 2.2.H, produce the inundation record that, joined to the participatory data, forms the empirical basis for the coupled socio-hydrological model set out in Section 4.6. Collection identifiers, filters, and parameters are given in full in the code that accompanies each subsection, so the series can be regenerated end to end
+The workflow runs within Google Earth Engine, which hosts the full multi-sensor archive and applies radiometric calibration and terrain correction on demand, so no scene is downloaded or processed locally (Gorelick et al., 2017). Three data streams are developed in parallel and then combined. The radar stream (Section 2.2.B) builds a monthly Sentinel-1 C-band backscatter and water-mask series from the Ground Range Detected archive, and adds an ALOS PALSAR L-band layer that reaches beneath the Typha stand where C-band cannot. The Landsat stream (Sections 2.2.4 to 2.2.6) treated the Thematic Mapper, Enhanced Thematic Mapper Plus and Operational Land Imager records as one Collection 2 series, computed the five water indices and estimated the cover within each pixel by spectral mixture analysis. A MODIS series at 500 m was combined with it at sixteen-day steps to fill the gaps left by cloud and by the seventeen months in which Landsat 7 was the only Landsat satellite over the basin (Section 2.3). An independent terrain stream (Section 2.2.A) routes flow across the basin floor to ground the drainage-structure interpretation. The modelling operations that carry these series into the analysis, the feature selection, supervised classification, and accuracy assessment of Sections 2.2.F to 2.2.H, produce the inundation record against which the fieldwork record of Section 3.7 is read. Collection identifiers, filters, and parameters are given in full in the code that accompanies each subsection, so the series can be regenerated end to end
 
 The three streams did not share a common window, and the gaps between them limited what could be compared (Table 1). Thematic Mapper imaging over the basin ended on 18 October 2011 and the Operational Land Imager began on 25 March 2013, so for seventeen months the Enhanced Thematic Mapper Plus on Landsat 7 was the only Landsat instrument over the basin. Its strips of missing data fell in different places on successive passes, so a stack of scenes filled what any single scene left empty, and fifteen scenes acquired between February and June 2012 left 18 km2 of the 8,752 km2 basin never observed (Section 2.3.1). Sentinel-1 began only in 2015, and the L-band record stopped with the loss of ALOS-1 in May 2011 and resumed with the launch of ALOS-2 in May 2014, so no PALSAR mosaic covered 2011 to 2014. One radar record, from Envisat ASAR, reached into the fieldwork period, since it acquired images until contact was lost on 8 April 2012, and its alternating-polarisation mode transmitted horizontally, which separated flooded from non-flooded vegetation more reliably than the vertical transmission of Sentinel-1 (Mahdianpari et al., 2020).
 
@@ -2639,7 +2636,7 @@ tm_shape(st_as_sf(aoi_sf)) +
   tm_scalebar(position = c("right", "bottom"))
 ```
 
-We assessed classification accuracy through both conventional metrics, computed from an independent validation split, and community validation. The confusion matrix, overall accuracy, kappa coefficient, and per-class producer's and user's accuracy are reported in Section 3.4. Community validation of the classification showed 74 to 92% agreement on boundary delineation and seasonal timing, with disagreements concentrated in mixed-pixel zones and areas of rapid temporal change.
+Classification accuracy was assessed at the 153 training points, holding out each sampling area and each photograph date in turn. The overall accuracy, kappa coefficient, and per-class omission and commission error are reported in Section 3.5.
 
 ```{r accuracy-assessment}
 #| eval: false
@@ -2942,7 +2939,7 @@ record |>
 
 ### 2.4 Inundation & Migration Records
 
-The inundation and migration records were coupled at annual resolution across the observation period. The lake state was represented by the annual water series of Section 2.2, the Landsat MNDWI and the spectral-mixture open-water fraction, with the monthly Sentinel-1 water fraction resolving intra-annual timing. The social state was represented by a camp-occupancy index compiled from the ethnographic record: the presence, abandonment, and recolonisation of the georeferenced fishing camps through each recession-refilling cycle, coded from key-informant chronologies and participant observation (Section 2.1). We aligned the two series and estimated their association by lagged cross-correlation, shifting the migration index against the water series in one-month steps and taking the lag that maximised the Pearson correlation as the lead between them. Reported coefficients are the maximum-correlation values with their associated lag, assessed against the effective sample size of the paired observations. Because the migration index is compiled from qualitative accounts rather than continuous census, the coupling is reported as an association and a lead time, not as a predictive model; its formalisation into a coupled system model is set out as future work in Section 4.6.
+The inundation and migration records were coupled at annual resolution across the observation period. The lake state was represented by the annual water series of Section 2.2, the Landsat MNDWI and the spectral-mixture open-water fraction, with the monthly Sentinel-1 water fraction resolving intra-annual timing. The social state was represented by a camp-occupancy index compiled from the ethnographic record: the presence, abandonment, and recolonisation of the georeferenced fishing camps through each recession-refilling cycle, coded from key-informant chronologies and participant observation (Section 2.1). We aligned the two series and estimated their association by lagged cross-correlation, shifting the migration index against the water series in one-month steps and taking the lag that maximised the Pearson correlation as the lead between them. Reported coefficients are the maximum-correlation values with their associated lag, assessed against the effective sample size of the paired observations. Because the migration index is compiled from qualitative accounts rather than continuous census, the coupling is reported as an association and a lead time, not as a predictive model. Section 4.6 names the camp-occupancy series this analysis still required.
 
 ------------------------------------------------------------------------
 
@@ -3216,17 +3213,17 @@ Three measurements would close the gaps these results left. First, positions for
 
 ## Conclusions
 
-This study mapped the recession-refilling dynamics of Lake Chilwa across two complete desiccation cycles using multi-sensor remote sensing validated against 18 months of ethnographic fieldwork. The findings support four conclusions.
+This study mapped open water and flooded vegetation in the Lake Chilwa basin from 1984 to 2024, and in detail for the 2012 fieldwork year. The findings supported four conclusions.
 
-First, no single optical water index captures the full range of conditions that endorheic wetlands present. MNDWI performed best for open water, NDPI for vegetated margins, and all five indices underestimated inundation in the Typha marshes by 25 to 40%. SAR backscatter analysis addressed the specific failures of optical methods, providing continuous wet-season monitoring, detection of flooding beneath vegetation through double-bounce scattering, and gradient-based tracking of the recession-refilling wavefront. The multi-sensor approach is not merely advantageous but necessary for mapping shallow, turbid, and vegetated inland waters.
+First, the deepest drawdown of the record fell in 2018, not in 1995 or 2012. Its seasonal minimum of 48 km2 compared with 530 km2 in 1995 and 925 km2 in 2012. An annual mean of 618 km2 for 2018 concealed that minimum, so recessions were identified at sixteen-day steps rather than from annual composites.
 
-Second, population movement across the basin tracked water extent dynamics with a consistent 3-month anticipatory lag. Communities read local environmental signals and migrated before satellite imagery registered the changes. This finding inverts the conventional relationship between remote sensing and ground truth: in this system, local knowledge leads and satellite data follow.
+Second, flooded vegetation was a large share of the water footprint but not the majority of it. It averaged 39% of the combined footprint from 1984 to 2024 and 24% to 32% on the six 2012 dates. Both values were lower bounds, because image-derived labels read water beneath dense stands as open water. The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.22 against 0.32. A record of open water therefore overstated the variability of the wetland.
 
-Third, the fishery is governed by what Wilson, Russell, and Dobson (2008) call "a patchwork of traditional, modern, and post-modern regimes": a layered system of traditional territorial claims, kinship obligations, and selective compliance that formal monitoring does not capture. Enforcement conflicts cluster where rapid shoreline retreat forces competing users into overlapping jurisdictions. These governance dynamics determined conservation outcomes more directly than any formal regulation, and were accessible only through sustained ethnographic fieldwork.
+Third, among the optical indices, the Water Ratio Index and the Modified Normalised Difference Water Index tracked the mixture record most closely. The Normalised Difference Pond Index duplicated the Modified Normalised Difference Water Index exactly. Sentinel-1 radar and the mixture record placed the strongest inundation of the record in 2023 and 2024.
 
-Fourth, the integration of remote sensing with ethnographic methods fills a gap that neither approach addresses alone. Remote sensing provides spatial and temporal coverage across decades; ethnographic fieldwork provides the social and institutional context that gives that coverage meaning. The two are complementary but not substitutable. Studies that rely solely on rapid participatory appraisal or structured surveys cannot reproduce the depth of understanding that extended immersion in fishing communities yields.
+Fourth, gap filling gave complete 2012 maps but at a cost in accuracy. The random forest agreed with 96.7% of the training points under area hold-out, and with 82.4% on the gap-filled images. Filled pixels were classified less accurately than observed ones, and the stated uncertainty of the filled reflectance was 1.07 to 2.87 times too small.
 
-The socio-hydrological framework developed here is transferable. Its components, multi-sensor remote sensing, spectral mixture analysis, multi-temporal SAR, the combination of satellites through time, and ethnographic validation, were individually well established. Their integration for endorheic wetland monitoring is not. Lake Chilwa demonstrates that this integration produces findings inaccessible to either approach alone, and that the social dimensions of wetland dynamics are as consequential as the biophysical ones for conservation outcomes. By mapping the inundation history and the fisher response as a single coupled process, the study establishes the empirical basis for a socio-hydrological model of the Lake Chilwa water-society feedback, and sets that model as the next step toward a decision-relevant understanding of the basin (Srinivasan et al., 2017; Xia et al., 2022).
+H2 and H3 remained untested. Positions for the fisher-derived points would allow the fisher labels to be compared with the image-interpreted set. A camp-occupancy series for 2011 and 2012 would allow the lead between fisher movement and recession to be measured against the sixteen-day record.
 
 ### References
 
