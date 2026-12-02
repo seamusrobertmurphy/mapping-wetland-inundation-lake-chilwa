@@ -2259,6 +2259,65 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_diagnostics.xlsx
 }
 ```
 
+```{r chilwa-points-forest}
+#| echo: true
+#| eval: true
+#| output: false
+if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_forest.xlsx")) {
+  cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
+  bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
+  inputs <- c("red", "green", "nir", "swir2", "swir1", "MNDWI", "blue", "WRI", "AWEIsh", "water_frac", "flooded_veg_frac")
+  s <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_spectra.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date), class = factor(class, levels = cl), block = dplyr::if_else(area %in% 5:6, "north", as.character(area)))
+  # Endmembers are the median spectrum of each class among the training points of a date, or of all training dates where the date has none of that class
+  endmembers <- function(tr, d) {
+    t(sapply(cl, function(k) { x <- tr[tr$class == k & tr$date %in% d, bands]; if (!nrow(x)) x <- tr[tr$class == k, bands]; apply(x, 2, stats::median) }))
+  }
+  # Fully constrained unmixing, fractions summing to one and none negative, as in Section 2.2.6
+  unmix <- function(x, E) {
+    Et <- t(E)
+    sol <- quadprog::solve.QP(crossprod(Et) + diag(1e-10, 4), crossprod(Et, x), cbind(rep(1, 4), diag(4)), c(1, rep(0, 4)), meq = 1)$solution
+    stats::setNames(pmax(sol, 0), c("water_frac", "flooded_veg_frac", "dry_veg_frac", "bare_soil_frac"))
+  }
+  add_fractions <- function(d, tr, own_date = TRUE) {
+    f <- t(sapply(seq_len(nrow(d)), function(i) unmix(unlist(d[i, bands]), endmembers(tr, if (own_date) d$date[i] else unique(tr$date)))))
+    dplyr::bind_cols(d, as.data.frame(f))
+  }
+  fit <- function(tr) { set.seed(2020); randomForest::randomForest(x = as.data.frame(tr[, inputs]), y = tr$class, ntree = 500, importance = TRUE) }
+  run <- function(design, key) dplyr::bind_rows(lapply(sort(unique(s[[key]])), function(b) {
+    tr <- s[s[[key]] != b, ]; te <- s[s[[key]] == b, ]
+    tr <- add_fractions(tr, tr); te <- add_fractions(te, tr, own_date = key != "date")
+    m <- fit(tr)
+    data.frame(design = design, fold = b, id = te$id, class = te$class, predicted = stats::predict(m, as.data.frame(te[, inputs])), train_accuracy = mean(stats::predict(m, as.data.frame(tr[, inputs])) == tr$class))
+  }))
+  pred <- dplyr::bind_rows(run("held-out area", "block"), run("held-out date", "date")) |> dplyr::mutate(predicted = factor(predicted, levels = cl))
+  score <- function(p) {
+    cm <- table(reference = p$class, predicted = p$predicted); n <- sum(cm); po <- sum(diag(cm)) / n; pe <- sum(rowSums(cm) * colSums(cm)) / n^2
+    ci <- stats::binom.test(sum(diag(cm)), n)$conf.int
+    data.frame(n = n, overall_accuracy = po, ci_low = ci[1], ci_high = ci[2], kappa = (po - pe) / (1 - pe), train_accuracy = mean(p$train_accuracy))
+  }
+  summary_tbl <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) data.frame(design = p$design[1], score(p))))
+  fold_tbl <- dplyr::bind_rows(lapply(split(pred, list(pred$design, pred$fold), drop = TRUE), function(p) data.frame(design = p$design[1], fold = p$fold[1], classes_tested = paste(cl[cl %in% p$class], collapse = ", "), score(p))))
+  class_tbl <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) { cm <- table(p$class, p$predicted); data.frame(design = p$design[1], class = cl, reference_n = rowSums(cm), mapped_n = colSums(cm), omission_error = 1 - diag(cm) / rowSums(cm), commission_error = 1 - diag(cm) / colSums(cm)) }))
+  confusion <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) as.data.frame.matrix(table(p$class, p$predicted)) |> tibble::rownames_to_column("reference") |> dplyr::mutate(design = p$design[1], .before = 1)))
+  full <- add_fractions(s, s)
+  m <- fit(full)
+  importance <- data.frame(input = rownames(randomForest::importance(m)), randomForest::importance(m), check.names = FALSE) |> dplyr::arrange(dplyr::desc(MeanDecreaseAccuracy))
+  em <- dplyr::bind_rows(lapply(sort(unique(s$date)), function(d) data.frame(date = d, class = cl, endmembers(s, d))))
+  readr::write_csv(em, "03.outputs/CSV/training_points_chilwa_2012_endmembers.csv")
+  sheets <- list(
+    summary = list("Random forest of 500 trees on 11 inputs, accuracy at the 153 training points, pooled over held-out folds, with exact binomial 95% interval. Train accuracy is the mean resubstitution accuracy of the training folds.", summary_tbl),
+    folds = list("Accuracy within each held-out fold and the classes that fold can test. Area blocks are areas 1 to 4 and the north, areas 5 and 6 joined.", fold_tbl),
+    classes = list("Omission and commission error per class, pooled over held-out folds.", class_tbl),
+    confusion = list("Confusion matrices pooled over held-out folds, reference in rows, predicted in columns.", confusion),
+    importance = list("Input importance of the forest fitted on all 153 points, mean decrease in accuracy and in Gini impurity.", importance),
+    endmembers = list("Endmember reflectance per photograph date and class, the median of the training points, as used by the forest fitted on all points.", em),
+    predictions = list("Held-out prediction for every point under both designs.", pred))
+  wb <- openxlsx::createWorkbook()
+  for (n in names(sheets)) { openxlsx::addWorksheet(wb, n); openxlsx::writeData(wb, n, sheets[[n]][[1]], startRow = 1); openxlsx::writeData(wb, n, sheets[[n]][[2]], startRow = 3) }
+  openxlsx::saveWorkbook(wb, "03.outputs/TABLES/training_points_chilwa_2012_forest.xlsx", overwrite = TRUE)
+}
+```
+
 ```{r rf-classify}
 #| eval: true
 # The separability/LASSO-selected subset from 2.2.F: SAR VV/VH and the SMA
