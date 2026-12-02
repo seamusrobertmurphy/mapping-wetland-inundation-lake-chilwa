@@ -2386,6 +2386,203 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_map_areas.xlsx")
 }
 ```
 
+```{r chilwa-histarfm}
+#| echo: true
+#| eval: true
+#| output: false
+if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
+  bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
+  cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
+  ee <- rgee::ee
+  region <- ee$Geometry$Rectangle(as.list(unname(as.vector(box)[c(1, 3, 2, 4)])), "EPSG:32736", FALSE)
+  gamma <- 0.6
+  months <- 1:9
+  asset <- "projects/manuscripts-december/assets/chilwa/histarfm_inputs_2012"
+  dir.create("03.outputs/TIF/histarfm_2012", showWarnings = FALSE)
+  # Clear surface reflectance with the bright-value screen of Moreno-Martinez et al. (2020); their NDVI screen is left out because open water lies below it
+  ls_prep <- function(img) {
+    qa <- img$select("QA_PIXEL")
+    bad <- qa$bitwiseAnd(2L)$Or(qa$bitwiseAnd(4L))$Or(qa$bitwiseAnd(8L))$Or(qa$bitwiseAnd(16L))$Or(qa$bitwiseAnd(32L))
+    sr <- img$select(c("SR_B1", "SR_B2", "SR_B3", "SR_B4", "SR_B5", "SR_B7"), bands)$multiply(0.0000275)$add(-0.2)
+    bright <- sr$select(c("blue", "green", "red"))$reduce(ee$Reducer$max())$gt(0.4)$Or(sr$select(c("nir", "swir1", "swir2"))$reduce(ee$Reducer$max())$gt(0.7))
+    ee$Image(sr$toFloat()$updateMask(bad$eq(0))$updateMask(bright$Not())$copyProperties(img, list("system:time_start")))
+  }
+  # Landsat 4-5 TM Collection 2 Level-2 surface reflectance
+  # https://doi.org/10.5066/P9IAXOVV ; no inputs manifest row exists for it
+  l5 <- ee$ImageCollection("LANDSAT/LT05/C02/T1_L2")$filterBounds(region)
+  # Landsat 7 ETM+ Collection 2 Level-2 surface reflectance
+  # https://doi.org/10.5066/P9C7I13B ; no inputs manifest row exists for it
+  l7 <- ee$ImageCollection("LANDSAT/LE07/C02/T1_L2")$filterBounds(region)
+  ls_raw <- l5$merge(l7)
+  ls_all <- ls_raw$map(ls_prep)
+  # R, the Landsat error, pooled per band from the spread between clear views of the same pixel within one month, 2002 to 2011
+  acq <- as.Date(unlist(ls_raw$filterDate("2002-01-01", "2012-01-01")$aggregate_array("DATE_ACQUIRED")$getInfo()))
+  ym <- dplyr::count(data.frame(y = as.integer(format(acq, "%Y")), m = as.integer(format(acq, "%m"))), y, m) |> dplyr::filter(n >= 2)
+  ss <- ee$ImageCollection(lapply(seq_len(nrow(ym)), function(i) {
+    s <- ee$Date$fromYMD(ym$y[i], ym$m[i], 1L)
+    c <- ls_all$filterDate(s, s$advance(1, "month"))
+    n <- c$select("blue")$count()
+    c$map(function(x) x$pow(2))$sum()$subtract(c$sum()$pow(2)$divide(n))$addBands(n$subtract(1)$rename("df"))$updateMask(n$gte(2))
+  }))$sum()$reduceRegion(ee$Reducer$sum(), region, 30, maxPixels = 1e10, tileScale = 4)$getInfo()
+  R <- unlist(ss[bands]) / ss$df
+  if (!tryCatch({ee$data$getAsset(asset); TRUE}, error = function(e) FALSE)) {
+    blank <- ee$Image$constant(as.list(rep(0, 6)))$rename(bands)$toFloat()$updateMask(ee$Image(0))
+    month_of <- function(col, k) { s <- ee$Date$fromYMD(2012L, as.integer(k), 1L); col$filterDate(s, s$advance(1, "month"))$merge(ee$ImageCollection(list(blank))) }
+    modis_prep <- function(img) {
+      qa <- img$select("StateQA")
+      ok <- qa$bitwiseAnd(3L)$eq(0)$And(qa$bitwiseAnd(4L)$eq(0))$And(qa$bitwiseAnd(1024L)$eq(0))
+      ee$Image(img$select(c("sur_refl_b03", "sur_refl_b04", "sur_refl_b01", "sur_refl_b02", "sur_refl_b06", "sur_refl_b07"), bands)$multiply(0.0001)$toFloat()$updateMask(ok)$copyProperties(img, list("system:time_start")))
+    }
+    # MODIS/Terra Surface Reflectance 8-Day L3 Global 500m SIN Grid V061
+    # https://doi.org/10.5067/MODIS/MOD09A1.061 ; no inputs manifest row exists for it
+    modis <- ee$ImageCollection("MODIS/061/MOD09A1")$filterBounds(region)$map(modis_prep)
+    l7c <- l7$map(ls_prep)
+    # Monthly means of Landsat 7 and MODIS in 2012, and the median and variance of each calendar month over the ten years before
+    z <- lapply(1:12, function(k) month_of(l7c, k)$mean())
+    u <- lapply(1:12, function(k) month_of(modis, k)$mean())
+    clim <- lapply(months, function(k) {
+      c <- ls_all$filterDate("2002-01-01", "2012-01-01")$filter(ee$Filter$calendarRange(as.integer(k), as.integer(k), "month"))
+      n <- c$select("blue")$count()
+      list(mean = c$median()$updateMask(n$gte(3)), var = c$reduce(ee$Reducer$variance())$rename(bands)$max(1e-6)$updateMask(n$gte(3)))
+    })
+    # Landsat regressed on MODIS at every pixel over the twelve months of 2012, with the residual variance as the error of the downscaled MODIS
+    down <- unlist(lapply(bands, function(b) {
+      col <- ee$ImageCollection(lapply(1:12, function(k) {
+        uu <- u[[k]]$select(b); zz <- z[[k]]$select(b)
+        ee$Image$constant(1)$rename("c")$addBands(uu$rename("u"))$addBands(zz$rename("z"))$toFloat()$updateMask(uu$mask()$And(zz$mask()))
+      }))
+      n <- col$select("z")$count()
+      cf <- col$reduce(ee$Reducer$linearRegression(2L, 1L))$select("coefficients")$arrayProject(list(0L))$arrayFlatten(list(c("a", "b")))
+      res <- col$map(function(i) i$select("z")$subtract(cf$select("a"))$subtract(cf$select("b")$multiply(i$select("u")))$pow(2))$sum()
+      list(cf$select("a")$rename(paste0("a_", b)), cf$select("b")$rename(paste0("b_", b)), res$divide(n$subtract(2))$max(1e-6)$rename(paste0("p_", b)))
+    }))
+    stage1 <- ee$Image$cat(c(unlist(lapply(months, function(k) list(clim[[k]]$mean$rename(sprintf("c%d_%s", k, bands)), clim[[k]]$var$rename(sprintf("v%d_%s", k, bands)), z[[k]]$rename(sprintf("z%d_%s", k, bands)), u[[k]]$rename(sprintf("u%d_%s", k, bands))))), down))$toFloat()
+    task <- ee$batch$Export$image$toAsset(image = stage1, description = "histarfm_inputs_2012", assetId = asset, region = region, scale = 30L, crs = "EPSG:32736", maxPixels = 1e10)
+    task$start()
+    rgee::ee_monitoring(task, task_time = 60, eeTaskList = FALSE, max_attempts = 100000, quiet = TRUE)
+  }
+  inp <- ee$Image(asset)
+  # The two linked estimators of HISTARFM, Eqs. (1) to (3), (7), (8) and (10) to (16) of Moreno-Martinez et al. (2020), run month by month; withheld names a month whose Landsat view is left out
+  run_filter <- function(b, kmax, withheld = 0) {
+    a <- inp$select(paste0("a_", b)); s <- inp$select(paste0("b_", b)); pm <- inp$select(paste0("p_", b))
+    bias <- ee$Image$constant(0)
+    for (k in 1:kmax) {
+      wl <- ee$Image(1)$divide(inp$select(sprintf("v%d_%s", k, b)))$unmask(0)
+      u30 <- a$add(s$multiply(inp$select(sprintf("u%d_%s", k, b))))
+      wm <- ee$Image(1)$divide(pm)$updateMask(u30$mask())$unmask(0)
+      comb <- ee$Image(1)$divide(wl$add(wm))$updateMask(wl$add(wm)$gt(0))
+      xp <- inp$select(sprintf("c%d_%s", k, b))$unmask(0)$multiply(wl)$add(u30$unmask(0)$multiply(wm))$multiply(comb)$updateMask(wl$add(wm)$gt(0))
+      pp <- comb$multiply(1 - gamma); tp <- comb$multiply(gamma)
+      zk <- inp$select(sprintf("z%d_%s", k, b))
+      has <- if (k == withheld) ee$Image(0) else zk$mask()$gt(0)$unmask(0)
+      zz <- zk$unmask(0)
+      K <- has$multiply(pp$divide(pp$add(R[[b]])))
+      x <- xp$add(K$multiply(zz$subtract(xp)))
+      P <- ee$Image(1)$subtract(K)$multiply(pp)
+      L <- has$multiply(tp$divide(tp$add(pp)$add(R[[b]])))
+      # A month with no prior estimate leaves the bias where it was, as the persistence model of Eq. (10) carries it
+      bias <- bias$subtract(L$multiply(zz$subtract(xp$subtract(bias))))$unmask(bias)
+      Tk <- ee$Image(1)$subtract(L)$multiply(tp)
+      xf <- x$subtract(ee$Image(1)$subtract(K)$multiply(bias))
+    }
+    list(x = xf, sd = P$add(Tk)$sqrt()$updateMask(xf$mask()), obs = has, z = zk)
+  }
+  # Each raster is fetched to a temporary file and retried, since Earth Engine answers some requests with a 503 when busy
+  get <- function(img, f) {
+    for (i in 1:5) {
+      if (file.exists(f)) break
+      tmp <- paste0(f, ".part")
+      ok <- tryCatch(download.file(img$unmask(-9999)$toFloat()$getDownloadURL(list(region = region, scale = 30L, crs = "EPSG:32736", format = "GEO_TIFF")), tmp, mode = "wb", quiet = TRUE) == 0, error = function(e) FALSE)
+      if (ok) file.rename(tmp, f) else { unlink(tmp); Sys.sleep(30 * i) }
+    }
+    stopifnot(file.exists(f))
+  }
+  out_months <- sort(unique(as.integer(format(as.Date(dates), "%m"))))
+  for (k in out_months) {
+    for (b in bands) {
+      f <- run_filter(b, k)
+      get(f$x, sprintf("03.outputs/TIF/histarfm_2012/m%02d_%s.tif", k, b))
+      get(f$sd, sprintf("03.outputs/TIF/histarfm_2012/m%02d_%s_sd.tif", k, b))
+    }
+    get(run_filter("green", k)$obs, sprintf("03.outputs/TIF/histarfm_2012/m%02d_observed.tif", k))
+  }
+  # Holdout as in Moreno-Martinez et al. (2020), with each month's Landsat view withheld and predicted, against the predicted error
+  holdout <- dplyr::bind_rows(lapply(out_months, function(k) dplyr::bind_rows(lapply(bands, function(b) {
+    h <- run_filter(b, k, withheld = k); e <- h$x$subtract(h$z)
+    v <- e$abs()$rename("mae")$addBands(e$pow(2)$rename("mse"))$addBands(h$sd$pow(2)$rename("w"))$addBands(e$rename("me"))$updateMask(h$z$mask())$reduceRegion(ee$Reducer$mean()$combine(ee$Reducer$count(), sharedInputs = TRUE), region, 30, maxPixels = 1e10, tileScale = 4)$getInfo()
+    if (is.null(v$mae_mean)) return(NULL)
+    data.frame(month = month.name[k], band = b, pixels = v$mae_count, mean_error = v$me_mean, mae = v$mae_mean, rmse = sqrt(v$mse_mean), predicted_sd = sqrt(v$w_mean))
+  }))))
+  # The random forest of chunk chilwa-points-class, with each date's endmembers, read on the fused image of that date's month
+  loadNamespace("randomForest")
+  m <- readRDS("03.outputs/training_points_chilwa_2012_class.rds")
+  em <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_endmembers.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date))
+  fcls <- function(X, E) {
+    best <- matrix(NA_real_, nrow(X), 4); err <- rep(Inf, nrow(X)); Xt <- t(X)
+    for (S in 1:15) {
+      k <- which(bitwAnd(S, c(1, 2, 4, 8)) > 0); Es <- E[k, , drop = FALSE]
+      M <- rbind(cbind(Es %*% t(Es), 1), c(rep(1, length(k)), 0))
+      f <- (solve(M) %*% rbind(Es %*% Xt, 1))[seq_along(k), , drop = FALSE]
+      r <- colSums((t(Es) %*% f - Xt)^2)
+      ok <- colSums(f < -1e-9) == 0 & r < err
+      best[ok, ] <- 0; best[ok, k] <- t(pmax(f[, ok, drop = FALSE], 0)); err[ok] <- r[ok]
+    }
+    best
+  }
+  classify <- function(X, d) {
+    E <- as.matrix(dplyr::filter(em, date == d)[match(cl, dplyr::filter(em, date == d)$class), bands])
+    fr <- fcls(X, E)
+    x <- data.frame(X, MNDWI = (X[, "green"] - X[, "swir1"]) / (X[, "green"] + X[, "swir1"]), WRI = (X[, "green"] + X[, "red"]) / (X[, "nir"] + X[, "swir1"]), AWEIsh = X[, "blue"] + 2.5 * X[, "green"] - 1.5 * (X[, "nir"] + X[, "swir1"]) - 0.25 * X[, "swir2"], water_frac = fr[, 1], flooded_veg_frac = fr[, 2])
+    unlist(lapply(split(seq_len(nrow(x)), ceiling(seq_len(nrow(x)) / 2e5)), function(i) as.integer(stats::predict(m, x[i, ]))))
+  }
+  stack <- function(d) {
+    k <- as.integer(format(as.Date(d), "%m"))
+    r <- terra::rast(c(sprintf("03.outputs/TIF/histarfm_2012/m%02d_%s.tif", k, bands), sprintf("03.outputs/TIF/histarfm_2012/m%02d_observed.tif", k)))
+    names(r) <- c(bands, "observed"); terra::classify(r, cbind(-9999, NA))
+  }
+  areas_tbl <- dplyr::bind_rows(lapply(dates, function(d) {
+    r <- stack(d); X <- terra::values(r); keep <- which(stats::complete.cases(X[, bands]))
+    pred <- classify(X[keep, bands], d)
+    out <- terra::rast(r[[1]]); terra::values(out) <- NA; out[keep] <- pred
+    terra::writeRaster(out, sprintf("03.outputs/TIF/histarfm_2012/%s_class.tif", d), datatype = "INT1U", overwrite = TRUE)
+    km2 <- prod(terra::res(r)) / 1e6; obs <- X[keep, "observed"] > 0
+    data.frame(date = d, class = cl, area_km2 = tabulate(pred, 4) * km2, observed_km2 = tabulate(pred[obs], 4) * km2, filled_km2 = tabulate(pred[!obs], 4) * km2, no_estimate_km2 = (terra::ncell(r) - length(keep)) * km2)
+  }))
+  # The 153 training points read on the fused image, split by whether their pixel had a Landsat 7 view that month
+  pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp") |> terra::project("EPSG:32736")
+  points_tbl <- dplyr::bind_rows(lapply(dates, function(d) {
+    p <- pts[format(pts$date, "%Y-%m-%d") == d, ]; X <- as.matrix(terra::extract(stack(d), p, ID = FALSE))
+    ok <- stats::complete.cases(X[, bands, drop = FALSE]); pred <- rep(NA_character_, nrow(X)); pred[ok] <- cl[classify(X[ok, bands, drop = FALSE], d)]
+    data.frame(id = p$id, date = d, class = p$class, code = p$code, pixel = ifelse(!ok, "no estimate", ifelse(X[, "observed"] > 0, "observed", "filled")), predicted = pred)
+  }))
+  scored <- dplyr::filter(points_tbl, pixel != "no estimate")
+  points_sum <- scored |> dplyr::group_by(pixel) |> dplyr::summarise(points = dplyr::n(), correct = sum(predicted == class), .groups = "drop") |>
+    dplyr::bind_rows(dplyr::summarise(scored, pixel = "all with an estimate", points = dplyr::n(), correct = sum(predicted == class))) |>
+    dplyr::mutate(accuracy = correct / points, lo95 = mapply(function(x, n) stats::binom.test(x, n)$conf.int[1], correct, points), hi95 = mapply(function(x, n) stats::binom.test(x, n)$conf.int[2], correct, points))
+  # The sixteen-day record of Section 2.3 at the step nearest each date, against the class map of the fused image
+  rec <- readr::read_csv("03.outputs/CSV/chilwa_inundation_16day.csv", show_col_types = FALSE)
+  record_tbl <- dplyr::bind_rows(lapply(dates, function(d) {
+    s <- rec[which.min(abs(rec$date - as.Date(d))), ]
+    a <- dplyr::filter(areas_tbl, date == d)
+    data.frame(date = d, record_step = as.character(s$date), record_open_water_km2 = s$open_water_km2, record_lo95 = s$open_water_lo95, record_hi95 = s$open_water_hi95, class_map_open_water_km2 = a$area_km2[1], class_map_flooded_vegetation_km2 = a$area_km2[2])
+  }))
+  wb <- openxlsx::createWorkbook()
+  sheets <- list(R = data.frame(band = bands, R = R, sd = sqrt(R), degrees_of_freedom = ss$df), holdout = holdout, areas = areas_tbl, points = points_sum, point_detail = points_tbl, record = record_tbl)
+  for (n in names(sheets)) { openxlsx::addWorksheet(wb, n); openxlsx::writeData(wb, n, sheets[[n]]) }
+  openxlsx::saveWorkbook(wb, "03.outputs/TABLES/histarfm_2012.xlsx", overwrite = TRUE)
+  cols <- c("#2563eb", "#10b981", "#334155", "#94a3b8")
+  png("03.outputs/PNG/histarfm_2012_class_maps.png", width = 3000, height = 2700, res = 200)
+  par(mfrow = c(2, 3), mar = c(1, 1, 3, 1), oma = c(5, 0, 0, 0))
+  for (d in dates) {
+    terra::plot(terra::rast(sprintf("03.outputs/TIF/histarfm_2012/%s_class.tif", d)), col = cols, type = "classes", levels = cl, legend = FALSE, axes = FALSE, mar = NA)
+    title(format(as.Date(d), "%d %B %Y"), cex.main = 2)
+  }
+  par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE); plot.new()
+  legend("bottom", legend = cl, fill = cols, horiz = TRUE, bty = "n", cex = 2.2)
+  dev.off()
+}
+```
+
 ```{r rf-classify}
 #| eval: true
 # The separability/LASSO-selected subset from 2.2.F: SAR VV/VH and the SMA
