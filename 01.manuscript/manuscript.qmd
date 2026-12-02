@@ -2263,7 +2263,7 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_diagnostics.xlsx
 #| echo: true
 #| eval: true
 #| output: false
-if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_forest.xlsx")) {
+if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_forest.xlsx", "03.outputs/training_points_chilwa_2012_forest.rds")))) {
   cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
   bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
   inputs <- c("red", "green", "nir", "swir2", "swir1", "MNDWI", "blue", "WRI", "AWEIsh", "water_frac", "flooded_veg_frac")
@@ -2301,6 +2301,7 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_forest.xlsx")) {
   confusion <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) as.data.frame.matrix(table(p$class, p$predicted)) |> tibble::rownames_to_column("reference") |> dplyr::mutate(design = p$design[1], .before = 1)))
   full <- add_fractions(s, s)
   m <- fit(full)
+  saveRDS(m, "03.outputs/training_points_chilwa_2012_forest.rds")
   importance <- data.frame(input = rownames(randomForest::importance(m)), randomForest::importance(m), check.names = FALSE) |> dplyr::arrange(dplyr::desc(MeanDecreaseAccuracy))
   em <- dplyr::bind_rows(lapply(sort(unique(s$date)), function(d) data.frame(date = d, class = cl, endmembers(s, d))))
   readr::write_csv(em, "03.outputs/CSV/training_points_chilwa_2012_endmembers.csv")
@@ -2315,6 +2316,73 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_forest.xlsx")) {
   wb <- openxlsx::createWorkbook()
   for (n in names(sheets)) { openxlsx::addWorksheet(wb, n); openxlsx::writeData(wb, n, sheets[[n]][[1]], startRow = 1); openxlsx::writeData(wb, n, sheets[[n]][[2]], startRow = 3) }
   openxlsx::saveWorkbook(wb, "03.outputs/TABLES/training_points_chilwa_2012_forest.xlsx", overwrite = TRUE)
+}
+```
+
+```{r chilwa-forest-maps}
+#| echo: true
+#| eval: true
+#| output: false
+if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_map_areas.xlsx")) {
+  cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
+  bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
+  loadNamespace("randomForest")
+  m <- readRDS("03.outputs/training_points_chilwa_2012_forest.rds")
+  em <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_endmembers.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date))
+  dir.create("03.outputs/TIF/forest_2012", showWarnings = FALSE)
+  region <- rgee::ee$Geometry$Rectangle(as.list(unname(as.vector(box)[c(1, 3, 2, 4)])), "EPSG:32736", FALSE)
+  prep <- function(img) {
+    qa <- img$select("QA_PIXEL")
+    bad <- qa$bitwiseAnd(2L)$Or(qa$bitwiseAnd(4L))$Or(qa$bitwiseAnd(8L))$Or(qa$bitwiseAnd(16L))$Or(qa$bitwiseAnd(32L))
+    img$select(c("SR_B1", "SR_B2", "SR_B3", "SR_B4", "SR_B5", "SR_B7"), bands)$multiply(0.0000275)$add(-0.2)$updateMask(bad$eq(0))
+  }
+  # The same median composite of clear Landsat 7 views within 24 days of each date that supplied the training spectra
+  for (d in dates) for (b in bands) {
+    f <- sprintf("03.outputs/TIF/forest_2012/%s_%s.tif", d, b)
+    if (!file.exists(f)) {
+      t0 <- rgee::ee$Date(d)
+      # Landsat 7 ETM+ Collection 2 Tier 1 Level 2 surface reflectance
+      # https://doi.org/10.5066/P9TU80IG ; no inputs manifest row exists for it
+      img <- rgee::ee$ImageCollection("LANDSAT/LE07/C02/T1_L2")$filterBounds(region)$filterDate(t0$advance(-24, "day"), t0$advance(24, "day"))$map(prep)$median()$select(b)$unmask(-9999)$toFloat()
+      download.file(img$getDownloadURL(list(region = region, scale = 30L, crs = "EPSG:32736", format = "GEO_TIFF")), f, mode = "wb", quiet = TRUE)
+    }
+  }
+  # Fully constrained unmixing for every pixel at once, taking the best feasible least-squares solution over the 15 subsets of the four endmembers
+  fcls <- function(X, E) {
+    best <- matrix(NA_real_, nrow(X), 4); err <- rep(Inf, nrow(X)); Xt <- t(X)
+    for (S in 1:15) {
+      k <- which(bitwAnd(S, c(1, 2, 4, 8)) > 0); Es <- E[k, , drop = FALSE]
+      M <- rbind(cbind(Es %*% t(Es), 1), c(rep(1, length(k)), 0))
+      f <- (solve(M) %*% rbind(Es %*% Xt, 1))[seq_along(k), , drop = FALSE]
+      r <- colSums((t(Es) %*% f - Xt)^2)
+      ok <- colSums(f < -1e-9) == 0 & r < err
+      best[ok, ] <- 0; best[ok, k] <- t(pmax(f[, ok, drop = FALSE], 0)); err[ok] <- r[ok]
+    }
+    best
+  }
+  areas_tbl <- dplyr::bind_rows(lapply(dates, function(d) {
+    r <- terra::rast(sprintf("03.outputs/TIF/forest_2012/%s_%s.tif", d, bands)); names(r) <- bands; r <- terra::classify(r, cbind(-9999, NA))
+    X <- terra::values(r); keep <- which(stats::complete.cases(X)); X <- X[keep, ]
+    E <- as.matrix(dplyr::filter(em, date == d)[match(cl, dplyr::filter(em, date == d)$class), bands])
+    fr <- fcls(X, E)
+    x <- data.frame(X, MNDWI = (X[, "green"] - X[, "swir1"]) / (X[, "green"] + X[, "swir1"]), WRI = (X[, "green"] + X[, "red"]) / (X[, "nir"] + X[, "swir1"]), AWEIsh = X[, "blue"] + 2.5 * X[, "green"] - 1.5 * (X[, "nir"] + X[, "swir1"]) - 0.25 * X[, "swir2"], water_frac = fr[, 1], flooded_veg_frac = fr[, 2])
+    pred <- unlist(lapply(split(seq_len(nrow(x)), ceiling(seq_len(nrow(x)) / 2e5)), function(i) as.integer(stats::predict(m, x[i, ]))))
+    out <- terra::rast(r[[1]]); terra::values(out) <- NA; out[keep] <- pred
+    terra::writeRaster(out, sprintf("03.outputs/TIF/forest_2012/%s_class.tif", d), datatype = "INT1U", overwrite = TRUE)
+    fo <- terra::rast(r[[1:2]]); terra::values(fo) <- NA; fo[keep] <- fr[, 1:2]; names(fo) <- c("water_frac", "flooded_veg_frac")
+    terra::writeRaster(fo, sprintf("03.outputs/TIF/forest_2012/%s_fractions.tif", d), datatype = "FLT4S", overwrite = TRUE)
+    km2 <- prod(terra::res(r)) / 1e6
+    data.frame(date = d, class = c(cl, "no clear view"), area_km2 = c(tabulate(pred, 4), terra::ncell(r) - length(keep)) * km2, fraction_area_km2 = c(sum(fr[, 1]), sum(fr[, 2]), NA, NA, NA) * km2)
+  }))
+  wb <- openxlsx::createWorkbook(); openxlsx::addWorksheet(wb, "areas")
+  openxlsx::writeData(wb, "areas", sprintf("Area per class and photograph date from the random forest over the %s km2 lake and shore extent of the training areas, and the area summed from the open water and flooded vegetation fractions.", format(round(sum(areas_tbl$area_km2[areas_tbl$date == dates[1]])), big.mark = ",")), startRow = 1)
+  openxlsx::writeData(wb, "areas", areas_tbl, startRow = 3)
+  openxlsx::saveWorkbook(wb, "03.outputs/TABLES/training_points_chilwa_2012_map_areas.xlsx", overwrite = TRUE)
+  cols <- c("#2563eb", "#10b981", "#334155", "#94a3b8")
+  png("03.outputs/PNG/training_points_chilwa_2012_forest_maps.png", width = 3000, height = 2700, res = 200)
+  par(mfrow = c(2, 3), mar = c(1, 1, 2, 1))
+  for (d in dates) { terra::plot(terra::rast(sprintf("03.outputs/TIF/forest_2012/%s_class.tif", d)), col = cols, type = "classes", levels = cl, legend = d == dates[1], axes = FALSE, main = format(as.Date(d), "%d %B %Y"), colNA = "white", plg = list(x = "bottomleft", cex = 2.2, bg = "white")) }
+  dev.off()
 }
 ```
 
