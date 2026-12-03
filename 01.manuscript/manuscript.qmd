@@ -4714,6 +4714,274 @@ write.csv(checks, file.path(root, "03.outputs", "CSV", "basin_derivation_checks.
 message("done")
 ```
 
+```{python derive-basin-dinf}
+#| eval: false
+#| echo: true
+
+# The Lake Chilwa basin derived from the terrain by D-infinity routing, with the
+# lake taken from this study's own water map. A cell belongs to the basin when
+# at least half of its D-infinity flow reaches the lake (Tarboton, 1997). Lake
+# Chiuta, cut off from Chilwa by a sandbar (Njaya et al., 2011, p. 18), is held
+# as a separate terminal lake so that breaching cannot route it into Chilwa.
+import os, io, zipfile, subprocess, csv, time
+import numpy as np, requests, rasterio, ee
+from rasterio import features
+from rasterio.merge import merge
+from scipy import ndimage
+from numba import njit
+import geopandas as gpd
+from shapely.geometry import shape
+from shapely.ops import unary_union
+
+ROOT = os.path.dirname(os.getcwd())  # chunks run in 01.manuscript
+DEM = os.path.join(ROOT, "03.outputs", "DEM", "extracted")
+LL = os.path.join(DEM, "srtm30m_wide_ll.tif")
+UTM = os.path.join(DEM, "srtm30m_wide_utm.tif")
+LAKE = os.path.join(DEM, "lake_mask_wide_utm.tif")
+CHIUTA = os.path.join(DEM, "chiuta_mask_wide_utm.tif")
+SEALED = os.path.join(DEM, "srtm30m_wide_lake_nodata.tif")
+BREACHED = os.path.join(DEM, "srtm30m_wide_breached.tif")
+FRAC = os.path.join(DEM, "dinf30m_lake_fraction.tif")
+OUT_SHP = os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin_dinf.shp")
+OUT_CSV = os.path.join(ROOT, "03.outputs", "CSV", "chilwa_basin_dinf_checks.csv")
+WEST, SOUTH, EAST, NORTH = 34.70, -16.30, 36.70, -14.40
+WBT = os.path.expanduser("~/.local/share/R/whitebox/WBT/whitebox_tools")
+
+# 1. SRTM at 1 arc-second over the basin and 40 km beyond it, in 0.5 degree tiles.
+if not os.path.exists(LL):
+    ee.Initialize(project="manuscripts-december")
+    # SRTM 1 arc-second elevation, https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003.
+    # No inputs manifest row exists for it.
+    srtm = ee.Image("USGS/SRTMGL1_003").select("elevation")
+    tiles = []
+    for x in np.arange(WEST, EAST, 0.5):
+        for y in np.arange(SOUTH, NORTH, 0.5):
+            box = ee.Geometry.Rectangle([x, y, min(x + 0.5, EAST), min(y + 0.5, NORTH)])
+            url = srtm.getDownloadURL({"region": box, "scale": 30, "crs": "EPSG:4326",
+                                      "format": "GEO_TIFF"})
+            p = os.path.join(DEM, f"_tile_{x:.1f}_{y:.1f}.tif")
+            open(p, "wb").write(requests.get(url, timeout=600).content)
+            tiles.append(p)
+    srcs = [rasterio.open(p) for p in tiles]
+    arr, tr = merge(srcs)
+    prof = srcs[0].profile | {"height": arr.shape[1], "width": arr.shape[2], "transform": tr,
+                              "compress": "deflate", "tiled": True}
+    for s in srcs: s.close()
+    with rasterio.open(LL, "w", **prof) as d: d.write(arr)
+    for p in tiles: os.remove(p)
+
+# 2. Metres, so slopes and areas are physical.
+if not os.path.exists(UTM):
+    subprocess.run(["gdalwarp", "-q", "-t_srs", "EPSG:32736", "-tr", "30", "30", "-r", "bilinear",
+                    "-ot", "Float32", "-dstnodata", "-9999", "-co", "COMPRESS=DEFLATE", LL, UTM], check=True)
+
+# 3. The lake: the largest connected body of open water (MNDWI above zero) in the
+#    2012 harmonic water map of Section 2.3.1, on the same 30 m grid.
+with rasterio.open(UTM) as d:
+    prof, dem = d.profile, d.read(1)
+if not os.path.exists(LAKE):
+    tmp = LAKE.replace(".tif", "_mndwi.tif")
+    b = rasterio.open(UTM).bounds
+    subprocess.run(["gdalwarp", "-q", "-overwrite", "-t_srs", "EPSG:32736", "-tr", "30", "30",
+                    "-te", str(b.left), str(b.bottom), str(b.right), str(b.top), "-r", "near",
+                    os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012", "mndwi_harmonic_2012-02-22.tif"),
+                    tmp], check=True)
+    with rasterio.open(tmp) as d:
+        m = d.read(1)
+        water = (m > 0) & (m != d.nodata)
+    os.remove(tmp)
+    lab, n = ndimage.label(water, structure=np.ones((3, 3)))
+    big = np.argmax(np.bincount(lab.ravel())[1:]) + 1
+    with rasterio.open(LAKE, "w", **(prof | {"dtype": "uint8", "nodata": 0})) as d:
+        d.write((lab == big).astype("uint8"), 1)
+lake = rasterio.open(LAKE).read(1) == 1
+
+# 3b. Lake Chiuta: open water in at least a quarter of clear Landsat 8 views,
+#     April 2013 to December 2024, the largest such body north of 14.95 degrees S.
+if not os.path.exists(CHIUTA):
+    ee.Initialize(project="manuscripts-december")
+    box = ee.Geometry.Rectangle([35.6, -15.0, 36.1, -14.5])
+    def mndwi(i):
+        ok = i.select("QA_PIXEL").bitwiseAnd(0b11010).eq(0)
+        s = i.select(["SR_B3", "SR_B6"]).multiply(0.0000275).add(-0.2)
+        return s.normalizedDifference(["SR_B3", "SR_B6"]).gt(0).updateMask(ok)
+    # Landsat 8 OLI Collection 2 Level-2, https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2.
+    # No inputs manifest row exists for it.
+    occ = (ee.ImageCollection("LANDSAT/LC08/C02/T1_L2").filterBounds(box)
+           .filterDate("2013-04-01", "2025-01-01").map(mndwi).mean())
+    tmp = CHIUTA.replace(".tif", "_ll.tif")
+    url = occ.toFloat().getDownloadURL({"region": box, "scale": 30, "crs": "EPSG:4326",
+                                         "format": "GEO_TIFF"})
+    for attempt in range(5):  # the server answers 503 when busy
+        r = requests.get(url, timeout=600)
+        if r.ok and not r.content.startswith(b"{"):
+            break
+        time.sleep(60)
+    open(tmp, "wb").write(r.content)
+    warped = tmp.replace("_ll.tif", "_utm_occ.tif")
+    b = rasterio.open(UTM).bounds
+    subprocess.run(["gdalwarp", "-q", "-overwrite", "-t_srs", "EPSG:32736", "-tr", "30", "30",
+                    "-te", str(b.left), str(b.bottom), str(b.right), str(b.top), "-r", "near",
+                    "-dstnodata", "-1", tmp, warped], check=True)
+    o = rasterio.open(warped).read(1)
+    lab, n = ndimage.label(o >= 0.25, structure=np.ones((3, 3)))
+    rows = np.arange(o.shape[0])[:, None]
+    north = prof["transform"][5] + (rows + 0.5) * prof["transform"][4] > 8345000  # 14.95 S
+    cnt = np.bincount(lab[np.broadcast_to(north, o.shape) & (lab > 0)], minlength=n + 1)
+    with rasterio.open(CHIUTA, "w", **(prof | {"dtype": "uint8", "nodata": 0})) as d:
+        d.write((lab == np.argmax(cnt)).astype("uint8"), 1)
+    os.remove(tmp); os.remove(warped)
+chiuta = rasterio.open(CHIUTA).read(1) == 1
+
+# 4. Least-cost breaching only, never filling (Lindsay, 2016). The lake is set to
+#    no data so that the terrain breaches toward it as the terminal outlet.
+if not os.path.exists(BREACHED):
+    with rasterio.open(SEALED, "w", **prof) as d:
+        d.write(np.where(lake | chiuta, -9999, dem).astype("float32"), 1)
+    pits = SEALED.replace(".tif", "_pits.tif")
+    subprocess.run([WBT, "-r=BreachSingleCellPits", f"--dem={SEALED}", f"-o={pits}"], check=True,
+                   stdout=subprocess.DEVNULL)
+    subprocess.run([WBT, "-r=BreachDepressionsLeastCost", f"--dem={pits}", f"-o={BREACHED}",
+                    "--dist=1000", "--min_dist", "--flat_increment=0.001"], check=True,
+                   stdout=subprocess.DEVNULL)
+    os.remove(pits)
+with rasterio.open(BREACHED) as d:
+    z = d.read(1).astype("float64")
+    nod = d.nodata
+
+# 5. D-infinity flow and the fraction of each cell's flow that reaches the lake.
+LAKE_C, OUT_C = 1, 2
+kind = np.zeros(z.shape, np.int8)
+kind[lake] = LAKE_C
+kind[(z == nod) & ~lake] = OUT_C
+low = np.nanmin(np.where(kind == 0, z, np.nan)) - 1000.0
+z[kind != 0] = low
+
+@njit(cache=True)
+def dinf(z, kind, cell):
+    nr, nc = z.shape
+    r1 = np.full(z.size, -1, np.int64); r2 = np.full(z.size, -1, np.int64)
+    p1 = np.zeros(z.size, np.float32); p2 = np.zeros(z.size, np.float32)
+    E1 = ((0, 1), (-1, 0), (-1, 0), (0, -1), (0, -1), (1, 0), (1, 0), (0, 1))
+    E2 = ((-1, 1), (-1, 1), (-1, -1), (-1, -1), (1, -1), (1, -1), (1, 1), (1, 1))
+    q = np.pi / 4
+    for i in range(nr):
+        for j in range(nc):
+            if kind[i, j] != 0:
+                continue
+            e0 = z[i, j]; best = 0.0; bk = -1; br = 0.0
+            for k in range(8):
+                a, b = i + E1[k][0], j + E1[k][1]
+                c, d = i + E2[k][0], j + E2[k][1]
+                e1 = z[a, b] if 0 <= a < nr and 0 <= b < nc else low_edge(z)
+                e2 = z[c, d] if 0 <= c < nr and 0 <= d < nc else low_edge(z)
+                s1 = (e0 - e1) / cell; s2 = (e1 - e2) / cell
+                r = np.arctan2(s2, s1); s = np.sqrt(s1 * s1 + s2 * s2)
+                if r < 0:
+                    r = 0.0; s = s1
+                elif r > q:
+                    r = q; s = (e0 - e2) / (cell * np.sqrt(2.0))
+                if s > best:
+                    best = s; bk = k; br = r
+            if bk < 0:
+                continue
+            a, b = i + E1[bk][0], j + E1[bk][1]
+            c, d = i + E2[bk][0], j + E2[bk][1]
+            n = i * nc + j
+            r1[n] = a * nc + b if 0 <= a < nr and 0 <= b < nc else -2
+            r2[n] = c * nc + d if 0 <= c < nr and 0 <= d < nc else -2
+            p2[n] = br / q; p1[n] = 1.0 - p2[n]
+    return r1, r2, p1, p2
+
+@njit(cache=True)
+def low_edge(z):
+    return -1.0e9
+
+@njit(cache=True)
+def reach(order, kind_flat, r1, r2, p1, p2):
+    f = np.zeros(order.size, np.float32)
+    for n in order:
+        if kind_flat[n] == 1:
+            f[n] = 1.0
+        elif kind_flat[n] == 0 and r1[n] != -1:
+            v = 0.0
+            if r1[n] >= 0 and p1[n] > 0: v += p1[n] * f[r1[n]]
+            if r2[n] >= 0 and p2[n] > 0: v += p2[n] * f[r2[n]]
+            f[n] = v
+    return f
+
+r1, r2, p1, p2 = dinf(z, kind, 30.0)
+pit = (kind.ravel() == 0) & (r1 == -1)
+order = np.argsort(z.ravel(), kind="stable")
+f = reach(order, kind.ravel(), r1, r2, p1, p2).reshape(z.shape)
+f[lake] = 1.0
+with rasterio.open(FRAC, "w", **(prof | {"nodata": -1.0})) as d:
+    d.write(np.where(kind == OUT_C, -1.0, f).astype("float32"), 1)
+
+# 6. The basin: cells sending at least half their flow to the lake, joined to the
+#    lake, with enclosed holes filled.
+def basin(th):
+    m = (f >= th) | lake
+    lab, _ = ndimage.label(m, structure=np.ones((3, 3)))
+    ids = np.unique(lab[lake]); ids = ids[ids > 0]
+    m = np.isin(lab, ids)
+    return ndimage.binary_fill_holes(m), m
+km2 = 0.03 ** 2
+b50, raw50 = basin(0.5)
+geoms = [shape(g) for g, v in features.shapes(b50.astype("uint8"), mask=b50, transform=prof["transform"]) if v == 1]
+poly = gpd.GeoDataFrame({"name": ["Lake Chilwa basin"], "area_km2": [b50.sum() * km2]},
+                        geometry=[unary_union(geoms)], crs="EPSG:32736")
+poly.to_crs(4326).to_file(OUT_SHP)
+
+hyb = gpd.read_file(os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin.shp")).to_crs(32736).union_all()
+der = poly.geometry.iloc[0]
+brk = rasterio.open(BREACHED).read(1)
+rows = [
+    ("basin area km2, flow fraction at least 0.5", b50.sum() * km2),
+    ("basin area km2, flow fraction above 0", basin(1e-6)[0].sum() * km2),
+    ("basin area km2, flow fraction at least 0.99", basin(0.99)[0].sum() * km2),
+    ("enclosed holes filled km2", (b50 & ~raw50).sum() * km2),
+    ("lake area km2", lake.sum() * km2),
+    ("Lake Chiuta area km2", chiuta.sum() * km2),
+    ("unresolved pit cells", int(pit.sum())),
+    ("max breach depth m", float(np.nanmax(np.where((kind == 0), dem - brk, np.nan)))),
+    ("inherited HydroBASINS area km2", hyb.area / 1e6),
+    ("Jaccard index against HydroBASINS", der.intersection(hyb).area / der.union(hyb).area),
+    ("derived area outside HydroBASINS km2", der.difference(hyb).area / 1e6),
+    ("HydroBASINS area outside derived km2", hyb.difference(der).area / 1e6),
+]
+with open(OUT_CSV, "w", newline="") as fh:
+    w = csv.writer(fh); w.writerow(["check", "value"])
+    for k, v in rows: w.writerow([k, round(v, 4) if isinstance(v, float) else v])
+for k, v in rows: print(f"{k}: {v:,.4f}" if isinstance(v, float) else f"{k}: {v}")
+
+# 7. The derived basin drawn against the inherited HydroBASINS outline.
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from rasterio.enums import Resampling
+src = rasterio.open(UTM)
+sh = (src.height // 8, src.width // 8)
+zz = src.read(1, out_shape=sh, resampling=Resampling.average).astype(float)
+zz[zz < -1000] = np.nan
+gy, gx = np.gradient(zz, 240, 240)
+b = src.bounds; ext = [b.left, b.right, b.bottom, b.top]
+fig, ax = plt.subplots(figsize=(8, 9))
+ax.imshow(np.cos(np.arctan(np.hypot(gx, gy))), cmap="gray", extent=ext)
+ax.imshow(zz, cmap="terrain", extent=ext, alpha=0.35)
+for p, c in ((LAKE, "#1f78b4"), (CHIUTA, "#6baed6")):
+    m = rasterio.open(p).read(1, out_shape=sh, resampling=Resampling.mode).astype(float)
+    m[m == 0] = np.nan
+    ax.imshow(m, cmap=matplotlib.colors.ListedColormap([c]), extent=ext)
+gpd.read_file(os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin.shp")).to_crs(32736).boundary.plot(
+    ax=ax, color="black", lw=1.2, label="HydroBASINS")
+poly.boundary.plot(ax=ax, color="red", lw=1.2, label="D-infinity derived")
+ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3])
+ax.legend(loc="lower left", fontsize=8); ax.set_xticks([]); ax.set_yticks([])
+plt.tight_layout()
+plt.savefig(os.path.join(ROOT, "03.outputs", "PNG", "chilwa_basin_dinf_compare.png"), dpi=130)
+```
+
 ```{python plot-study-area}
 #| eval: false
 #| echo: true
