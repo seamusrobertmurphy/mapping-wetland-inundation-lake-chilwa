@@ -4643,7 +4643,7 @@ message("   derived area (EPSG:32736): ", round(area_km2_utm, 1), " km2")
 message("   derived area (EPSG:4326, s2 off): ", round(area_km2_ll, 1), " km2")
 
 # ---- 5. Comparison against the inherited HydroBASINS polygon ----------------
-inherited_p <- file.path(root, "03.outputs", "SHP", "chilwa_basin.shp")
+inherited_p <- file.path(root, "03.outputs", "SHP", "chilwa_basin_hydrobasins.shp")
 cmp <- list()
 if (file.exists(inherited_p)) {
   inh <- sf::st_transform(sf::read_sf(inherited_p), 32736)
@@ -4742,7 +4742,9 @@ CHIUTA = os.path.join(DEM, "chiuta_mask_wide_utm.tif")
 SEALED = os.path.join(DEM, "srtm30m_wide_lake_nodata.tif")
 BREACHED = os.path.join(DEM, "srtm30m_wide_breached.tif")
 FRAC = os.path.join(DEM, "dinf30m_lake_fraction.tif")
-OUT_SHP = os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin_dinf.shp")
+OUT_SHP = os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin.shp")
+OUT_JSON = [os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson"),
+            os.path.join(ROOT, "03.outputs", "chilwa_basin.geojson")]
 OUT_CSV = os.path.join(ROOT, "03.outputs", "CSV", "chilwa_basin_dinf_checks.csv")
 WEST, SOUTH, EAST, NORTH = 34.70, -16.30, 36.70, -14.40
 WBT = os.path.expanduser("~/.local/share/R/whitebox/WBT/whitebox_tools")
@@ -4932,8 +4934,10 @@ geoms = [shape(g) for g, v in features.shapes(b50.astype("uint8"), mask=b50, tra
 poly = gpd.GeoDataFrame({"name": ["Lake Chilwa basin"], "area_km2": [b50.sum() * km2]},
                         geometry=[unary_union(geoms)], crs="EPSG:32736")
 poly.to_crs(4326).to_file(OUT_SHP)
+for p in OUT_JSON:
+    poly.to_crs(4326)[["geometry"]].to_file(p, driver="GeoJSON")
 
-hyb = gpd.read_file(os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin.shp")).to_crs(32736).union_all()
+hyb = gpd.read_file(os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin_hydrobasins.shp")).to_crs(32736).union_all()
 der = poly.geometry.iloc[0]
 brk = rasterio.open(BREACHED).read(1)
 rows = [
@@ -4973,7 +4977,7 @@ for p, c in ((LAKE, "#1f78b4"), (CHIUTA, "#6baed6")):
     m = rasterio.open(p).read(1, out_shape=sh, resampling=Resampling.mode).astype(float)
     m[m == 0] = np.nan
     ax.imshow(m, cmap=matplotlib.colors.ListedColormap([c]), extent=ext)
-gpd.read_file(os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin.shp")).to_crs(32736).boundary.plot(
+gpd.read_file(os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin_hydrobasins.shp")).to_crs(32736).boundary.plot(
     ax=ax, color="black", lw=1.2, label="HydroBASINS")
 poly.boundary.plot(ax=ax, color="red", lw=1.2, label="D-infinity derived")
 ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3])
