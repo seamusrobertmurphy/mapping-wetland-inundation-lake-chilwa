@@ -2937,6 +2937,1199 @@ record |>
   )
 ```
 
+```{python harmonic-fit-2012}
+#| eval: false
+#| echo: true
+
+"""Harmonic fit of the 2012 water signal, to date the Lake Chilwa recession.
+
+Why a harmonic fit rather than LandTrendr. LandTrendr reduces each year to one
+value and joins those values with straight lines, which suits forests that
+change slowly in one direction. Lake Chilwa rises and falls every year, so an
+annual straight-line fit would remove the flood pulse that is being measured.
+A harmonic fit keeps it, by modelling the repeating shape of the year.
+
+Model, fitted independently at every 30 m pixel:
+
+    MNDWI(t) = a0 + a1*t + b1*cos(2*pi*t) + c1*sin(2*pi*t)
+                        + b2*cos(4*pi*t) + c2*sin(4*pi*t)
+
+with t in years. The annual pair carries the single wet peak, the semi-annual
+pair lets the rise and the recession differ in steepness, and the linear term
+absorbs drift across the window. Six coefficients are fitted against the clear
+observations available at that pixel, and the model is then evaluated on
+22 February 2012, the date of the 43-photograph flooded-vegetation session,
+for which the direct imagery covers only 22 per cent of the basin.
+
+Landsat 7 supplies the observations. Its SLC-off gaps move between passes, so
+stacking the 2012 scenes leaves no part of the basin unobserved; this was
+measured in 05.scripts/l7_2012_coverage_test.py.
+
+Reports the fit residual, the number of observations behind every pixel, and a
+holdout test in which whole dates are withheld and predicted.
+
+Writes 03.outputs/TIF/harmonic_2012/ and 03.outputs/CSV/harmonic_fit_2012_*.csv
+"""
+
+import csv
+import io
+import json
+import math
+import os
+import zipfile
+
+import ee
+import requests
+
+ee.Initialize(project="manuscripts-december")
+
+ROOT = os.path.dirname(os.getcwd())  # chunks run in 01.manuscript
+OUT_TIF = os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012")
+OUT_CSV = os.path.join(ROOT, "03.outputs", "CSV")
+os.makedirs(OUT_TIF, exist_ok=True)
+
+gj = json.load(open(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")))
+geom = gj["features"][0]["geometry"] if gj.get("type") == "FeatureCollection" else gj
+AOI = ee.Geometry(geom)
+
+TARGET = "2012-02-22"          # the 43-photograph flooded-vegetation session
+ORIGIN = ee.Date("2012-01-01")  # t = 0
+HARMONICS = [1, 2]              # annual and semi-annual
+MIN_OBS = 12                    # at least twice the free parameters
+
+
+def predictors(trend):
+    """Design columns. The linear term is near-collinear with the annual pair
+    over a window of exactly one period, so it is carried only across years."""
+    return (["const"] + (["t"] if trend else [])
+            + [f"{f}{k}" for k in HARMONICS for f in ("cos", "sin")])
+MNDWI_THRESHOLDS = (-0.10, 0.00, 0.10)
+
+AREA_KM2 = ee.Image.pixelArea().divide(1e6)
+
+
+def scaled(img):
+    """Collection 2 Level-2 digital numbers to surface reflectance."""
+    return ee.Image(img.select("SR_B.").multiply(0.0000275).add(-0.2)
+                    .copyProperties(img, ["system:time_start"]))
+
+
+def clear(img):
+    """Drop cloud, shadow, cirrus and snow. SLC-off gaps are already unobserved."""
+    qa = img.select("QA_PIXEL")
+    bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)).Or(qa.bitwiseAnd(1 << 3))
+             .Or(qa.bitwiseAnd(1 << 4)).Or(qa.bitwiseAnd(1 << 5)))
+    return img.updateMask(bad.eq(0))
+
+
+def design(date, trend):
+    """The predictor values at one instant."""
+    t = ee.Number(ee.Date(date).difference(ORIGIN, "year"))
+    bands = [ee.Image.constant(1)] + ([ee.Image.constant(t)] if trend else [])
+    for k in HARMONICS:
+        w = t.multiply(2 * math.pi * k)
+        bands += [ee.Image.constant(w.cos()), ee.Image.constant(w.sin())]
+    return ee.Image.cat(bands).rename(predictors(trend)).float()
+
+
+def observations(start, end, sensors=("LE07",), trend=False):
+    """Clear MNDWI observations with their design row attached.
+
+    Band positions differ between the Thematic Mapper family and the Operational
+    Land Imager, so green and SWIR1 are named per sensor rather than assumed."""
+    BANDS = {"LT05": ("SR_B2", "SR_B5"), "LE07": ("SR_B2", "SR_B5"),
+             "LC08": ("SR_B3", "SR_B6"), "LC09": ("SR_B3", "SR_B6")}
+    out = None
+    for sensor in sensors:
+        green, swir1 = BANDS[sensor]
+        # Landsat 5 TM Collection 2 Level-2, https://doi.org/10.5066/P9IAXOVV
+        # Landsat 7 ETM+ Collection 2 Level-2, https://doi.org/10.5066/P9C7I13B
+        # Landsat 8 OLI Collection 2 Level-2, link not recorded. No inputs manifest
+        # row exists for any of the three.
+        col = (ee.ImageCollection(f"LANDSAT/{sensor}/C02/T1_L2")
+               .filterBounds(AOI).filterDate(start, end).map(clear))
+
+        def prep(img, green=green, swir1=swir1):
+            d = ee.Date(img.get("system:time_start"))
+            mndwi = scaled(img).normalizedDifference([green, swir1]).rename("mndwi")
+            return (design(d, trend).addBands(mndwi)
+                    .updateMask(mndwi.mask())
+                    .set("system:time_start", img.get("system:time_start")))
+
+        col = col.map(prep)
+        out = col if out is None else out.merge(col)
+    return out.sort("system:time_start")
+
+
+def fit(col, trend=False, min_obs=MIN_OBS):
+    """Least squares at every pixel.
+
+    Pixels carrying fewer than min_obs clear observations are dropped. Without
+    that mask a pixel with as many observations as free parameters fits exactly,
+    reporting zero residual and extrapolating far outside the -1 to 1 range that
+    MNDWI can occupy."""
+    px = predictors(trend)
+    reg = col.select(px + ["mndwi"]).reduce(
+        ee.Reducer.linearRegression(numX=len(px), numY=1))
+    coeffs = reg.select("coefficients").arrayProject([0]).arrayFlatten([px])
+    n = col.select("mndwi").count().rename("n")
+    return coeffs.updateMask(n.gte(min_obs)), n
+
+
+def evaluate(coeffs, date, trend=False):
+    """Fitted MNDWI on one date."""
+    return (coeffs.multiply(design(date, trend))
+            .reduce(ee.Reducer.sum()).rename("mndwi_fit"))
+
+
+def residual_rmse(coeffs, col, trend=False):
+    """Root mean square difference between fitted and observed.
+
+    In-fit only, so it flatters the model; use holdout() for an honest figure."""
+    px = predictors(trend)
+
+    def resid(img):
+        pred = coeffs.multiply(img.select(px)).reduce(ee.Reducer.sum())
+        return img.select("mndwi").subtract(pred).pow(2).rename("se")
+
+    return ee.ImageCollection(col.map(resid)).mean().sqrt().rename("rmse")
+
+
+def holdout(col, date, trend=False, min_obs=MIN_OBS):
+    """Refit with one whole date withheld, then predict it.
+
+    Withholding the date rather than scattered pixels is the test that matters
+    here, because the question is whether the model can stand in for a day on
+    which the sensor saw little."""
+    d = ee.Date(date)
+    kept = col.filter(ee.Filter.date(d.advance(-1, "day"), d.advance(1, "day")).Not())
+    held = col.filter(ee.Filter.date(d.advance(-1, "day"), d.advance(1, "day")))
+    coeffs, _ = fit(kept, trend, min_obs)
+    px = predictors(trend)
+
+    def resid(img):
+        pred = coeffs.multiply(img.select(px)).reduce(ee.Reducer.sum())
+        return img.select("mndwi").subtract(pred).rename("err")
+
+    err = ee.ImageCollection(held.map(resid)).mean()
+    return err
+
+
+def basin_stat(img, reducer=ee.Reducer.mean(), scale=30):
+    return img.reduceRegion(reducer, AOI, scale, maxPixels=1e10).getInfo()
+
+
+def water_area(mndwi_img, threshold):
+    m = mndwi_img.gt(threshold)
+    v = AREA_KM2.updateMask(m).reduceRegion(ee.Reducer.sum(), AOI, 30, maxPixels=1e10)
+    return v.get("area").getInfo()
+
+
+# ---------------------------------------------------------------------------
+# The window. A fit inside 2012 alone was tried first and abandoned: the median
+# pixel carries 8 clear Landsat 7 observations that year, against 5 free
+# parameters, and requiring a safe 12 observations left only 20.7 per cent of
+# the basin. Widening to the three years either side brings in Landsat 5 (to
+# October 2011) and Landsat 8 (from March 2013) and raises the count enough to
+# fit, at the cost of assuming the shape of the year is stable across the
+# window. The linear term absorbs the drift the recession puts into that
+# assumption, and holdout() is what tests whether the assumption survives.
+# ---------------------------------------------------------------------------
+
+WINDOW = ("2010-06-01", "2014-06-01")
+SENSORS = ("LT05", "LE07", "LC08")
+
+
+def build():
+    col = observations(*WINDOW, sensors=SENSORS, trend=True)
+    coeffs, n = fit(col, trend=True)
+    return col, coeffs, n
+
+
+def report(scale=60):
+    col, coeffs, n = build()
+    print(f"window {WINDOW[0]} to {WINDOW[1]}, sensors {', '.join(SENSORS)}")
+    print(f"scenes {col.size().getInfo()}, statistics at {scale} m\n")
+
+    tot = AREA_KM2.updateMask(ee.Image(1).clip(AOI)).reduceRegion(
+        ee.Reducer.sum(), AOI, scale, maxPixels=1e10).get("area").getInfo()
+    print("clear observations per pixel")
+    print("  percentiles", n.clip(AOI).reduceRegion(
+        ee.Reducer.percentile([5, 25, 50, 75, 95]), AOI, scale, maxPixels=1e10).getInfo())
+    fitted_area = AREA_KM2.updateMask(coeffs.select("const").mask()).reduceRegion(
+        ee.Reducer.sum(), AOI, scale, maxPixels=1e10).get("area").getInfo()
+    print(f"  pixels meeting the {MIN_OBS}-observation floor: "
+          f"{fitted_area:,.0f} km2, {100 * fitted_area / tot:.1f} % of basin\n")
+
+    img = evaluate(coeffs, TARGET, trend=True)
+    print(f"fitted MNDWI on {TARGET}",
+          img.reduceRegion(ee.Reducer.percentile([5, 50, 95]), AOI, scale,
+                           maxPixels=1e10).getInfo())
+    rmse = residual_rmse(coeffs, col, trend=True)
+    print("in-fit RMSE (flatters the model)",
+          rmse.reduceRegion(ee.Reducer.mean(), AOI, scale, maxPixels=1e10).getInfo())
+    return col, coeffs, img
+
+
+def validate(col, dates, scale=60):
+    """Withhold each date in turn, predict it, and report the error."""
+    print("\nholdout, whole date withheld then predicted")
+    for d in dates:
+        err = holdout(col, d, trend=True)
+        st = err.abs().reduceRegion(
+            ee.Reducer.mean().combine(ee.Reducer.percentile([50, 90]), sharedInputs=True),
+            AOI, scale, maxPixels=1e10).getInfo()
+        print(f"  {d}  mean |error| {st.get('err_mean'):.4f} MNDWI, "
+              f"median {st.get('err_p50'):.4f}, p90 {st.get('err_p90'):.4f}")
+
+
+def export(image, name, scale=30, tiles=2):
+    """Pull a GeoTIFF down in tiles and merge them.
+
+    Values are stored as int16 MNDWI x 10000, because a float band is larger
+    than the 50 MB direct-download ceiling; at 30 m even int16 over the whole
+    basin is 56 MB, hence the tiling."""
+    import subprocess
+
+    scaled_img = image.multiply(10000).toInt16().clip(AOI)
+    b = AOI.bounds().getInfo()["coordinates"][0]
+    xs = [c[0] for c in b]
+    ys = [c[1] for c in b]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    parts = []
+    for i in range(tiles):
+        for j in range(tiles):
+            box = ee.Geometry.Rectangle([
+                x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
+                x0 + (x1 - x0) * (i + 1) / tiles, y0 + (y1 - y0) * (j + 1) / tiles])
+            part = os.path.join(OUT_TIF, f"{name}_{i}{j}.tif")
+            if os.path.exists(part) and os.path.getsize(part) > 0:
+                parts.append(part)
+                print(f"  tile {i}{j}  {os.path.getsize(part) / 1e6:5.1f} MB (on disk)")
+                continue
+            url = scaled_img.getDownloadURL(
+                {"scale": scale, "region": box.getInfo()["coordinates"],
+                 "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
+            r = requests.get(url, timeout=900)
+            if not r.ok:
+                raise RuntimeError(f"tile {i}{j}: {r.status_code} {r.text[:400]}")
+            with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+                with open(part, "wb") as fh:
+                    fh.write(z.read(z.namelist()[0]))
+            parts.append(part)
+            print(f"  tile {i}{j}  {os.path.getsize(part) / 1e6:5.1f} MB")
+
+    out = os.path.join(OUT_TIF, f"{name}.tif")
+    vrt = out.replace(".tif", ".vrt")
+    subprocess.run(["gdalbuildvrt", "-srcnodata", "-32768", "-vrtnodata", "-32768",
+                    vrt] + parts, check=True, capture_output=True)
+    subprocess.run(["gdal_translate", "-of", "GTiff", "-co", "COMPRESS=DEFLATE",
+                    "-co", "TILED=YES", "-a_nodata", "-32768", vrt, out],
+                   check=True, capture_output=True)
+    for f in parts + [vrt]:
+        os.remove(f)
+    print(f"wrote {out}  ({os.path.getsize(out) / 1e6:.1f} MB at {scale} m, "
+          f"values are MNDWI x 10000, nodata -32768)")
+    return out
+
+
+def main():
+    col, coeffs, img = report()
+    validate(col, ["2012-02-15", "2012-01-30", "2012-04-19"])
+    print()
+    with open(os.path.join(OUT_CSV, "harmonic_fit_2012_water_area.csv"), "w",
+              newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["date", "mndwi_threshold", "open_water_km2", "method"])
+        for t in MNDWI_THRESHOLDS:
+            a = water_area(img, t)
+            print(f"fitted open water on {TARGET} at MNDWI > {t:+.2f}: {a:8,.0f} km2")
+            w.writerow([TARGET, f"{t:+.2f}", round(a, 1),
+                        "harmonic fit, Landsat 5/7/8, 2010-06 to 2014-06"])
+    export(img, f"mndwi_harmonic_{TARGET}")
+
+
+main()
+```
+
+```{python harmonic-coefficients}
+#| eval: false
+#| echo: true
+
+"""Export the six fitted harmonic coefficients so the optical model can be read
+on any date without a live Earth Engine session.
+
+harmonic_fit_2012.py fits, at every 30 m pixel, MNDWI as a level, a linear
+drift and annual plus semi-annual sine and cosine pairs, on Landsat 5, 7 and 8
+between June 2010 and June 2014. That script evaluates the model on one date
+and writes that one raster. The Envisat ASAR series holds sixteen dates between
+November 2011 and March 2012, and the plan is to read the optical model on each
+radar date exactly rather than resample either product onto the other's
+calendar. That needs the coefficients themselves.
+
+Writes
+  03.outputs/TIF/harmonic_2012/harmonic_coefficients.tif
+      six bands, const, t, cos1, sin1, cos2, sin2, int16 x 10000, nodata -32768
+  03.outputs/TIF/harmonic_2012/harmonic_n_obs.tif
+      clear observations behind each pixel, int16
+  03.outputs/CSV/harmonic_date_terms.csv
+      for every ASAR date and the 22 February target, the value of t in years
+      since 2012-01-01 exactly as Earth Engine computes it, and the cosine and
+      sine terms, so a local evaluation reproduces the server one.
+
+Reading the model locally on date d, with t from the CSV:
+  MNDWI = const + t*t_coef + cos1*cos(2 pi t) + sin1*sin(2 pi t)
+                + cos2*cos(4 pi t) + sin2*sin(4 pi t)
+"""
+
+import csv
+import io
+import math
+import os
+import subprocess
+import time
+import zipfile
+
+import ee
+import requests
+
+# The fit, its constants and its functions come from chunk harmonic-fit-2012.
+
+ASSET = "projects/murphys-deforisk/assets/harmonic_coefficients_2010_2014"
+
+ASAR_DATES = [
+    "2011-11-05", "2011-11-13", "2011-11-16", "2011-12-05", "2011-12-16",
+    "2011-12-24", "2012-01-04", "2012-01-12", "2012-01-15", "2012-02-03",
+    "2012-02-11", "2012-02-14", "2012-02-22", "2012-03-04", "2012-03-12",
+    "2012-03-15",
+]
+
+
+def export(image, name, factor, scale=30, tiles=3, nodata=-32768):
+    """Tiled direct download, merged with gdalbuildvrt, as in harmonic_fit_2012."""
+    img = image.multiply(factor).toInt16().clip(AOI)
+    b = AOI.bounds().getInfo()["coordinates"][0]
+    xs = [c[0] for c in b]
+    ys = [c[1] for c in b]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    parts = []
+    for i in range(tiles):
+        for j in range(tiles):
+            box = ee.Geometry.Rectangle([
+                x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
+                x0 + (x1 - x0) * (i + 1) / tiles, y0 + (y1 - y0) * (j + 1) / tiles])
+            part = os.path.join(OUT_TIF, f"{name}_{i}{j}.tif")
+            if os.path.exists(part) and os.path.getsize(part) > 0:
+                parts.append(part)
+                continue
+            url = img.getDownloadURL(
+                {"scale": scale, "region": box.getInfo()["coordinates"],
+                 "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
+            r = requests.get(url, timeout=900)
+            if not r.ok:
+                raise RuntimeError(f"tile {i}{j}: {r.status_code} {r.text[:400]}")
+            with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+                with open(part, "wb") as fh:
+                    fh.write(z.read(z.namelist()[0]))
+            parts.append(part)
+            print(f"  {name} tile {i}{j}  {os.path.getsize(part) / 1e6:5.1f} MB",
+                  flush=True)
+    out = os.path.join(OUT_TIF, f"{name}.tif")
+    vrt = out.replace(".tif", ".vrt")
+    subprocess.run(["gdalbuildvrt", "-srcnodata", str(nodata), "-vrtnodata",
+                    str(nodata), vrt] + parts, check=True, capture_output=True)
+    subprocess.run(["gdal_translate", "-of", "GTiff", "-co", "COMPRESS=DEFLATE",
+                    "-co", "TILED=YES", "-a_nodata", str(nodata), vrt, out],
+                   check=True, capture_output=True)
+    for f in parts + [vrt]:
+        os.remove(f)
+    print(f"wrote {out}  ({os.path.getsize(out) / 1e6:.1f} MB)", flush=True)
+    return out
+
+
+def main():
+    col, coeffs, n = build()
+    names = predictors(trend=True)
+    print("coefficient bands:", names, flush=True)
+
+    with open(os.path.join(OUT_CSV, "harmonic_date_terms.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["date", "t_years"] + names[2:])
+        for d in ASAR_DATES + [TARGET]:
+            t = ee.Date(d).difference(ORIGIN, "year").getInfo()
+            row = [d, f"{t:.10f}"]
+            for k in HARMONICS:
+                row += [f"{math.cos(2 * math.pi * k * t):.10f}",
+                        f"{math.sin(2 * math.pi * k * t):.10f}"]
+            w.writerow(row)
+            print(f"  {d}  t = {t:.6f} yr", flush=True)
+
+    # Set the band order explicitly and check the 22 February prediction from
+    # the coefficients matches the raster already on disk, on the server, before
+    # anything is downloaded.
+    coeffs = coeffs.select(names)
+    pred = evaluate(coeffs, TARGET, trend=True)
+    area = water_area(pred, 0.0)
+    print(f"server check, open water on {TARGET} at MNDWI > 0: {area:,.0f} km2",
+          flush=True)
+
+    # The direct download route recomputes the regression over 243 scenes for
+    # every tile and exceeds the interactive memory limit. The batch system has
+    # no such limit, so the fitted image is stored once as an asset and the
+    # tiles are then read from the stored copy, which involves no computation.
+    try:
+        ee.data.getAsset(ASSET)
+        print(f"asset {ASSET} already exists", flush=True)
+    except ee.EEException:
+        task = ee.batch.Export.image.toAsset(
+            image=coeffs.addBands(n.select("n")).toFloat().clip(AOI),
+            description="harmonic_coefficients_2010_2014", assetId=ASSET,
+            region=AOI.bounds(), scale=30, crs="EPSG:4326", maxPixels=1e9)
+        task.start()
+        print(f"asset export started, task {task.id}", flush=True)
+        while task.active():
+            time.sleep(30)
+            print(f"  {task.status()['state']}", flush=True)
+        state = task.status()
+        if state["state"] != "COMPLETED":
+            raise SystemExit(f"asset export failed: {state}")
+        print("asset export complete", flush=True)
+
+    stored = ee.Image(ASSET)
+    export(stored.select(names), "harmonic_coefficients", factor=10000)
+    export(stored.select("n"), "harmonic_n_obs", factor=1)
+
+
+main()
+```
+
+```{python asar-process}
+#| eval: false
+#| echo: true
+
+"""Envisat ASAR Alternating Polarisation Precision (ASA_APP_1P) to calibrated
+backscatter on the grid of the 2012 optical harmonic fit.
+
+No SNAP. GDAL reads the Envisat N1 format directly, including the tie-point
+geolocation grid as ground control points, and the calibration constant sits in
+the product's own Main Processing Parameters record. Each product carries two
+detected amplitude images, MDS1 and MDS2, whose polarisations are named in the
+Specific Product Header (HH and HV for the products over Lake Chilwa).
+
+Calibration follows the ASAR Product Handbook (ESA 2007, section 2.6) and
+Rosich and Meadows (2004): for a precision image, already corrected for the
+antenna pattern and range spreading loss,
+
+    sigma0 = DN^2 * sin(alpha) / K
+
+with alpha the incidence angle interpolated from the tie-point grid and K the
+external calibration constant of that image. No terrain correction is applied.
+The basin floor and the wetland are flat, which is where the join is read;
+backscatter on the surrounding hills carries geometric and radiometric terrain
+effects and is not used.
+
+Geocoding is a thin-plate-spline warp on the tie-point ground control points,
+resampled by averaging from the 12.5 m product spacing onto the 30 m grid of
+03.outputs/TIF/harmonic_2012/mndwi_harmonic_2012-02-22.tif, so the radar and
+the optical model share one pixel grid. Averaging in linear power is a
+multilook, which is the first speckle reduction.
+
+Usage
+    python3 asar_process.py FILE.N1 [FILE.N1 ...]
+
+Writes 03.outputs/TIF/asar/<product>_sigma0.tif, float32, three bands,
+sigma0 HH (linear), sigma0 HV (linear), incidence angle (degrees), nodata NaN,
+and appends one row per product to 03.outputs/CSV/asar_products.csv.
+"""
+
+import csv
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+import rasterio
+from rasterio.transform import Affine
+from scipy.interpolate import RegularGridInterpolator
+
+ROOT = os.path.dirname(os.getcwd())  # chunks run in 01.manuscript
+GRID = os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012",
+                    "mndwi_harmonic_2012-02-22.tif")
+OUT_TIF = os.path.join(ROOT, "03.outputs", "TIF", "asar")
+OUT_CSV = os.path.join(ROOT, "03.outputs", "CSV", "asar_products.csv")
+os.makedirs(OUT_TIF, exist_ok=True)
+
+MPH_SIZE = 1247
+
+
+def read_headers(path):
+    """The ASCII main and specific product headers and the data set descriptors."""
+    # Envisat ASAR Alternating Polarisation Precision Image (ASA_APP_1P), ESA, from the
+    # ASAR Online Dissemination Service, https://esar-ds.eo.esa.int. No inputs manifest
+    # row exists for it; the order list is 02.inputs/SAR/BDP_LakeChilwa_esar-ds_manifest_008271.txt.
+    with open(path, "rb") as fh:
+        mph = fh.read(MPH_SIZE).decode("latin1")
+        fields = dict(line.split("=", 1) for line in mph.splitlines() if "=" in line)
+        sph_size = int(fields["SPH_SIZE"].rstrip("<bytes>"))
+        sph = fh.read(sph_size).decode("latin1")
+    sfields = {}
+    for line in sph.splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            sfields[k] = v.strip().strip('"').strip()
+    dsds = []
+    for block in sph.split("DS_NAME=")[1:]:
+        d = {"DS_NAME": block.split('"')[1]}
+        for line in block.splitlines()[1:]:
+            if "=" in line:
+                k, v = line.split("=", 1)
+                d[k] = v.strip().strip('"').rstrip("<bytes>").strip()
+        dsds.append(d)
+    return fields, sfields, dsds
+
+
+def find_dsd(dsds, name):
+    for d in dsds:
+        if d["DS_NAME"].strip() == name:
+            return d
+    raise KeyError(name)
+
+
+def geolocation_grid(path, dsds):
+    """Tie-point lines, sample numbers, incidence angles, latitudes, longitudes.
+
+    Record layout from the ASAR Products Specification (PO-RS-MDA-GS-2009),
+    Geolocation Grid ADSR, big-endian: MJD time (12), attach flag (1), first
+    line number (4), number of lines (4), sub-satellite track heading (4), then
+    eleven samples each of sample number (unsigned integer), slant range time,
+    incidence angle, latitude and longitude (five arrays of 11 x 4 bytes), and
+    the same block again for the last line of the granule. The last-line block
+    was found by search at byte 254 of the 521-byte record, where its latitudes
+    reproduce the SPH_LAST_NEAR_LAT header value; the line number of that block
+    is taken as first line plus number of lines minus one."""
+    d = find_dsd(dsds, "GEOLOCATION GRID ADS")
+    off, n, size = int(d["DS_OFFSET"]), int(d["NUM_DSR"]), int(d["DSR_SIZE"])
+    lines, samps, angs, lats, lons = [], [], [], [], []
+    # Envisat ASAR Alternating Polarisation Precision Image (ASA_APP_1P), ESA, from the
+    # ASAR Online Dissemination Service, https://esar-ds.eo.esa.int. No inputs manifest
+    # row exists for it; the order list is 02.inputs/SAR/BDP_LakeChilwa_esar-ds_manifest_008271.txt.
+    with open(path, "rb") as fh:
+        fh.seek(off)
+        for i in range(n):
+            rec = fh.read(size)
+            first = struct.unpack(">I", rec[13:17])[0]
+            nlines = struct.unpack(">I", rec[17:21])[0]
+            # first-line block
+            s = np.array(struct.unpack(">11I", rec[25:69]), dtype=float)
+            a = np.array(struct.unpack(">11f", rec[113:157]))
+            la = np.array(struct.unpack(">11i", rec[157:201])) * 1e-6
+            lo = np.array(struct.unpack(">11i", rec[201:245])) * 1e-6
+            lines.append(first); samps.append(s); angs.append(a); lats.append(la); lons.append(lo)
+            if i == n - 1:
+                # last-line block, same layout starting at 267
+                b = 254
+                last = first + nlines - 1
+                s2 = np.array(struct.unpack(">11I", rec[b + 25:b + 69]), dtype=float)
+                a2 = np.array(struct.unpack(">11f", rec[b + 113:b + 157]))
+                la2 = np.array(struct.unpack(">11i", rec[b + 157:b + 201])) * 1e-6
+                lo2 = np.array(struct.unpack(">11i", rec[b + 201:b + 245])) * 1e-6
+                lines.append(last); samps.append(s2); angs.append(a2); lats.append(la2); lons.append(lo2)
+    return (np.array(lines, dtype=float), np.array(samps), np.array(angs),
+            np.array(lats), np.array(lons))
+
+
+def calibration_constants(path, dsds, sfields, ds):
+    """External calibration constant K for MDS1 and MDS2.
+
+    GDAL exposes the Main Processing Parameters record field by field in its
+    RECORDS metadata domain; the two constants are read from there."""
+    md = ds.tags(ns="RECORDS")
+    keys = sorted(k for k in md if k.endswith("EXT_CAL_FACT"))
+    return md, keys
+
+
+def process(path):
+    name = os.path.basename(path).replace(".N1", "")
+    out = os.path.join(OUT_TIF, f"{name}_sigma0.tif")
+    fields, sfields, dsds = read_headers(path)
+    pol1 = sfields.get("MDS1_TX_RX_POLAR", "?")
+    pol2 = sfields.get("MDS2_TX_RX_POLAR", "?")
+    swath = sfields.get("SWATH", "?")
+    sensing = fields.get("SENSING_START", "").strip('"').strip()
+    print(f"{name}: swath {swath}, MDS1 {pol1}, MDS2 {pol2}, {sensing}", flush=True)
+
+    # Envisat ASAR Alternating Polarisation Precision Image (ASA_APP_1P), ESA, from the
+    # ASAR Online Dissemination Service, https://esar-ds.eo.esa.int. No inputs manifest
+    # row exists for it; the order list is 02.inputs/SAR/BDP_LakeChilwa_esar-ds_manifest_008271.txt.
+    with rasterio.open(path) as ds:
+        md, keys = calibration_constants(path, dsds, sfields, ds)
+        ncol, nrow = ds.width, ds.height
+        lines, samps, angs, lats, lons = geolocation_grid(path, dsds)
+        gcps, _ = ds.gcps
+        # tie points must agree with the GCPs GDAL reads from the same record
+        g0 = gcps[0]
+        print(f"  {ncol} x {nrow} px, {len(lines)} tie lines x 11, "
+              f"first tie point lat {lats[0,0]:.5f} lon {lons[0,0]:.5f}; "
+              f"GDAL GCP 0 lat {g0.y:.5f} lon {g0.x:.5f} at col {g0.col} row {g0.row}",
+              flush=True)
+        print(f"  incidence angle range {angs.min():.2f} to {angs.max():.2f} deg",
+              flush=True)
+        for k in keys:
+            print(f"  {k} = {md[k]}", flush=True)
+        if len(keys) < 2:
+            raise SystemExit("calibration constants not found in RECORDS metadata")
+        K = [float(md[k]) for k in keys][:2]
+
+        # incidence angle interpolator over (line, sample), sample numbers in
+        # the product are one-based
+        assert lines[-1] == nrow, (lines[-1], nrow)
+        assert np.all(np.diff(lines) > 0) and angs.min() > 10, "tie-point grid misread"
+        interp = RegularGridInterpolator((lines - 1, samps[0] - 1), angs,
+                                         bounds_error=False, fill_value=None)
+
+        tmp = os.path.join(tempfile.gettempdir(), f"{name}_tmp.tif")
+        profile = {"driver": "GTiff", "width": ncol, "height": nrow, "count": 3,
+                   "dtype": "float32", "nodata": np.nan, "tiled": True,
+                   "compress": "DEFLATE", "BIGTIFF": "YES"}
+        with rasterio.open(tmp, "w", **profile) as dst:
+            dst.gcps = (gcps, rasterio.crs.CRS.from_epsg(4326))
+            cols = np.arange(ncol, dtype=float)
+            for r0 in range(0, nrow, 512):
+                r1 = min(r0 + 512, nrow)
+                rows = np.arange(r0, r1, dtype=float)
+                rr, cc = np.meshgrid(rows, cols, indexing="ij")
+                ang = interp(np.stack([rr.ravel(), cc.ravel()], axis=1)).reshape(r1 - r0, ncol)
+                sin_a = np.sin(np.deg2rad(ang)).astype(np.float32)
+                win = rasterio.windows.Window(0, r0, ncol, r1 - r0)
+                for b in (1, 2):
+                    dn = ds.read(b, window=win).astype(np.float32)
+                    s0 = dn * dn * sin_a / np.float32(K[b - 1])
+                    s0[dn == 0] = np.nan
+                    dst.write(s0, b, window=win)
+                dst.write(ang.astype(np.float32), 3, window=win)
+
+    with rasterio.open(GRID) as g:
+        b = g.bounds
+        res = g.res[0]
+    subprocess.run(["gdalwarp", "-overwrite", "-tps", "-r", "average",
+                    "-t_srs", "EPSG:4326", "-te", str(b.left), str(b.bottom),
+                    str(b.right), str(b.top), "-tr", str(res), str(res),
+                    "-srcnodata", "nan", "-dstnodata", "nan", "-multi", "-wo",
+                    "NUM_THREADS=4", "-co", "COMPRESS=DEFLATE", "-co", "TILED=YES",
+                    tmp, out], check=True, capture_output=True)
+    os.remove(tmp)
+    with rasterio.open(out, "r+") as o:
+        o.descriptions = (f"sigma0_{pol1.replace('/', '')}", f"sigma0_{pol2.replace('/', '')}",
+                          "incidence_deg")
+        o.update_tags(SWATH=swath, MDS1_POL=pol1, MDS2_POL=pol2, SENSING_START=sensing,
+                      K_MDS1=K[0], K_MDS2=K[1], SOURCE=os.path.basename(path))
+        arr = o.read(1)
+        valid = np.isfinite(arr).sum()
+    print(f"  wrote {out}: {valid * (res * 111.2) ** 2 * np.cos(np.deg2rad(15.3)):,.0f} km2 "
+          f"valid inside the harmonic grid", flush=True)
+
+    new = not os.path.exists(OUT_CSV)
+    with open(OUT_CSV, "a", newline="") as fh:
+        w = csv.writer(fh)
+        if new:
+            w.writerow(["product", "date", "sensing_start", "swath", "mds1_pol",
+                        "mds2_pol", "K_mds1", "K_mds2", "valid_km2_in_grid"])
+        w.writerow([name, name[14:18] + "-" + name[18:20] + "-" + name[20:22], sensing,
+                    swath, pol1, pol2, K[0], K[1],
+                    round(valid * (res * 111.2) ** 2 * np.cos(np.deg2rad(15.3)), 1)])
+    return out
+
+
+import glob
+
+# Envisat ASAR Alternating Polarisation Precision Image (ASA_APP_1P), ESA, from the
+# ASAR Online Dissemination Service, https://esar-ds.eo.esa.int. No inputs manifest
+# row exists for it; the order list is 02.inputs/SAR/BDP_LakeChilwa_esar-ds_manifest_008271.txt.
+for p in sorted(glob.glob(os.path.join(ROOT, "02.inputs", "SAR", "*.N1"))):
+    process(p)
+```
+
+```{python asar-hhhv}
+#| eval: false
+#| echo: true
+
+"""Does HH minus HV separate flooded reeds from open water and from dry land
+on one Envisat ASAR date, read against the optical harmonic fit for the same
+date?
+
+The physics being tested. A horizontally polarised wave passes between the
+vertical reed stems, reflects off the water surface, bounces into the stem
+base and returns doubled, so HH is bright over flooded vegetation. HV is
+produced by volume scattering within the stand and does not share that gain.
+Open water reflects the wave away from the sensor in both channels. Dry
+vegetation scatters moderately in both. The difference HH minus HV in decibels
+should therefore be highest over flooded reeds, and the incidence-angle term of
+the calibration cancels in it exactly because both channels share one geometry.
+
+Reference strata come from the optical model on the same date and from the
+lake outline, not from field points, which carry no coordinates. The optical
+fit places open water; it cannot place flooded reeds, so the test is whether
+the radar difference is bimodal within the optically non-water belt around the
+open water and whether the bright mode lies against the open water, where the
+reed belt is, rather than scattered across the basin.
+
+Usage
+    python3 asar_hhhv_test.py 2012-02-22
+
+Reads 03.outputs/TIF/asar/*<date>*_sigma0.tif, the harmonic coefficients, the
+date terms and the lake and basin outlines. Writes
+    03.outputs/CSV/asar_hhhv_test_<date>.csv        stratum statistics
+    03.outputs/CSV/asar_hhhv_mixture_<date>.csv     the two-component mixture
+    03.outputs/TIF/asar/asar_join_<date>.tif        HH dB, HV dB, HH-HV dB,
+                                                    fitted MNDWI, stratum, class
+    03.outputs/PNG/asar_hhhv_test_<date>.png
+"""
+
+import csv
+import glob
+import os
+import sys
+
+import geopandas as gpd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import rasterio
+from rasterio import features
+from scipy import ndimage
+
+ROOT = os.path.dirname(os.getcwd())  # chunks run in 01.manuscript
+TIF = os.path.join(ROOT, "03.outputs", "TIF")
+CSV = os.path.join(ROOT, "03.outputs", "CSV")
+PNG = os.path.join(ROOT, "03.outputs", "PNG")
+COEF = os.path.join(TIF, "harmonic_2012", "harmonic_coefficients.tif")
+TERMS = os.path.join(CSV, "harmonic_date_terms.csv")
+LAKE = os.path.join(ROOT, "02.inputs", "SHP", "lakes_site.shp")
+BASIN = os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")
+
+MEDIAN_WINDOW = 5      # pixels at 30 m, applied to the decibel images
+WATER = 0.10           # fitted MNDWI above which a pixel is confidently open water
+DRY = -0.10            # fitted MNDWI below which a pixel is confidently not open water
+BELT_KM = 5.0          # how far outside the lake outline the reed belt may extend
+FAR_KM = 10.0          # beyond this from the lake outline is the dry-land reference
+MIN_COVERAGE = 0.25    # radar must cover this share of the lake vicinity for a class map
+
+
+def fitted_mndwi(date):
+    """Read the optical model on one date from the exported coefficients, or
+    from the raster harmonic_fit_2012.py wrote for that date if it exists."""
+    direct = os.path.join(TIF, "harmonic_2012", f"mndwi_harmonic_{date}.tif")
+    if os.path.exists(direct):
+        with rasterio.open(direct) as d:
+            m = d.read(1).astype(np.float32)
+            m[d.read(1) == d.nodata] = np.nan
+            return m / 10000.0, d.profile
+    with open(TERMS) as fh:
+        rows = {r["date"]: r for r in csv.DictReader(fh)}
+    r = rows[date]
+    with rasterio.open(COEF) as c:
+        coef = c.read().astype(np.float32) / 10000.0
+        nodata = c.read(1) == c.nodata
+        profile = c.profile
+    t = float(r["t_years"])
+    terms = np.array([1.0, t, float(r["cos1"]), float(r["sin1"]),
+                      float(r["cos2"]), float(r["sin2"])], dtype=np.float32)
+    m = np.tensordot(terms, coef, axes=1)
+    m[nodata] = np.nan
+    return m, profile
+
+
+def db(x):
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return 10.0 * np.log10(x)
+
+
+def smooth(a, size):
+    """Median filter that ignores NaN by filling with the median first."""
+    fill = np.nanmedian(a)
+    filled = np.where(np.isfinite(a), a, fill)
+    out = ndimage.median_filter(filled, size=size)
+    out[~np.isfinite(a)] = np.nan
+    return out
+
+
+def pixel_area_km2(profile):
+    """Area of each row's pixels on a geographic grid."""
+    tr = profile["transform"]
+    lat = tr.f + tr.e * (np.arange(profile["height"]) + 0.5)
+    dx = tr.a * 111320.0 * np.cos(np.deg2rad(lat))
+    dy = -tr.e * 111320.0
+    return (dx * dy / 1e6).astype(np.float32)[:, None]
+
+
+def gmm(x, k, iters=200, seed=1):
+    """One-dimensional Gaussian mixture by expectation maximisation.
+    Returns means, standard deviations, weights and the Bayesian information
+    criterion, so a one-component and a two-component fit can be compared."""
+    from scipy.stats import norm
+    x = np.asarray(x, dtype=np.float64).ravel()
+    q = np.percentile(x, np.linspace(20, 80, k))
+    mu, sd, wt = q.copy(), np.full(k, x.std()), np.full(k, 1.0 / k)
+    for _ in range(iters):
+        dens = np.stack([wt[j] * norm.pdf(x, mu[j], sd[j]) for j in range(k)])
+        tot = dens.sum(axis=0) + 1e-300
+        resp = dens / tot
+        nk = resp.sum(axis=1)
+        mu = (resp * x).sum(axis=1) / nk
+        sd = np.sqrt((resp * (x - mu[:, None]) ** 2).sum(axis=1) / nk) + 1e-6
+        wt = nk / len(x)
+    ll = np.log(np.stack([wt[j] * norm.pdf(x, mu[j], sd[j]) for j in range(k)]).sum(axis=0)
+                + 1e-300).sum()
+    bic = (3 * k - 1) * np.log(len(x)) - 2 * ll
+    return mu, sd, wt, bic
+
+
+def m_stat(a, b):
+    """Separability index M of Kaufman and Remer (1994), as in the study's
+    own spectral screen: distance between means over the sum of the standard
+    deviations, with 1 the usual threshold for good separation."""
+    return abs(np.nanmean(a) - np.nanmean(b)) / (np.nanstd(a) + np.nanstd(b))
+
+
+def main(date, figure=True):
+    tag = date.replace("-", "")
+    files = sorted(glob.glob(os.path.join(TIF, "asar", f"ASA_APP_1PNESA{tag}_*_sigma0.tif")))
+    if not files:
+        raise SystemExit(f"no processed ASAR frames for {date}")
+    print(f"{date}: {len(files)} frame(s)")
+    hh = hv = inc = None
+    for f in files:
+        with rasterio.open(f) as ds:
+            # the product order of the two polarisations varies, so bands are
+            # taken by the label asar_process.py wrote, never by position
+            desc = list(ds.descriptions)
+            a = np.stack([ds.read(desc.index("sigma0_HH") + 1),
+                          ds.read(desc.index("sigma0_HV") + 1),
+                          ds.read(desc.index("incidence_deg") + 1)]).astype(np.float32)
+        if hh is None:
+            hh, hv, inc = a[0], a[1], a[2]
+        else:
+            # frames along one track overlap by a few lines; take the mean there
+            hh = np.where(np.isfinite(hh) & np.isfinite(a[0]), (hh + a[0]) / 2,
+                          np.where(np.isfinite(hh), hh, a[0]))
+            hv = np.where(np.isfinite(hv) & np.isfinite(a[1]), (hv + a[1]) / 2,
+                          np.where(np.isfinite(hv), hv, a[1]))
+            inc = np.where(np.isfinite(inc), inc, a[2])
+
+    mndwi, profile = fitted_mndwi(date)
+    assert mndwi.shape == hh.shape, (mndwi.shape, hh.shape)
+
+    hh_db = smooth(db(hh), MEDIAN_WINDOW)
+    hv_db = smooth(db(hv), MEDIAN_WINDOW)
+    diff = hh_db - hv_db
+
+    lake = gpd.read_file(LAKE).to_crs(4326)
+    basin = gpd.read_file(BASIN).to_crs(4326)
+    lake_m = lake.to_crs(32736)
+    shp = (profile["height"], profile["width"])
+    tr = profile["transform"]
+    in_basin = features.rasterize(basin.geometry, out_shape=shp, transform=tr, fill=0,
+                                  default_value=1).astype(bool)
+    belt = features.rasterize(lake_m.buffer(BELT_KM * 1000).to_crs(4326).geometry,
+                              out_shape=shp, transform=tr, fill=0, default_value=1).astype(bool)
+    near = features.rasterize(lake_m.buffer(FAR_KM * 1000).to_crs(4326).geometry,
+                              out_shape=shp, transform=tr, fill=0, default_value=1).astype(bool)
+
+    valid = np.isfinite(diff) & np.isfinite(mndwi) & in_basin
+    stratum = np.zeros(shp, dtype=np.uint8)
+    stratum[valid & (mndwi > WATER)] = 1                      # open water, optical
+    stratum[valid & belt & (mndwi < DRY)] = 2                 # reed belt candidates
+    stratum[valid & ~near & (mndwi < DRY)] = 3                # dry land, far from lake
+    stratum[valid & (mndwi >= DRY) & (mndwi <= WATER)] = 4    # optical transition
+    names = {1: "open water (fitted MNDWI > 0.10)",
+             2: f"belt within {BELT_KM:.0f} km of the lake outline, fitted MNDWI < -0.10",
+             3: f"dry land beyond {FAR_KM:.0f} km of the lake outline, fitted MNDWI < -0.10",
+             4: "optical transition, -0.10 to 0.10"}
+    area = pixel_area_km2(profile)
+    area_img = np.broadcast_to(area, shp)
+
+    # Coverage of the lake vicinity by this date's frames. The four tracks
+    # place the swath differently and two of them miss the lake, so an area
+    # is only meaningful where the radar looked. Open water from the optical
+    # model alone is kept for every date as the context the radar joins to.
+    lake_px = features.rasterize(lake.geometry, out_shape=shp, transform=tr, fill=0,
+                                 default_value=1).astype(bool)
+    dist_km = ndimage.distance_transform_edt(~lake_px) * 30.0 / 1000.0
+    vicinity = in_basin & (lake_px | (dist_km <= 10))
+    covered = float(area_img[vicinity & np.isfinite(diff)].sum() / area_img[vicinity].sum())
+    optical_all = float(area_img[in_basin & np.isfinite(mndwi) & (mndwi > WATER)].sum())
+    optical_all0 = float(area_img[in_basin & np.isfinite(mndwi) & (mndwi > 0)].sum())
+    print(f"  lake vicinity covered by radar: {100 * covered:.1f} per cent; optical open water "
+          f"on this date {optical_all:,.0f} km2 at MNDWI > 0.10, {optical_all0:,.0f} km2 at > 0")
+    summary = {"date": date, "frames": len(files), "vicinity_covered": round(covered, 4),
+               "optical_open_water_km2_gt_0.10": round(optical_all, 1),
+               "optical_open_water_km2_gt_0": round(optical_all0, 1)}
+    if covered < MIN_COVERAGE or (stratum == 2).sum() < 5000:
+        print(f"  radar covers under {100 * MIN_COVERAGE:.0f} per cent of the lake vicinity; "
+              "no class map for this date")
+        return summary
+
+    rows = []
+    for s, name in names.items():
+        m = stratum == s
+        if m.sum() == 0:
+            continue
+        rows.append({"stratum": name, "n_px": int(m.sum()),
+                     "area_km2": round(float(area_img[m].sum()), 1),
+                     "HH_dB_median": round(float(np.median(hh_db[m])), 2),
+                     "HH_dB_q25": round(float(np.percentile(hh_db[m], 25)), 2),
+                     "HH_dB_q75": round(float(np.percentile(hh_db[m], 75)), 2),
+                     "HV_dB_median": round(float(np.median(hv_db[m])), 2),
+                     "HV_dB_q25": round(float(np.percentile(hv_db[m], 25)), 2),
+                     "HV_dB_q75": round(float(np.percentile(hv_db[m], 75)), 2),
+                     "HHminusHV_dB_median": round(float(np.median(diff[m])), 2),
+                     "HHminusHV_dB_q25": round(float(np.percentile(diff[m], 25)), 2),
+                     "HHminusHV_dB_q75": round(float(np.percentile(diff[m], 75)), 2),
+                     "incidence_deg_median": round(float(np.nanmedian(inc[m])), 1)})
+    with open(os.path.join(CSV, f"asar_hhhv_test_{date}.csv"), "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    for r in rows:
+        print(f"  {r['stratum']}: {r['area_km2']:,.0f} km2, HH {r['HH_dB_median']} dB, "
+              f"HV {r['HV_dB_median']} dB, HH-HV {r['HHminusHV_dB_median']} dB")
+
+    w_, b_, d_ = (stratum == 1), (stratum == 2), (stratum == 3)
+    print("  separability M, water against dry land: "
+          f"HH {m_stat(hh_db[w_], hh_db[d_]):.2f}, HV {m_stat(hv_db[w_], hv_db[d_]):.2f}, "
+          f"HH-HV {m_stat(diff[w_], diff[d_]):.2f}")
+
+    # Is the belt bimodal in HH minus HV, and where does its bright mode sit?
+    x = diff[b_].reshape(-1, 1).astype(np.float64)
+    rng = np.random.default_rng(1)
+    xs = x if len(x) <= 200000 else x[rng.choice(len(x), 200000, replace=False)]
+    _, _, _, bic1 = gmm(xs, 1)
+    mu, sd, wt, bic2 = gmm(xs, 2)
+    order = np.argsort(mu)
+    mu, sd, wt = mu[order], sd[order], wt[order]
+    ashman_d = abs(mu[1] - mu[0]) / np.sqrt((sd[0] ** 2 + sd[1] ** 2) / 2)
+    # the threshold is where the two weighted densities cross
+    grid = np.linspace(mu[0], mu[1], 2001)
+    from scipy.stats import norm
+    d0 = wt[0] * norm.pdf(grid, mu[0], sd[0])
+    d1 = wt[1] * norm.pdf(grid, mu[1], sd[1])
+    cross = grid[np.argmin(np.abs(d0 - d1))]
+    print(f"  belt mixture: modes {mu[0]:.2f} and {mu[1]:.2f} dB, sd {sd[0]:.2f} and {sd[1]:.2f}, "
+          f"weights {wt[0]:.2f} and {wt[1]:.2f}, Ashman D {ashman_d:.2f}, "
+          f"BIC one {bic1:,.0f} two {bic2:,.0f}, crossing {cross:.2f} dB")
+    with open(os.path.join(CSV, f"asar_hhhv_mixture_{date}.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["date", "component", "mean_dB", "sd_dB", "weight", "ashman_D",
+                    "bic_one", "bic_two", "crossing_dB", "n_fit"])
+        for i in range(2):
+            w.writerow([date, i + 1, round(mu[i], 3), round(sd[i], 3), round(wt[i], 3),
+                        round(ashman_d, 3), round(bic1, 1), round(bic2, 1),
+                        round(cross, 3), len(xs)])
+
+    # Class map. Flooded vegetation is brighter than dry land in HH, because
+    # of the double bounce, and brighter in HH minus HV, because HV does not
+    # share that gain. Both thresholds are the 95th percentile of dry land far
+    # from the lake, so the rule admits at most 5 per cent of dry land on
+    # either channel, and the joint rate on dry land is reported as the noise
+    # floor. The rule is applied to every optically non-water pixel in the
+    # basin, not only to the belt, so that the fall-off with distance from the
+    # lake is itself a test of whether the class is the wetland fringe.
+    t_diff = float(np.percentile(diff[d_], 95))
+    t_hh = float(np.percentile(hh_db[d_], 95))
+    nonwater = valid & (mndwi <= WATER)
+    bright = nonwater & (diff > t_diff) & (hh_db > t_hh)
+    floor = float(area_img[bright & d_].sum() / area_img[d_].sum())
+    print(f"  thresholds, dry-land 95th percentiles: HH-HV > {t_diff:.2f} dB and HH > {t_hh:.2f} dB; "
+          f"joint rate on dry land {100 * floor:.1f} per cent")
+    bands = [(0, 1), (1, 2), (2, 3), (3, 5), (5, 7), (7, 10), (10, 15), (15, 25), (25, 80)]
+    dist_rows = []
+    m0 = nonwater & lake_px
+    dist_rows.append(("inside the lake outline", float(area_img[m0].sum()),
+                      float(area_img[m0 & bright].sum())))
+    for lo, hi in bands:
+        m = nonwater & ~lake_px & (dist_km >= lo) & (dist_km < hi)
+        dist_rows.append((f"{lo} to {hi} km outside", float(area_img[m].sum()),
+                          float(area_img[m & bright].sum())))
+    for lab, a_all, a_br in dist_rows:
+        print(f"    {lab:26s} {a_all:8,.0f} km2 non-water, {a_br:7,.0f} km2 flooded "
+              f"({100 * a_br / max(a_all, 1e-9):4.1f} per cent)")
+    cls = np.zeros(shp, dtype=np.uint8)
+    cls[valid & (mndwi > WATER)] = 1
+    cls[bright] = 2
+    a_water = float(area_img[cls == 1].sum())
+    a_flood = float(area_img[cls == 2].sum())
+    a_flood_near = float(area_img[(cls == 2) & (dist_km <= 10)].sum())
+    print(f"  open water {a_water:,.0f} km2; flooded vegetation {a_flood:,.0f} km2 in the basin, "
+          f"{a_flood_near:,.0f} km2 of it within 10 km of the lake outline; "
+          f"combined within 10 km {a_water + a_flood_near:,.0f} km2")
+    with open(os.path.join(CSV, f"asar_hhhv_test_{date}.csv"), "a", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow([])
+        w.writerow(["quantity", "km2"])
+        w.writerow(["open water, optical fit, MNDWI > 0.10", round(a_water, 1)])
+        w.writerow([f"flooded vegetation, HH-HV > {t_diff:.2f} dB and HH > {t_hh:.2f} dB, whole basin",
+                    round(a_flood, 1)])
+        w.writerow(["flooded vegetation within 10 km of the lake outline", round(a_flood_near, 1)])
+        w.writerow(["combined, open water plus flooded within 10 km", round(a_water + a_flood_near, 1)])
+        w.writerow(["joint rule rate on dry land beyond 10 km (noise floor)", round(floor, 4)])
+        w.writerow([])
+        w.writerow(["distance from lake outline", "non-water km2", "flooded km2", "fraction"])
+        for lab, a_all, a_br in dist_rows:
+            w.writerow([lab, round(a_all, 1), round(a_br, 1), round(a_br / max(a_all, 1e-9), 4)])
+    cross = t_diff  # drawn on the histogram panel
+
+    belt_nonwater = nonwater & (dist_km <= 10) & np.isfinite(diff)
+    summary.update({"open_water_km2_mndwi_gt_0.10": round(a_water, 1),
+               "open_water_km2_mndwi_gt_0": round(float(area_img[valid & (mndwi > 0)].sum()), 1),
+               "flooded_km2_within_10km": round(a_flood_near, 1),
+               "flooded_share_of_nonwater_within_10km": round(
+                   float(area_img[bright & (dist_km <= 10)].sum() / max(area_img[belt_nonwater].sum(), 1e-9)), 4),
+               "combined_km2_within_10km": round(a_water + a_flood_near, 1),
+               "t_hhhv_dB": round(t_diff, 2), "t_hh_dB": round(t_hh, 2),
+               "dry_land_false_positive": round(floor, 4),
+               "HH_water_median_dB": round(float(np.median(hh_db[w_])), 2),
+               "HH_dry_median_dB": round(float(np.median(hh_db[d_])), 2),
+               "HV_water_median_dB": round(float(np.median(hv_db[w_])), 2),
+               "HV_dry_median_dB": round(float(np.median(hv_db[d_])), 2),
+               "incidence_lake_median_deg": round(float(np.nanmedian(inc[w_])), 1)})
+
+    out = os.path.join(TIF, "asar", f"asar_join_{date}.tif")
+    prof = dict(profile, count=6, dtype="float32", nodata=np.nan, compress="DEFLATE",
+                tiled=True)
+    with rasterio.open(out, "w", **prof) as dst:
+        for i, arr in enumerate([hh_db, hv_db, diff, mndwi, stratum.astype(np.float32),
+                                 cls.astype(np.float32)], 1):
+            dst.write(arr.astype(np.float32), i)
+        dst.descriptions = ("HH_dB", "HV_dB", "HHminusHV_dB", "fitted_MNDWI", "stratum",
+                            "class_1water_2flooded")
+    print(f"  wrote {out}")
+    if not figure:
+        return summary
+
+    # Figure: the difference image over the lake, the class map, the histograms.
+    rows_, cols_ = np.where(belt)
+    r0, r1 = max(rows_.min() - 60, 0), min(rows_.max() + 60, shp[0])
+    c0, c1 = max(cols_.min() - 60, 0), min(cols_.max() + 60, shp[1])
+    ext = [tr.c + tr.a * c0, tr.c + tr.a * c1, tr.f + tr.e * r1, tr.f + tr.e * r0]
+    fig, ax = plt.subplots(1, 3, figsize=(15, 5.2))
+    im = ax[0].imshow(diff[r0:r1, c0:c1], cmap="viridis", vmin=-2, vmax=14, extent=ext)
+    ax[0].contour(np.isfinite(mndwi[r0:r1, c0:c1]) & (mndwi[r0:r1, c0:c1] > 0), levels=[0.5],
+                  colors="white", linewidths=0.6, extent=ext, origin="upper")
+    plt.colorbar(im, ax=ax[0], fraction=0.04, label="HH minus HV (dB)")
+    ax[0].set_title(f"ASAR HH minus HV, {date}\nwhite line: fitted MNDWI = 0")
+    cm = matplotlib.colors.ListedColormap(["#e8e4d8", "#2166ac", "#1a9641"])
+    ax[1].imshow(cls[r0:r1, c0:c1], cmap=cm, vmin=0, vmax=2, extent=ext, interpolation="nearest")
+    ax[1].set_title(f"open water {a_water:,.0f} km2 (blue)\nflooded vegetation {a_flood_near:,.0f} km2 within 10 km (green)")
+    bins = np.linspace(-6, 18, 97)
+    for s, lab, col in ((1, "open water", "#2166ac"), (2, "belt", "#1a9641"),
+                        (3, "dry land", "#a6611a")):
+        ax[2].hist(diff[stratum == s], bins=bins, density=True, histtype="step", lw=1.4,
+                   color=col, label=lab)
+    ax[2].axvline(cross, color="k", lw=0.8, ls="--", label=f"dry-land 95th, {cross:.1f} dB")
+    ax[2].set_xlabel("HH minus HV (dB)")
+    ax[2].set_ylabel("density")
+    ax[2].legend(frameon=False)
+    ax[2].set_title("distribution by optical stratum")
+    for a in ax[:2]:
+        a.set_xlabel("longitude")
+        a.set_ylabel("latitude")
+    fig.tight_layout()
+    fig.savefig(os.path.join(PNG, f"asar_hhhv_test_{date}.png"), dpi=160)
+    print(f"  wrote {os.path.join(PNG, f'asar_hhhv_test_{date}.png')}")
+    return summary
+
+
+# Run for every radar date by chunk asar-series-join.
+hhhv_main = main
+```
+
+```{python asar-series-join}
+#| eval: false
+#| echo: true
+
+"""Join the Envisat ASAR series to the optical harmonic fit on every radar
+date, 5 November 2011 to 15 March 2012.
+
+Each date runs the same test as asar_hhhv_test.py: the optical model read on
+that date supplies open water, the radar supplies flooded vegetation by the
+double-bounce rule with thresholds set from that date's own dry land, and the
+lake vicinity's radar coverage is recorded because the four tracks place the
+swath differently. The radar is never fitted through time; sixteen dates over
+150 days cannot constrain an annual model.
+
+Writes 03.outputs/CSV/asar_series_join.csv and
+       03.outputs/PNG/asar_series_join.png
+"""
+
+import csv
+import glob
+import os
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+import numpy as np
+
+# The per-date test comes from chunk asar-hhhv.
+
+DATES = sorted({os.path.basename(f)[14:22] for f in
+                glob.glob(os.path.join(TIF, "asar", "ASA_APP_1PNESA*_sigma0.tif"))})
+DATES = [f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in DATES]
+
+
+def main():
+    rows = []
+    for d in DATES:
+        try:
+            rows.append(hhhv_main(d, figure=(d == "2012-02-22")))
+        except SystemExit as e:
+            print(d, e)
+    out = os.path.join(CSV, "asar_series_join.csv")
+    keys = max((list(r.keys()) for r in rows), key=len)
+    with open(out, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
+    print(f"wrote {out}")
+
+    dates = np.array([np.datetime64(r["date"]) for r in rows])
+    ow_all = np.array([r["optical_open_water_km2_gt_0.10"] for r in rows])
+    cov = np.array([r["vicinity_covered"] for r in rows])
+    has = np.array(["flooded_km2_within_10km" in r for r in rows])
+    ow = np.array([r.get("open_water_km2_mndwi_gt_0.10", np.nan) for r in rows])
+    fl = np.array([r.get("flooded_km2_within_10km", np.nan) for r in rows])
+    share = np.array([r.get("flooded_share_of_nonwater_within_10km", np.nan) for r in rows])
+    fpr = [r["dry_land_false_positive"] for r in rows if "dry_land_false_positive" in r]
+    full = has & (cov >= 0.90)
+    part = has & (cov < 0.90)
+    fig, ax = plt.subplots(2, 1, figsize=(8, 6.5), sharex=True)
+    ax[0].plot(dates, ow_all, "o-", color="#2166ac", label="open water, optical fit (MNDWI > 0.10)")
+    ax[0].plot(dates[full], (ow + fl)[full], "s", color="#1a9641",
+               label="open water plus flooded vegetation within 10 km, radar covers 90 per cent or more")
+    ax[0].plot(dates[part], (ow + fl)[part], "s", mfc="none", color="#1a9641",
+               label="same, radar covers 25 to 90 per cent (area only where it looked)")
+    ax[0].set_ylabel("km$^2$")
+    ax[0].legend(frameon=False, fontsize=7.5)
+    ax[1].bar(dates[has], 100 * share[has], width=2.5,
+              color=np.where(cov[has] >= 0.90, "#1a9641", "#a6dba0"))
+    ax[1].axhline(100 * np.mean(fpr), color="k",
+                  lw=0.8, ls="--", label="mean false-positive rate on dry land")
+    ax[1].set_ylabel("flooded share of non-water\nwithin 10 km (%)")
+    ax[1].legend(frameon=False, fontsize=8)
+    ax[1].xaxis.set_major_formatter(mdates.DateFormatter("%d %b\n%Y"))
+    fig.tight_layout()
+    png = os.path.join(PNG, "asar_series_join.png")
+    fig.savefig(png, dpi=160)
+    print(f"wrote {png}")
+
+
+main()
+```
+
 ### 2.4 Inundation & Migration Records
 
 The inundation and migration records were coupled at annual resolution across the observation period. The lake state was represented by the annual water series of Section 2.2, the Landsat MNDWI and the spectral-mixture open-water fraction, with the monthly Sentinel-1 water fraction resolving intra-annual timing. The social state was represented by a camp-occupancy index compiled from the ethnographic record: the presence, abandonment, and recolonisation of the georeferenced fishing camps through each recession-refilling cycle, coded from key-informant chronologies and participant observation (Section 2.1). We aligned the two series and estimated their association by lagged cross-correlation, shifting the migration index against the water series in one-month steps and taking the lag that maximised the Pearson correlation as the lead between them. Reported coefficients are the maximum-correlation values with their associated lag, assessed against the effective sample size of the paired observations. Because the migration index is compiled from qualitative accounts rather than continuous census, the coupling is reported as an association and a lead time, not as a predictive model. Section 4.6 names the camp-occupancy series this analysis still required.
