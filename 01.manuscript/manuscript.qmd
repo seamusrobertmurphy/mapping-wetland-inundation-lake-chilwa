@@ -4931,8 +4931,12 @@ def basin(th):
 km2 = 0.03 ** 2
 b50, raw50 = basin(0.5)
 geoms = [shape(g) for g, v in features.shapes(b50.astype("uint8"), mask=b50, transform=prof["transform"]) if v == 1]
-poly = gpd.GeoDataFrame({"name": ["Lake Chilwa basin"], "area_km2": [b50.sum() * km2]},
-                        geometry=[unary_union(geoms)], crs="EPSG:32736")
+# Keep the main polygon, dropping single cells joined only at a corner, and smooth
+# the cell-by-cell edge by one 30 m cell so Earth Engine can process the outline.
+main = max(getattr(unary_union(geoms), "geoms", [unary_union(geoms)]), key=lambda g: g.area)
+main = main.simplify(30, preserve_topology=True)
+poly = gpd.GeoDataFrame({"name": ["Lake Chilwa basin"], "area_km2": [main.area / 1e6]},
+                        geometry=[main], crs="EPSG:32736")
 poly.to_crs(4326).to_file(OUT_SHP)
 for p in OUT_JSON:
     poly.to_crs(4326)[["geometry"]].to_file(p, driver="GeoJSON")
@@ -5995,11 +5999,13 @@ Counts, per 30 m pixel, the number of cloud-free non-gap observations, then
 reports the fraction of the basin at each count.
 """
 import json
+import os
 import ee
 
 ee.Initialize(project="manuscripts-december")
+ROOT = os.path.dirname(os.getcwd())
 
-with open("03.outputs/JSON/chilwa_basin.geojson") as fh:
+with open(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")) as fh:
     gj = json.load(fh)
 geom = gj["features"][0]["geometry"] if gj.get("type") == "FeatureCollection" else gj["geometry"]
 basin = ee.Geometry(geom)
