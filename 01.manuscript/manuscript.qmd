@@ -6612,7 +6612,8 @@ BANDS = {"LT04": ("SR_B2", "SR_B5"), "LT05": ("SR_B2", "SR_B5"),
          "LE07": ("SR_B2", "SR_B5"), "LC08": ("SR_B3", "SR_B6"),
          "LC09": ("SR_B3", "SR_B6")}
 AREA_KM2 = ee.Image.pixelArea().divide(1e6).rename("km2")
-BASIN_KM2_NOMINAL = 8752.0   # the basin polygon's area, used to scale fraction errors
+import geopandas as gpd
+BASIN_KM2_NOMINAL = gpd.read_file(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")).to_crs(32736).area.sum() / 1e6  # the basin polygon's area, used to scale fraction errors
 
 
 def predictors(harmonics):
@@ -7746,8 +7747,8 @@ cancels in it, because both channels share one geometry.
 
 Sentinel-1 cannot do this over this basin. It transmits vertically, which the
 stems absorb, and a check of the archive on 3 September 2026 found exactly one
-horizontally polarised scene, an Extra Wide swath frame in 2023 covering 537 of
-the basin's 8,752 square kilometres, so the horizontal record is PALSAR and
+horizontally polarised scene, an Extra Wide swath frame in 2023 covering 537
+square kilometres of the basin, so the horizontal record is PALSAR and
 Envisat alone.
 
 The decision rule is the one settled on the Envisat frames. Both thresholds sit
@@ -9291,7 +9292,8 @@ The sixteen-day record gave the water area of the basin but not a map, so the fi
 grid_start <- as.Date("1984-01-01")   # the first Landsat scene over the basin
 grid_end   <- as.Date("2024-12-31")
 grid_step  <- 16                      # the Landsat repeat interval, in days
-basin_km2  <- 8752                    # the self-derived watershed, Section 2.2
+basin_km2  <- as.numeric(sum(sf::st_area(sf::st_transform(
+  sf::read_sf(here::here("03.outputs", "JSON", "chilwa_basin.geojson")), 32736)))) / 1e6  # the self-derived basin, Section 2.2.2
 min_clear  <- 0.80                    # below this the scale-up error reaches
                                       # hundreds of km2, see Section 2.3.1
 landsat_sd <- 40                      # km2, retrieval error of a clear look
@@ -9374,6 +9376,8 @@ ee.Initialize(project="manuscripts-december")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "CSV", "optical_water_16day.csv")
+import geopandas as gpd
+BASIN_KM2 = gpd.read_file(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")).to_crs(32736).area.sum() / 1e6
 gj = json.load(open(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")))
 AOI = ee.Geometry(gj["features"][0]["geometry"] if gj.get("type") == "FeatureCollection" else gj)
 
@@ -9522,7 +9526,7 @@ def run(family, years, retries=3):
                 "water_km2": round(wwater, 1), "clear_km2": round(wclear, 1),
                 "clear_fraction": round(wf, 4),
                 "basin_water_km2": round(water, 1),
-                "basin_clear_fraction": round(clear / 8752.0, 4),
+                "basin_clear_fraction": round(clear / BASIN_KM2, 4),
                 "scale_m": scale,
             }
             if wf >= 0.5:
@@ -10418,7 +10422,8 @@ SRC = {
     "survey": os.path.join(CSVD, "optical_archive_survey.csv"),
 }
 YEARS = list(range(1984, 2025))
-BASIN_KM2 = 8752.0
+import geopandas as gpd
+BASIN_KM2 = gpd.read_file(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")).to_crs(32736).area.sum() / 1e6
 
 # The Envisat dates whose track actually covers the lake. The other track sees
 # 57 per cent of the lake vicinity at 21 degrees, where open water is not dark
@@ -10777,7 +10782,8 @@ END = datetime.date(2024, 12, 31)
 STEP = 16
 N_STEPS = (END - START).days // STEP + 1
 
-BASIN_KM2 = 8752.0
+import geopandas as gpd
+BASIN_KM2 = gpd.read_file(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")).to_crs(32736).area.sum() / 1e6
 # Lake Chilwa genuinely empties. Direct Landsat observation on 14 November 2018,
 # six scenes with 99 per cent of the basin clear, gives 7 km2 of open water, and
 # the MODIS record puts that year's seasonal minimum at 3 km2. A floor above zero
@@ -11241,14 +11247,15 @@ PROV = os.path.join(ROOT, "03.outputs", "JSON", "chilwa_inundation_provenance.js
 OUT = os.path.join(ROOT, "03.outputs", "JSON", "eval_timeseries.json")
 
 YEARS = list(range(1984, 2025))
-BASIN_KM2 = 8752.0
+import geopandas as gpd
+BASIN_KM2 = gpd.read_file(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")).to_crs(32736).area.sum() / 1e6
 GAP_YEARS = [1985, 1988, 2002, 2012]      # no value in the committed record
 THIN_YEARS = [1984, 1987, 1992, 2001, 2003, 2011]   # fewer than five clear scenes
 
 # Physical bounds. Lake Chilwa has dried to bare mud within living memory and
-# has reached roughly 2,000 km2 of open water in a full year, and the whole
-# basin is 8,752 km2, so any value outside these is a processing fault rather
-# than a wet or dry year.
+# has reached roughly 2,000 km2 of open water in a full year, and no value can
+# exceed the basin's own area, so any value outside these is a processing fault
+# rather than a wet or dry year.
 OPEN_MIN, OPEN_MAX = 100.0, 2400.0
 TOTAL_MAX = 4000.0
 
