@@ -8906,7 +8906,7 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
   class_tbl <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) { cm <- table(p$class, p$predicted); data.frame(design = p$design[1], class = cl, reference_n = rowSums(cm), mapped_n = colSums(cm), omission_error = 1 - diag(cm) / rowSums(cm), commission_error = 1 - diag(cm) / colSums(cm)) }))
   confusion <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) as.data.frame.matrix(table(p$class, p$predicted)) |> tibble::rownames_to_column("reference") |> dplyr::mutate(design = p$design[1], .before = 1)))
   full <- add_fractions(s, s)
-  # The forest fitted on all 153 points is tuned the same way, by inner cross-validation over the area blocks
+  # The random forest fitted on all 153 points is tuned the same way, by inner cross-validation over the area blocks
   tune_full <- inner(s, "block"); best_full <- pick(tune_full)
   tune_tbl <- dplyr::bind_rows(tune_tbl, data.frame(design = "all points, area blocks", fold = "all", tune_full))
   m <- fit(full, best_full$mtry, importance = TRUE)
@@ -8915,13 +8915,13 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
   em <- dplyr::bind_rows(lapply(sort(unique(s$date)), function(d) data.frame(date = d, class = cl, endmembers(s, d))))
   readr::write_csv(em, "03.outputs/CSV/training_points_chilwa_2012_endmembers.csv")
   sheets <- list(
-    summary = list("Random forest of 500 trees on 11 inputs, accuracy at the 153 training points, pooled over held-out folds, with exact binomial 95% interval. Inner CV accuracy is the tuned forest's accuracy in the inner cross-validation of the training folds. Error ratio is held-out error over inner CV error, rejected above 1.1. CV, cross-validation.", summary_tbl),
-    tuning = list("Inner cross-validation accuracy for each number of inputs tried at each split (mtry), per held-out fold and for the forest on all points.", tune_tbl),
+    summary = list("Random forest of 500 trees on 11 inputs, accuracy at the 153 training points, pooled over held-out folds, with exact binomial 95% interval. Inner CV accuracy is the tuned random forest's accuracy in the inner cross-validation of the training folds. Error ratio is held-out error over inner CV error, rejected above 1.1. CV, cross-validation.", summary_tbl),
+    tuning = list("Inner cross-validation accuracy for each number of inputs tried at each split (mtry), per held-out fold and for the random forest on all points.", tune_tbl),
     folds = list("Accuracy within each held-out fold and the classes that fold can test. Area blocks are areas 1 to 4 and the north, areas 5 and 6 joined.", fold_tbl),
     classes = list("Omission and commission error per class, pooled over held-out folds.", class_tbl),
     confusion = list("Confusion matrices pooled over held-out folds, reference in rows, predicted in columns.", confusion),
-    importance = list("Input importance of the forest fitted on all 153 points, mean decrease in accuracy and in Gini impurity.", importance),
-    endmembers = list("Endmember reflectance per photograph date and class, the median of the training points, as used by the forest fitted on all points.", em),
+    importance = list("Input importance of the random forest fitted on all 153 points, mean decrease in accuracy and in Gini impurity.", importance),
+    endmembers = list("Endmember reflectance per photograph date and class, the median of the training points, as used by the random forest fitted on all points.", em),
     predictions = list("Held-out prediction for every point under both designs.", pred))
   wb <- openxlsx::createWorkbook()
   for (n in names(sheets)) { openxlsx::addWorksheet(wb, n); openxlsx::writeData(wb, n, sheets[[n]][[1]], startRow = 1); openxlsx::writeData(wb, n, sheets[[n]][[2]], startRow = 3) }
@@ -14577,7 +14577,7 @@ The year-to-year evidence for compensation between the two components was weak. 
 
 For the six 2012 photograph dates, the image-interpreted set separated the four classes well and validated well when whole areas were held out. Overall accuracy reached 96.7% under area hold-out and 98.7% under date hold-out. These figures were optimistic for two reasons. Review on the 15 m image relabelled seven points and dropped ten. Leave-one-out discriminant analysis then agreed with every label, so the set held no point the bands placed in another class. Same-class neighbours were also more than twice as common as chance, at 61% against 25%, which was why validation held out areas rather than random points.
 
-Read on the gap-filled images, the same forest agreed with 82.4% of the points. The loss fell on two classes. Flooded vegetation dropped to 28 of 41 points and bare soil to 23 of 35, while open water and dry vegetation each lost a single point. Part of the drop came from the images themselves, because the points were labelled on composites of views within 24 days of each date, while the maps used monthly estimates. Even at observed pixels, agreement fell to 89.7%, so a change of image alone cost about seven points of accuracy. The remaining loss at filled pixels concentrated on the boundary between flooded vegetation and open water, which was the boundary H2 concerned.
+Read on the gap-filled images, the same random forest agreed with 82.4% of the points. The loss fell on two classes. Flooded vegetation dropped to 28 of 41 points and bare soil to 23 of 35, while open water and dry vegetation each lost a single point. Part of the drop came from the images themselves, because the points were labelled on composites of views within 24 days of each date, while the maps used monthly estimates. Even at observed pixels, agreement fell to 89.7%, so a change of image alone cost about seven points of accuracy. The remaining loss at filled pixels concentrated on the boundary between flooded vegetation and open water, which was the boundary H2 concerned.
 
 H2 itself was not tested here. The fisher-derived points carried class evidence but no position, so they could not yet be compared with the image-interpreted set. The image-interpreted set was the comparison H2 required, and its weakest pair was flooded against dry vegetation, at a Jeffries-Matusita distance of 1.84. Lateef et al. (2025) used participatory data as validation of an earth observation product in northern Nigeria and reported that "91 % of farmers reporting total crop loss had no recovery" (p. 1). The present design asked more of participatory data, since H2 used fisher points as labels for the one class that image interpretation could not reach.
 
