@@ -9193,6 +9193,108 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
 }
 ```
 
+```{r chilwa-candidates-hard}
+#| echo: false
+#| eval: true
+#| output: false
+# Hard candidates for a second round of labelling, drawn where the 2012 random forest split its votes
+# within 0.3 between two classes on the HISTARFM images, taken in turn across the six sampling areas
+if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_hard.csv")) {
+  loadNamespace("randomForest")
+  dates <- c("2012-02-20", "2012-02-22", "2012-03-29", "2012-04-19", "2012-05-20", "2012-09-26")
+  bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
+  cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
+  areas <- dplyr::tibble(area = 1:6, x = c(35.70, 35.83, 35.565, 35.635, 35.66, 35.545), y = c(-15.515, -15.42, -15.31, -15.335, -15.185, -15.12))
+  centres <- terra::geom(terra::project(terra::vect(as.matrix(areas[, c("x", "y")]), crs = "EPSG:4326"), "EPSG:32736"))[, c("x", "y")]
+  town <- terra::buffer(terra::project(terra::vect(cbind(35.578, -15.377), crs = "EPSG:4326"), "EPSG:32736"), 1500)
+  m <- readRDS("03.outputs/training_points_chilwa_2012_class.rds")
+  em <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_endmembers.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date))
+  # Fully constrained unmixing of each pixel, the same as the chilwa-histarfm chunk
+  fcls <- function(X, E) {
+    best <- matrix(NA_real_, nrow(X), 4); err <- rep(Inf, nrow(X)); Xt <- t(X)
+    for (S in 1:15) {
+      k <- which(bitwAnd(S, c(1, 2, 4, 8)) > 0); Es <- E[k, , drop = FALSE]
+      M <- rbind(cbind(Es %*% t(Es), 1), c(rep(1, length(k)), 0))
+      f <- (solve(M) %*% rbind(Es %*% Xt, 1))[seq_along(k), , drop = FALSE]
+      r <- colSums((t(Es) %*% f - Xt)^2)
+      ok <- colSums(f < -1e-9) == 0 & r < err
+      best[ok, ] <- 0; best[ok, k] <- t(pmax(f[, ok, drop = FALSE], 0)); err[ok] <- r[ok]
+    }
+    best
+  }
+  votes <- function(X, d) {
+    E <- as.matrix(dplyr::filter(em, date == d)[match(cl, dplyr::filter(em, date == d)$class), bands])
+    fr <- fcls(X, E)
+    x <- data.frame(X, MNDWI = (X[, "green"] - X[, "swir1"]) / (X[, "green"] + X[, "swir1"]), WRI = (X[, "green"] + X[, "red"]) / (X[, "nir"] + X[, "swir1"]), AWEIsh = X[, "blue"] + 2.5 * X[, "green"] - 1.5 * (X[, "nir"] + X[, "swir1"]) - 0.25 * X[, "swir2"], water_frac = fr[, 1], flooded_veg_frac = fr[, 2])
+    do.call(rbind, lapply(split(seq_len(nrow(x)), ceiling(seq_len(nrow(x)) / 2e5)), function(i) stats::predict(m, x[i, ], type = "prob")))
+  }
+  # Every candidate drawn before, labelled or not, and every training point, kept 500 m away
+  old <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill", "_top"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_select = c(x, y), show_col_types = FALSE)))
+  quota <- c("open water | flooded vegetation" = 6, "flooded vegetation | dry vegetation" = 6, "dry vegetation | bare soil" = 4, "other" = 4)
+  set.seed(2026)
+  hard <- dplyr::bind_rows(lapply(dates, function(d) {
+    k <- as.integer(format(as.Date(d), "%m"))
+    r <- terra::rast(sprintf("03.outputs/TIF/histarfm_2012/m%02d_%s.tif", k, bands)); names(r) <- bands
+    r <- terra::classify(r, cbind(-9999, NA))
+    cls <- terra::rast(sprintf("03.outputs/TIF/histarfm_2012/%s_class.tif", d))
+    # Held near the water, so no candidate falls on Machinga mountain or in the south-eastern interior
+    near <- terra::distance(terra::ifel(cls == 1, 1, NA)) <= 1000
+    # Seen clearly on the 15 m image used for labelling, with cloud and the edges of scan-line gaps screened as in chilwa-candidates
+    rgb15 <- terra::project(terra::rast(sprintf("03.outputs/TIF/pansharpened_15m/%s_rgb15_near.tif", d)), "EPSG:32736", res = 15, method = "near")
+    v15 <- all(rgb15 > 0); b15 <- terra::mean(rgb15)
+    cloud <- terra::focal(b15 > terra::global(b15, quantile, probs = 0.98, na.rm = TRUE)[[1]] & (max(rgb15) - min(rgb15)) / max(rgb15) < 0.25, w = 11, fun = "max", na.rm = TRUE)
+    edge <- terra::focal(!v15, w = 7, fun = "max", na.rm = TRUE)
+    seen <- terra::resample(terra::ifel(v15 & cloud == 0 & edge == 0, 1, 0), r, method = "min")
+    ok <- near & seen == 1 & terra::rasterize(town, r, background = 0) == 0
+    X <- terra::values(r); cells <- which(terra::values(ok, mat = FALSE) %in% TRUE & stats::complete.cases(X))
+    P <- votes(X[cells, , drop = FALSE], d)
+    o <- t(apply(P, 1, order, decreasing = TRUE))
+    top <- P[cbind(seq_len(nrow(P)), o[, 1])]; second <- P[cbind(seq_len(nrow(P)), o[, 2])]
+    pair <- paste(cl[pmin(o[, 1], o[, 2])], cl[pmax(o[, 1], o[, 2])], sep = " | ")
+    pair[!pair %in% names(quota)[1:3]] <- "other"
+    # A hard pixel is one the forest split close to evenly between two classes
+    hardc <- which(top - second < 0.3)
+    xy <- terra::xyFromCell(r, cells)
+    taken <- as.matrix(old); picked <- integer(0)
+    for (p in names(quota)) {
+      pool <- hardc[pair[hardc] == p]; pool <- pool[sample.int(length(pool))]
+      # Taken in turn across the six sampling areas, so no one shore supplies most of the points
+      home <- apply(sapply(1:6, function(a) sqrt((xy[pool, 1] - centres[a, 1])^2 + (xy[pool, 2] - centres[a, 2])^2)), 1, which.min)
+      turn <- stats::ave(seq_along(pool), home, FUN = seq_along)
+      pool <- pool[order(turn, home)]; got <- 0
+      for (j in pool) if (got < quota[[p]] && min(sqrt((taken[, 1] - xy[j, 1])^2 + (taken[, 2] - xy[j, 2])^2)) >= 500) { picked <- c(picked, j); taken <- rbind(taken, xy[j, ]); got <- got + 1 }
+    }
+    dplyr::tibble(date = d, x = xy[picked, 1], y = xy[picked, 2], pair = pair[picked], margin = round(top[picked] - second[picked], 3),
+                  p_ow = round(P[picked, 1], 3), p_fv = round(P[picked, 2], 3), p_dv = round(P[picked, 3], 3), p_bs = round(P[picked, 4], 3))
+  }))
+  hard$area <- apply(sapply(1:6, function(a) sqrt((hard$x - centres[a, 1])^2 + (hard$y - centres[a, 2])^2)), 1, which.min)
+  hard <- hard |> dplyr::arrange(area, date) |> dplyr::mutate(id = sprintf("A%d-%03d", area, 600 + dplyr::row_number()), .by = area)
+  ll <- terra::geom(terra::project(terra::vect(as.data.frame(hard), geom = c("x", "y"), crs = "EPSG:32736"), "EPSG:4326"))
+  hard <- hard |> dplyr::mutate(lon = round(ll[, "x"], 6), lat = round(ll[, "y"], 6)) |> dplyr::select(id, date, area, lon, lat, x, y, pair, margin, p_ow, p_fv, p_dv, p_bs)
+  readr::write_csv(hard, "03.outputs/CSV/training_points_chilwa_2012_candidates_hard.csv")
+  # The layer for labelling carries no model output, so the forest's guess cannot steer the label
+  sf::st_write(sf::st_as_sf(dplyr::transmute(hard, id, date, area, label = NA_character_, lon, lat), coords = c("lon", "lat"), crs = 4326), "03.outputs/SHP/training_points_chilwa_2012_candidates_hard.gpkg", delete_dsn = TRUE, quiet = TRUE)
+  for (d in dates) {
+    p <- dplyr::filter(hard, date == d)
+    L <- terra::project(terra::rast(sprintf("03.outputs/TIF/pansharpened_15m/%s_rgb15_near.tif", d)), "EPSG:32736", res = 15, method = "near")
+    q <- sapply(1:3, function(k) stats::quantile(terra::values(L[[k]]), c(0.02, 0.98), na.rm = TRUE))
+    png(sprintf("03.outputs/PNG/training_points_chilwa/hard_%s.png", d), width = 8 * 190, height = ceiling(nrow(p) / 8) * 205)
+    par(mfrow = c(ceiling(nrow(p) / 8), 8), mar = c(0.2, 0.2, 1.4, 0.2))
+    for (i in seq_len(nrow(p))) {
+      rc <- terra::rowColFromCell(L, terra::cellFromXY(L, cbind(p$x[i], p$y[i])))
+      A <- terra::as.array(L[max(1, rc[1] - 40):min(terra::nrow(L), rc[1] + 39), max(1, rc[2] - 40):min(terra::ncol(L), rc[2] + 39), drop = FALSE])
+      for (k in 1:3) A[, , k] <- pmin(pmax((A[, , k] - q[1, k]) / (q[2, k] - q[1, k]), 0), 1)
+      A[is.na(A)] <- 0
+      plot.new(); plot.window(c(0, 80), c(0, 80), asp = 1)
+      rasterImage(as.raster(A), 0, 0, 80, 80, interpolate = FALSE)
+      rect(38.5, 38.5, 41.5, 41.5, border = "red", lwd = 1.6); segments(c(40, 40, 30, 44), c(30, 44, 40, 40), c(40, 40, 36, 50), c(36, 50, 40, 40), col = "red", lwd = 1.2)
+      title(sprintf("%s %s", p$id[i], format(as.Date(d), "%d %b")), cex.main = 1.05, line = 0.3)
+    }
+    dev.off()
+  }
+}
+```
+
 ```{r rf-classify}
 #| eval: true
 # The separability/LASSO-selected subset from 2.2.F: SAR VV/VH and the SMA
