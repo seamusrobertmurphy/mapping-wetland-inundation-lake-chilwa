@@ -9295,6 +9295,77 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_hard.csv
 }
 ```
 
+```{r chilwa-candidates-blind}
+#| echo: false
+#| eval: true
+#| output: false
+# A blind sample for validating the 2012 maps, drawn at random within each mapped class and never used in training
+if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_blind.csv")) {
+  dates <- c("2012-02-20", "2012-02-22", "2012-03-29", "2012-04-19", "2012-05-20", "2012-09-26")
+  cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
+  areas <- dplyr::tibble(area = 1:6, x = c(35.70, 35.83, 35.565, 35.635, 35.66, 35.545), y = c(-15.515, -15.42, -15.31, -15.335, -15.185, -15.12))
+  centres <- terra::geom(terra::project(terra::vect(as.matrix(areas[, c("x", "y")]), crs = "EPSG:4326"), "EPSG:32736"))[, c("x", "y")]
+  town <- terra::buffer(terra::project(terra::vect(cbind(35.578, -15.377), crs = "EPSG:4326"), "EPSG:32736"), 1500)
+  # Every earlier candidate and every hard candidate, kept 500 m away so the blind sample shares no site with training
+  old <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill", "_top", "_hard"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_select = c(x, y), show_col_types = FALSE)))
+  # Fifty points per mapped class, spread evenly over the six dates, as a stratified random sample of the HISTARFM maps (Olofsson et al., 2014)
+  per <- matrix(c(9, 9, 8, 8, 8, 8), nrow = 6, ncol = 4)
+  set.seed(4242)
+  taken <- as.matrix(old)
+  blind <- dplyr::bind_rows(lapply(seq_along(dates), function(i) {
+    d <- dates[i]
+    cls <- terra::rast(sprintf("03.outputs/TIF/histarfm_2012/%s_class.tif", d))
+    tw <- terra::distance(terra::ifel(cls == 1, 1, NA))
+    xy0 <- terra::xyFromCell(cls, seq_len(terra::ncell(cls)))
+    home <- apply(sapply(1:6, function(a) sqrt((xy0[, 1] - centres[a, 1])^2 + (xy0[, 2] - centres[a, 2])^2)), 1, which.min)
+    # The same reach as the chilwa-candidates-top draw, 1.5 km from open water and 1 km in areas 2 and 6
+    reach <- terra::values(tw, mat = FALSE) <= ifelse(home %in% c(2, 6), 1000, 1500)
+    rgb15 <- terra::project(terra::rast(sprintf("03.outputs/TIF/pansharpened_15m/%s_rgb15_near.tif", d)), "EPSG:32736", res = 15, method = "near")
+    v15 <- all(rgb15 > 0); b15 <- terra::mean(rgb15)
+    cloud <- terra::focal(b15 > terra::global(b15, quantile, probs = 0.98, na.rm = TRUE)[[1]] & (max(rgb15) - min(rgb15)) / max(rgb15) < 0.25, w = 11, fun = "max", na.rm = TRUE)
+    edge <- terra::focal(!v15, w = 7, fun = "max", na.rm = TRUE)
+    seen <- terra::values(terra::resample(terra::ifel(v15 & cloud == 0 & edge == 0, 1, 0), cls, method = "min"), mat = FALSE) %in% 1
+    outside <- terra::values(terra::rasterize(town, cls, background = 0), mat = FALSE) == 0
+    cv <- terra::values(cls, mat = FALSE)
+    eligible <- reach & seen & outside & cv %in% 1:4
+    km2 <- prod(terra::res(cls)) / 1e6
+    dplyr::bind_rows(lapply(1:4, function(k) {
+      pool <- which(eligible & cv == k); pool <- pool[sample.int(length(pool))]; got <- integer(0)
+      for (j in pool) {
+        if (length(got) == per[i, k]) break
+        if (min(sqrt((taken[, 1] - xy0[j, 1])^2 + (taken[, 2] - xy0[j, 2])^2)) >= 500) { got <- c(got, j); taken <<- rbind(taken, xy0[j, ]) }
+      }
+      dplyr::tibble(date = d, x = xy0[got, 1], y = xy0[got, 2], area = home[got], map_class = cl[k], stratum_km2 = sum(eligible & cv == k) * km2, eligible_km2 = sum(eligible) * km2)
+    }))
+  }))
+  blind <- blind[sample.int(nrow(blind)), ] |> dplyr::arrange(area) |> dplyr::mutate(id = sprintf("A%d-%03d", area, 800 + dplyr::row_number()), .by = area)
+  ll <- terra::geom(terra::project(terra::vect(as.data.frame(blind), geom = c("x", "y"), crs = "EPSG:32736"), "EPSG:4326"))
+  blind <- blind |> dplyr::mutate(lon = round(ll[, "x"], 6), lat = round(ll[, "y"], 6))
+  # The mapped class and stratum areas sit in their own file for the area-weighted estimators, so the labelling layer and chips stay blind
+  readr::write_csv(dplyr::select(blind, id, date, area, lon, lat, x, y), "03.outputs/CSV/training_points_chilwa_2012_candidates_blind.csv")
+  readr::write_csv(dplyr::select(blind, id, date, map_class, stratum_km2, eligible_km2), "03.outputs/CSV/training_points_chilwa_2012_blind_strata.csv")
+  sf::st_write(sf::st_as_sf(dplyr::transmute(blind, id, date, area, label = NA_character_, lon, lat), coords = c("lon", "lat"), crs = 4326), "03.outputs/SHP/training_points_chilwa_2012_candidates_blind.gpkg", delete_dsn = TRUE, quiet = TRUE)
+  for (d in dates) {
+    p <- dplyr::filter(blind, date == d) |> dplyr::arrange(id)
+    L <- terra::project(terra::rast(sprintf("03.outputs/TIF/pansharpened_15m/%s_rgb15_near.tif", d)), "EPSG:32736", res = 15, method = "near")
+    q <- sapply(1:3, function(k) stats::quantile(terra::values(L[[k]]), c(0.02, 0.98), na.rm = TRUE))
+    png(sprintf("03.outputs/PNG/training_points_chilwa/blind_%s.png", d), width = 8 * 190, height = ceiling(nrow(p) / 8) * 205)
+    par(mfrow = c(ceiling(nrow(p) / 8), 8), mar = c(0.2, 0.2, 1.4, 0.2))
+    for (i in seq_len(nrow(p))) {
+      rc <- terra::rowColFromCell(L, terra::cellFromXY(L, cbind(p$x[i], p$y[i])))
+      A <- terra::as.array(L[max(1, rc[1] - 40):min(terra::nrow(L), rc[1] + 39), max(1, rc[2] - 40):min(terra::ncol(L), rc[2] + 39), drop = FALSE])
+      for (k in 1:3) A[, , k] <- pmin(pmax((A[, , k] - q[1, k]) / (q[2, k] - q[1, k]), 0), 1)
+      A[is.na(A)] <- 0
+      plot.new(); plot.window(c(0, 80), c(0, 80), asp = 1)
+      rasterImage(as.raster(A), 0, 0, 80, 80, interpolate = FALSE)
+      rect(38.5, 38.5, 41.5, 41.5, border = "red", lwd = 1.6); segments(c(40, 40, 30, 44), c(30, 44, 40, 40), c(40, 40, 36, 50), c(36, 50, 40, 40), col = "red", lwd = 1.2)
+      title(sprintf("%s %s", p$id[i], format(as.Date(d), "%d %b")), cex.main = 1.05, line = 0.3)
+    }
+    dev.off()
+  }
+}
+```
+
 ```{r rf-classify}
 #| eval: true
 # The separability/LASSO-selected subset from 2.2.F: SAR VV/VH and the SMA
