@@ -1,3 +1,8 @@
 test,held_out,metric,value,units
-"open water, index threshold against sub-pixel mixture model","1 years, two independent retrievals",mean absolute difference,93.4,km2
-"open water, index threshold against sub-pixel mixture model","1 years, two independent retrievals",root mean square difference,93.4,km2
+"open water, index threshold against sub-pixel mixture model","41 years, two independent retrievals",mean absolute difference,171.1,km2
+"open water, index threshold against sub-pixel mixture model","41 years, two independent retrievals",root mean square difference,195.2,km2
+open water against the MODIS eight-day water fraction,"25 years, a different sensor and grain",Pearson r,0.97,correlation
+open water against the MODIS eight-day water fraction,"25 years, a different sensor and grain",root mean square error,72.8,km2
+"vegetated water, optical mixture model against radar double bounce, both read on the radar acquisition date",14 years carrying both,mean optical minus radar,412.1,km2
+"vegetated water, optical mixture model against radar double bounce, both read on the radar acquisition date",14 years carrying both,standard deviation of the difference,233.5,km2
+"vegetated water, optical annual mean against radar; the radar date sits in the dry season so this pair spans different times of year",16 years carrying both,mean optical minus radar,1007.4,km2

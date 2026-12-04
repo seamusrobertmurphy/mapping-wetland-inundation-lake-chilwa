@@ -1,9 +1,9 @@
 {
   "product": "Lake Chilwa inundation time series, 1984 to 2024",
   "builder": "05.scripts/build_inundation_timeseries.py",
-  "built": "2026-09-03",
-  "rows": 22,
-  "basin_km2": 8752.0,
+  "built": "2026-12-03",
+  "rows": 41,
+  "basin_km2": 9320.701499999994,
   "inputs": [
     {
       "role": "asar",
@@ -14,20 +14,26 @@
     {
       "role": "mixture",
       "path": "03.outputs/CSV/sma_harmonic_fractions.csv",
-      "sha256": "7e68164e2ac8bd7e24a59bcd2e5bcf925d361e62069e455bf53d4181cc4f3567",
-      "bytes": 575
+      "sha256": "0421e42ce7931d58d41c52493158571d88df92628fd02204159f78233dc59806",
+      "bytes": 13157
     },
     {
       "role": "modis",
       "path": "03.outputs/CSV/modis_water_fraction_8day.csv",
-      "sha256": "4f8cc6a78886a8b42cf734aae38727ed754bce23b0ae9fe23ddd9af06aba32b9",
-      "bytes": 48723
+      "sha256": "a68762d44b40e64883ac86b4b4c0e00781b20396b84acb58f26e5568d4591d8a",
+      "bytes": 48747
     },
     {
       "role": "open_water",
       "path": "03.outputs/CSV/harmonic_open_water_annual.csv",
-      "sha256": "f41b2c3814a2691bd986136636f12878bd48a1247c67815f6caa63d0025488b9",
-      "bytes": 5122
+      "sha256": "549da647253289fe5aa9ecbdf8ba34e6d1b645fe7138f247afe98a27a7953c18",
+      "bytes": 9354
+    },
+    {
+      "role": "palsar",
+      "path": "03.outputs/CSV/palsar_flooded_vegetation.csv",
+      "sha256": "900297e7bbfc0e6c87747082469d4415bc6117a6c5fbd43c9f2596312a4d2a24",
+      "bytes": 4563
     },
     {
       "role": "survey",

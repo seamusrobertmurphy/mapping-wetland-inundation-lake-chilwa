@@ -1,21 +1,21 @@
 {
   "product": "Lake Chilwa sixteen-day inundation record, 1984 to 2024",
   "builder": "05.scripts/build_inundation_16day.py",
-  "built": "2026-09-04",
+  "built": "2026-12-03",
   "steps": 936,
   "model": {
-    "modis_intercept": 58.495908689836355,
-    "modis_slope": 1.0012682250561424,
-    "modis_sd": 58.89197159909396,
-    "n_calibration": 243,
-    "r_calibration": 0.9860860636562272,
+    "modis_intercept": 49.624250502525044,
+    "modis_slope": 1.0077908500108421,
+    "modis_sd": 65.22214384856576,
+    "n_calibration": 248,
+    "r_calibration": 0.9823326270080378,
     "process_sd": 36.53636589973716,
-    "n_process_pairs": 562,
-    "r_scale": 0.3770580184025635,
-    "radar_ratio_mean": 0.10985727235669886,
-    "radar_ratio_sd": 0.10223775352629765,
+    "n_process_pairs": 567,
+    "r_scale": 0.43323175734121755,
+    "radar_ratio_mean": 0.10684752301954505,
+    "radar_ratio_sd": 0.1005202395451517,
     "n_radar": 16,
-    "n_observed_steps": 562
+    "n_observed_steps": 567
   },
   "inputs": [
     {
@@ -27,14 +27,14 @@
     {
       "role": "optical",
       "path": "03.outputs/CSV/optical_water_16day.csv",
-      "sha256": "79e12a56bd839cceeacb27459484109ed8c5524821e2cd97bdffa839b5eea73b",
-      "bytes": 77276
+      "sha256": "2daef7208bef847e06071d7d91a7491ad6281259f2a47b011a2b267d756b7cfc",
+      "bytes": 77439
     },
     {
       "role": "palsar",
       "path": "03.outputs/CSV/palsar_flooded_vegetation.csv",
-      "sha256": "f10ba4e1572d20454ea01a7cbd52909aec074bc7206b1388b990fbc0c38f84c6",
-      "bytes": 4560
+      "sha256": "900297e7bbfc0e6c87747082469d4415bc6117a6c5fbd43c9f2596312a4d2a24",
+      "bytes": 4563
     }
   ]
 }

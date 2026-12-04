@@ -14223,7 +14223,7 @@ def fetch_wofs(date, hrefs, grid):
 
 def fitted_mndwi(coeffs, date, grid):
     """The harmonic fit on one date, pulled at the reference grid's scale."""
-    import harmonic_fit_2012 as h
+    h = harmonic_fit_2012  # from chunk harmonic-fit-2012
     img = h.evaluate(coeffs, date, trend=True).multiply(10000).toInt16().clip(AOI)
     url = img.getDownloadURL({"scale": SCALE, "region": grid["region"],
                               "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
@@ -14323,7 +14323,6 @@ The results covered the Lake Chilwa basin from 1984 to 2024, and in detail the s
 
 Section 3.1 reported the sixteen-day record of open water. Sections 3.2 to 3.4 reported the annual mixture record, the water indices and the radar. Sections 3.5 and 3.6 reported the 2012 training points and the gap-filled class maps, and Section 3.7 reported the fieldwork record of fisher movement.
 
-
 ### 3.1 Sixteen-Day Record
 
 ```{r record-headline}
@@ -14375,7 +14374,6 @@ tibble(
 Between 1 January 1984 and 16 December 2024, the record ran to 936 sixteen-day steps, of which 562 rested on a direct observation and 374 were carried by the model. Open water averaged 1,187 km² and ranged from 48 km² on 14 November 2018 to 2,010 km² on 23 July 2023.
 
 The deepest drawdown of the record fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 530 km² in the 1995 recession and 925 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the same record gave 618 km² for 2018, a value that concealed the seasonal minimum.
-
 
 ```{r record-figure}
 #| eval: true
@@ -14443,20 +14441,18 @@ The two best-sampled extremes of the combined footprint fell in consecutive refi
 
 Sampling density changed through the record (Figure 1b). Years before 2000 carried 2 to 25 usable scenes, against 29 to 43 a year from 2015. The three lowest open-water fractions, in 2003, 1987 and 1992, each rested on three scenes or fewer.
 
-
 ### 3.3 Spectral Index Performance
 
-Across the same 37 years, the five water indices tracked the mixture record of open water to different degrees (Figure 2). The Water Ratio Index (WRI) correlated most closely with it (*r* = 0.90), followed by the Modified Normalised Difference Water Index (MNDWI, *r* = 0.79). The Normalised Difference Water Index (NDWI) and the shadow form of the Automated Water Extraction Index (AWEIsh) correlated least (*r* = 0.65 and 0.61, all *p* < 0.001). Basin-mean annual MNDWI ranged from -0.52 to -0.23.
+Across the same 37 years, the five water indices tracked the mixture record of open water to different degrees (Figure 2). The Water Ratio Index (WRI) correlated most closely with it (*r* = 0.90), followed by the Modified Normalised Difference Water Index (MNDWI, *r* = 0.79). The Normalised Difference Water Index (NDWI) and the shadow form of the Automated Water Extraction Index (AWEIsh) correlated least (*r* = 0.65 and 0.61, all *p* \< 0.001). Basin-mean annual MNDWI ranged from -0.52 to -0.23.
 
 ![](../03.outputs/PNG/fig05_index_performance.png){fig-align="center"}
 
-*Figure 2. Water index performance, 1984 to 2024.*  
+*Figure 2. Water index performance, 1984 to 2024.*\
 *NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index.*
 
 The indices also repeated one another (Table 2). The Normalised Difference Pond Index (NDPI) was the exact inverse of MNDWI (*r* = -1.00), and WRI correlated with MNDWI at *r* = 0.76. NDWI and MNDWI agreed weakly (*r* = 0.31), and AWEIsh correlated more closely with NDWI (*r* = 0.75) than with MNDWI (*r* = 0.54).
 
-
-*Table 2. Correlation among the water indices, 1984 to 2024.*  
+*Table 2. Correlation among the water indices, 1984 to 2024.*\
 *Pearson r of basin-mean annual values.*
 
 |        |  NDWI | MNDWI | AWEIsh |   WRI |  NDPI |
@@ -14473,7 +14469,7 @@ From 2015 to 2024, Sentinel-1 C-band radar recorded the seasonal cycle through t
 
 ![](../03.outputs/PNG/fig06_sar_seasonality.png){fig-align="center"}
 
-*Figure 3. Radar dynamics of the Lake Chilwa basin.*  
+*Figure 3. Radar dynamics of the Lake Chilwa basin.*\
 *VV, vertical send and receive; VH, vertical send, horizontal receive; HH, horizontal send and receive; HV, horizontal send, vertical receive.*
 
 The annual Sentinel-1 water fraction held between 0.10 and 0.13 from 2017 to 2022 and rose to 0.20 in 2023 and 0.22 in 2024 (Figure 3b). Against the mixture record, Sentinel-1 open water differed by a mean absolute 123 km² over the nine years both covered.
@@ -14482,27 +14478,26 @@ The ALOS PALSAR L-band difference between HH and HV backscatter rises where wate
 
 Envisat ASAR, which transmitted horizontally, recorded the lake on seven usable dates from 16 November 2011 to 15 March 2012. Two of those dates covered at least 90% of the area within 10 km of the lake. On 24 December 2011, the radar placed 84 km² of flooded vegetation within that area, 7% of the combined footprint. On 22 February 2012, it placed 262 km², 19% of the footprint, beside 1,134 km² of open water above an MNDWI of 0.10 from the harmonic fit.
 
-
 ### 3.5 2012 Training Points
 
 Across the six 2012 photograph dates, from 20 February to 26 September, the image-interpreted training set held 153 points in six sampling areas around the lake (Section 2.2.8). It held 41 flooded vegetation, 40 open water, 37 dry vegetation and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four.
 
-All 12 features differed by class (Kruskal-Wallis test, *H*(3) = 81.2 to 138.0, all *p* < 0.001). The shortwave infrared bands separated the classes most strongly, at *H*(3) = 138.0 for SWIR2, and the blue band least, at *H*(3) = 81.2. The Jeffries-Matusita distance, a separability measure from 0 to 2, was computed on the six reflectance bands. It was lowest for flooded against dry vegetation, 1.84, 95% confidence interval (CI) [1.78, 1.96]. Dry vegetation against bare soil was equally low, 1.84, 95% CI [1.80, 1.96], and open water separated from every other class at 1.97 or more.
+All 12 features differed by class (Kruskal-Wallis test, *H*(3) = 81.2 to 138.0, all *p* \< 0.001). The shortwave infrared bands separated the classes most strongly, at *H*(3) = 138.0 for SWIR2, and the blue band least, at *H*(3) = 81.2. The Jeffries-Matusita distance, a separability measure from 0 to 2, was computed on the six reflectance bands. It was lowest for flooded against dry vegetation, 1.84, 95% confidence interval (CI) \[1.78, 1.96\]. Dry vegetation against bare soil was equally low, 1.84, 95% CI \[1.80, 1.96\], and open water separated from every other class at 1.97 or more.
 
-Class did not depend on date (Cramér's *V* = 0.07, *p* > 0.99) but did depend on area (*V* = 0.35, *p* < 0.001). For 61% of points, the nearest neighbour carried the same class, against 25% expected by chance (permutation test, *p* < 0.001). A multinomial LASSO, a regression that shrinks weak predictors to zero, kept nine of the 11 features and set NDWI and NDVI to zero. After seven points were relabelled and ten dropped on review of the 15 m image, leave-one-out discriminant analysis agreed with every label.
+Class did not depend on date (Cramér's *V* = 0.07, *p* \> 0.99) but did depend on area (*V* = 0.35, *p* \< 0.001). For 61% of points, the nearest neighbour carried the same class, against 25% expected by chance (permutation test, *p* \< 0.001). A multinomial LASSO, a regression that shrinks weak predictors to zero, kept nine of the 11 features and set NDWI and NDVI to zero. After seven points were relabelled and ten dropped on review of the 15 m image, leave-one-out discriminant analysis agreed with every label.
 
-The random forest was trained on the nine features and the water and flooded-vegetation fractions. It agreed with 96.7% of the 153 points when each area was held out in turn, 95% CI [92.5, 98.9] (Table 3). Holding out each date in turn gave 98.7%, 95% CI [95.4, 99.8]. By held-out area, accuracy ranged from 92.7% in area 3 to 100% in areas 2 and 4 and the north. The forest classified 24 of the 25 points correctly on 26 September, the one dry-season date, when that date was held out. Under area hold-out, three bare soil points were read as flooded vegetation and two dry vegetation points as bare soil. No open water or flooded vegetation point was misread. Red reflectance and AWEIsh ranked first and second by mean decrease in accuracy, and the water and flooded-vegetation fractions ranked eighth and tenth of the 11 inputs.
+The random forest was trained on the nine features and the water and flooded-vegetation fractions. It agreed with 96.7% of the 153 points when each area was held out in turn, 95% CI \[92.5, 98.9\] (Table 3). Holding out each date in turn gave 98.7%, 95% CI \[95.4, 99.8\]. By held-out area, accuracy ranged from 92.7% in area 3 to 100% in areas 2 and 4 and the north. The forest classified 24 of the 25 points correctly on 26 September, the one dry-season date, when that date was held out. Under area hold-out, three bare soil points were read as flooded vegetation and two dry vegetation points as bare soil. No open water or flooded vegetation point was misread. Red reflectance and AWEIsh ranked first and second by mean decrease in accuracy, and the water and flooded-vegetation fractions ranked eighth and tenth of the 11 inputs.
 
-*Table 3. 2012 training point validation.*  
+*Table 3. 2012 training point validation.*\
 *OA, overall accuracy; CI, confidence interval.*
 
-| Hold-out design | Points | OA (%) | 95% CI |
-|:---|---:|---:|:---|
-| Each area in turn | 153 | 96.7 | [92.5, 98.9] |
-| Each date in turn | 153 | 98.7 | [95.4, 99.8] |
-| Filled images, all points | 153 | 82.4 | [75.4, 88.0] |
-| Filled images, observed pixels | 68 | 89.7 | [79.9, 95.8] |
-| Filled images, filled pixels | 85 | 76.5 | [66.0, 85.0] |
+| Hold-out design                | Points | OA (%) | 95% CI         |
+|:-------------------------------|-------:|-------:|:---------------|
+| Each area in turn              |    153 |   96.7 | \[92.5, 98.9\] |
+| Each date in turn              |    153 |   98.7 | \[95.4, 99.8\] |
+| Filled images, all points      |    153 |   82.4 | \[75.4, 88.0\] |
+| Filled images, observed pixels |     68 |   89.7 | \[79.9, 95.8\] |
+| Filled images, filled pixels   |     85 |   76.5 | \[66.0, 85.0\] |
 
 ### 3.6 Gap-Filled Maps
 
@@ -14512,25 +14507,25 @@ Rebuilt pixel by pixel for January to September 2012, HISTARFM gave an estimate 
 
 When each month's Landsat view was withheld and predicted, the root mean square error ranged from 0.008 in the September blue band to 0.053 in the February near infrared. The stated uncertainty was too small in every band and month. The observed error ran 1.07 to 2.87 times the predicted standard deviation, highest in February at 2.43 to 2.87 and lowest in September at 1.07 to 1.84. In February, the filled reflectance ran below the observed value in every band, by 0.005 in green to 0.016 in the near infrared.
 
-On the filled images, open water covered 1,050 km² on 26 September to 1,111 km² on 19 April (Table 4). Flooded vegetation covered 323 km² on 26 September to 504 km² on 22 February, 24% to 32% of the combined water footprint. For the whole basin, the sixteen-day record placed open water at 1,120 km², 95% CI [1,066, 1,174], in mid-February and 1,003 km², 95% CI [951, 1,054], on 26 September. The class-map open water fell inside the record's interval on four dates and 1 to 2 km² below its lower bound on 29 March and 20 May. On 26 September, the land around the lake read 1,241 km² of bare soil and 53 km² of dry vegetation, against 174 km² and 903 km² on 22 February.
+On the filled images, open water covered 1,050 km² on 26 September to 1,111 km² on 19 April (Table 4). Flooded vegetation covered 323 km² on 26 September to 504 km² on 22 February, 24% to 32% of the combined water footprint. For the whole basin, the sixteen-day record placed open water at 1,120 km², 95% CI \[1,066, 1,174\], in mid-February and 1,003 km², 95% CI \[951, 1,054\], on 26 September. The class-map open water fell inside the record's interval on four dates and 1 to 2 km² below its lower bound on 29 March and 20 May. On 26 September, the land around the lake read 1,241 km² of bare soil and 53 km² of dry vegetation, against 174 km² and 903 km² on 22 February.
 
-*Table 4. 2012 class map areas against the sixteen-day record.*  
+*Table 4. 2012 class map areas against the sixteen-day record.*\
 *OW, open water; FV, flooded vegetation; CI, confidence interval.*
 
 | Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |
 |:---|---:|---:|---:|---:|:---|
-| 20 February | 1,088 | 498 | 31 | 1,120 | [1,066, 1,174] |
-| 22 February | 1,086 | 504 | 32 | 1,120 | [1,066, 1,174] |
-| 29 March | 1,089 | 440 | 29 | 1,144 | [1,091, 1,196] |
-| 19 April | 1,111 | 397 | 26 | 1,156 | [1,103, 1,208] |
-| 20 May | 1,097 | 386 | 26 | 1,147 | [1,098, 1,197] |
-| 26 September | 1,050 | 323 | 24 | 1,003 | [951, 1,054] |
+| 20 February | 1,088 | 498 | 31 | 1,120 | \[1,066, 1,174\] |
+| 22 February | 1,086 | 504 | 32 | 1,120 | \[1,066, 1,174\] |
+| 29 March | 1,089 | 440 | 29 | 1,144 | \[1,091, 1,196\] |
+| 19 April | 1,111 | 397 | 26 | 1,156 | \[1,103, 1,208\] |
+| 20 May | 1,097 | 386 | 26 | 1,147 | \[1,098, 1,197\] |
+| 26 September | 1,050 | 323 | 24 | 1,003 | \[951, 1,054\] |
 
-Read on the filled images, the class maps agreed with 126 of the 153 training points, 82.4%, 95% CI [75.4, 88.0]. Agreement was 89.7% at the 68 points that Landsat observed in their month and 76.5% at the 85 points that HISTARFM filled (Fisher's exact test, *p* = 0.035). Open water agreed at 39 of 40 points and dry vegetation at 36 of 37. Flooded vegetation agreed at 28 of 41, with 10 read as open water, and bare soil at 23 of 35, with 9 read as dry vegetation.
+Read on the filled images, the class maps agreed with 126 of the 153 training points, 82.4%, 95% CI \[75.4, 88.0\]. Agreement was 89.7% at the 68 points that Landsat observed in their month and 76.5% at the 85 points that HISTARFM filled (Fisher's exact test, *p* = 0.035). Open water agreed at 39 of 40 points and dry vegetation at 36 of 37. Flooded vegetation agreed at 28 of 41, with 10 read as open water, and bare soil at 23 of 35, with 9 read as dry vegetation.
 
 ![](../03.outputs/PNG/histarfm_2012_class_maps.png){width="100%"}
 
-*Figure 4. 2012 class maps on the HISTARFM images.*  
+*Figure 4. 2012 class maps on the HISTARFM images.*\
 *HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
 ### 3.7 Fisher Migration

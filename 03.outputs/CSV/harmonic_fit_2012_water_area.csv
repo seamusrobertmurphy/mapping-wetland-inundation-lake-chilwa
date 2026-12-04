@@ -1,0 +1,4 @@
+date,mndwi_threshold,open_water_km2,method
+2012-02-22,-0.10,1207.4,"harmonic fit, Landsat 5/7/8, 2010-06 to 2014-06"
+2012-02-22,+0.00,1158.0,"harmonic fit, Landsat 5/7/8, 2010-06 to 2014-06"
+2012-02-22,+0.10,1130.3,"harmonic fit, Landsat 5/7/8, 2010-06 to 2014-06"
