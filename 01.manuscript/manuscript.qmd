@@ -84,7 +84,7 @@ format:
 
 execute:
   eval: true
-  echo: true
+  echo: false
   warning: false
   message: false
   error: true
@@ -198,7 +198,7 @@ rgee::ee_Initialize(user = "seamusrobertmurphy", drive = TRUE, project = "manusc
 #| warning: false
 #| message: false
 #| error: false
-#| echo: true
+#| echo: false
 #| eval: true
 
 easypackages::packages(
@@ -239,7 +239,7 @@ options(repos = c(CRAN = "https://cloud.r-project.org"),
 
 # Configure code formatting
 knitr::opts_chunk$set(
-  echo = TRUE, message = FALSE, warning = FALSE,
+  echo = FALSE, message = FALSE, warning = FALSE,
   error = TRUE, comment = NA,   # one cell error cannot abort the whole render
   tidy.opts = list(width.cutoff = 60))
 
@@ -423,7 +423,7 @@ kable(data.frame(
 
 ```{r ground-truth-assembly}
 #| eval: false
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
@@ -456,7 +456,7 @@ print(paste("Ground-truth points:", gt_points$size()$getInfo()))
 
 ```{python rebuild-photo-metadata}
 #| eval: false
-#| echo: true
+#| echo: false
 
 #!/opt/local/bin/python
 """Rebuild the field-photograph metadata on EXIF capture time.
@@ -804,7 +804,7 @@ if __name__ == "__main__":
 
 ```{python build-photo-sessions}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """
 Group the field photographs into locatable sessions.
@@ -952,7 +952,7 @@ if __name__ == "__main__":
 
 ```{python enrich-photo-sessions}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """
 Narrow the field photograph sessions and mine the filenames for placement hints.
@@ -1140,7 +1140,7 @@ if __name__ == "__main__":
 
 ```{python derive-photo-coordinates}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Derive candidate coordinates for the field photographs.
 
@@ -1271,7 +1271,7 @@ if __name__ == "__main__":
 
 ```{r build-ground-truth-points}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # =============================================================================
 # Build ground-truth training/validation points for the Lake Chilwa classifier.
@@ -1432,7 +1432,7 @@ if (demo) cat("\nSELF-TEST mode. Point cfg$dgps at your real export and re-run.\
 
 ```{python export-rgb-photo-dates}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Export RGB GeoTIFFs matching the field-photograph dates.
 
@@ -1633,7 +1633,7 @@ if __name__ == "__main__":
 
 ```{python export-pansharpened-15m}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Landsat 7 true colour sharpened to 15 m, on the field photograph dates.
 
@@ -1796,7 +1796,7 @@ if __name__ == "__main__":
 
 ```{python export-aster-15m}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """ASTER VNIR at 15 m over the Lake Chilwa basin.
 
@@ -1901,7 +1901,7 @@ print("done; run 05.scripts/mosaic_highres.R to join")
 
 ```{r mosaic-aster}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Mosaic the tiled ASTER downloads and measure how much of the LAKE each covers.
 #
@@ -1963,7 +1963,7 @@ cat("\ndone\n")
 
 ```{python export-highres-groundtruth}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """High-resolution RGB for locating the field photographs.
 
@@ -2108,7 +2108,7 @@ if __name__ == "__main__":
 
 ```{r mosaic-highres}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Mosaic the tiled high-resolution RGB downloads and write quick-look previews.
 #
@@ -2158,7 +2158,7 @@ cat("\ntiles removed; mosaics and previews in", d, "\n")
 
 ```{python export-ground-truth-aid}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Imagery to relocate the ground-truth photographs, on the days they were taken.
 
@@ -2368,7 +2368,7 @@ if __name__ == "__main__":
 
 ```{python export-basemap-s2}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """A readable basemap of the Lake Chilwa basin, for recognising ground from photographs.
 
@@ -2550,7 +2550,7 @@ if __name__ == "__main__":
 
 ```{python export-basemap-esri}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """A sub-five-metre basemap of the Lake Chilwa basin from Esri World Imagery.
 
@@ -2696,7 +2696,7 @@ if __name__ == "__main__":
 
 ```{python export-basemap-nicfi}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Planet NICFI basemap over the Lake Chilwa watershed, ready to run on access.
 
@@ -2832,7 +2832,7 @@ if __name__ == "__main__":
 
 ```{r export-placement-basemaps}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Static RGB basemaps for the manual ground-truth placement tool.
 #
@@ -2925,7 +2925,7 @@ The drought index dates the dry periods but does not predict the lake. SPEI-12 f
 
 ```{r climate-extract}
 #| eval: false
-#| echo: true
+#| echo: false
 #| comment: NA
 # Basin-mean monthly climate, 1984 to 2024, over the self-derived basin polygon.
 # Run once; the full script is 05.scripts/extract_climate_timeseries.R, which
@@ -2979,7 +2979,7 @@ spei_fc <- ee$ImageCollection("CSIC/SPEI/2_11")$select("SPEI_12_month")$
 
 ```{r climate-timeseries}
 #| eval: true
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
@@ -3042,7 +3042,7 @@ The workflow begins with a point location inside the waterbody of interest, from
 #| warning: false
 #| message: false
 #| eval: false
-#| echo: true
+#| echo: false
 #| comment: NA
 
 # import spatial data
@@ -3131,7 +3131,7 @@ aoi_ee <- rgee::sf_as_ee(sf::st_geometry(aoi_sf))
 
 ```{r extract-climate-timeseries}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Basin-mean climate series for the Lake Chilwa basin, 1984 to 2024.
 #
@@ -3426,7 +3426,7 @@ The D-infinity direction map resolves a fan of continuous flow angles across the
 
 ```{r watershed-algorithms-01-setup}
 #| eval: false
-#| echo: true
+#| echo: false
 
 pacman::p_load(
   "bslib",
@@ -3468,7 +3468,7 @@ pacman::p_load(
 #install.packages("easypackages")
 
 knitr::opts_chunk$set(
-  echo = TRUE,
+  echo = FALSE,
   message = FALSE, 
   warning = FALSE,
   error = FALSE, 
@@ -3515,7 +3515,7 @@ sf::sf_use_s2(use_s2 = FALSE)
 
 ```{r watershed-algorithms-02}
 #| eval: false
-#| echo: true
+#| echo: false
 
 pacman::p_load(
   "bslib",
@@ -3551,7 +3551,7 @@ pacman::p_load(
 
 ```{r watershed-algorithms-03-pop-aoi}
 #| eval: false
-#| echo: true
+#| echo: false
 
 crs_master = sf::st_crs("EPSG:3857")
 country = giscoR::gisco_get_countries(
@@ -3576,7 +3576,7 @@ tmap::tm_shape(country) + tmap::tm_borders(lwd=1, col= "green") +
 
 ```{r watershed-algorithms-04-watershed-dem}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # z = 12: 1-Arc Second Resolution
 # z = 11: 3-Arc Second Resolution
@@ -3598,7 +3598,7 @@ terra::writeRaster(dem_100m, overwrite = TRUE,
 
 ```{r watershed-algorithms-05}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Compare breaching algorithms 
 time_wb <- system.time({
@@ -3663,7 +3663,7 @@ tmap::tmap_arrange(tm_breach_fd, tm_breach_wb, nrow=1)
 
 ```{r watershed-algorithms-06}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Compare filling algorithms 
 time_wb <- system.time({
@@ -3727,7 +3727,7 @@ tmap::tmap_arrange(tm_fill_fd, tm_fill_wb, nrow=1)
 
 ```{r watershed-algorithms-07}
 #| eval: false
-#| echo: true
+#| echo: false
 
 time_wb <- system.time({
   whitebox::wbt_d8_pointer(
@@ -3803,7 +3803,7 @@ tmap::tmap_arrange(tm_acc_wb, tm_acc_fd, nrow=1)
 
 ```{r watershed-algorithms-08-pipeline-of-record}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # =====================================================================
 # PIPELINE OF RECORD: least-cost BREACHING (no fill) + D-INFINITY.
@@ -3844,7 +3844,7 @@ cat("Wrote breach-only D-infinity tarballs to", out_dem, "\n")
 
 ```{r watershed-algorithms-09}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Compute uncertainty using raw and conditioned DEMs
 whitebox::wbt_stochastic_depression_analysis(
@@ -3920,7 +3920,7 @@ tmap::tmap_arrange(
 
 ```{r watershed-algorithms-10}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Calulcate depth of sinks
 whitebox::wbt_depth_in_sink(
@@ -3959,7 +3959,7 @@ hist(values(wetness_idx), breaks = 50, xlab = "TWI Value",
 
 ```{r watershed-algorithms-11}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Inputs
 dem_acc = terra::rast("../assets/TIF/dem_chilwa_14_flow_accumulation.tif")
@@ -3992,7 +3992,7 @@ tmap::tm_shape(lake) + tmap::tm_borders(col="royalblue") +
 
 ```{r watershed-algorithms-12}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Inputs
 watershed = sf::st_read("../assets/SHP/watershed_chilwa_05_flowdem.shp")
@@ -4011,7 +4011,7 @@ tmap::tm_shape(lake) + tmap::tm_borders(col="royalblue") +
 
 ```{r watershed-algorithms-13}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Inputs
 dem_dir         = terra::rast("../assets/TIF/dem_chilwa_03_flow_direction.tif")
@@ -4064,7 +4064,7 @@ whitebox::wbt_raster_streams_to_vector(
 
 ```{r watershed-algorithms-14}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Inputs
 #streams         = terra::rast("../assets/TIF/streams_chilwa_20a_flowdem.tif")
@@ -4101,7 +4101,7 @@ tmap::tmap_arrange(tm_watershed_fd, tm_watershed_test, nrow=1)
 
 ```{r watershed-algorithms-15}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Stream Classification 
 whitebox::wbt_extract_streams(
@@ -4164,7 +4164,7 @@ sf::st_write(streams_major_sf, delete_dsn=T,
 
 ```{r watershed-algorithms-16}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Inputs
 dem       = terra::rast("../assets/TIF/dem_chilwa_12_filled_wang.tif")
@@ -4189,7 +4189,7 @@ tmap::tmap_mode("plot")
 
 ```{r watershed-algorithms-17}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # HydroBASINS level 4, Africa, link not recorded.
 # No inputs manifest row exists for it.
@@ -4229,7 +4229,7 @@ tmap::tm_shape(dem_site) + tmap::tm_raster(palette = "Greens") +
 
 ```{r watershed-algorithms-18-watershed-inputs-deprecated}
 #| eval: false
-#| echo: true
+#| echo: false
 
 #
 ## 2. Download hydro data
@@ -4280,7 +4280,7 @@ sf::st_write(watershed_site, "../assets/inputs/watershed_site.shp")
 
 ```{r watershed-algorithms-19-watershed-extracted-deprecated}
 #| eval: false
-#| echo: true
+#| echo: false
 
 rivers_country = sf::st_read("../assets/inputs/rivers_country.shp", quiet=T) |> st_cast("LINESTRING")
 rivers_site    = sf::st_read("../assets/inputs/rivers_site.shp", quiet=T)    |> st_cast("LINESTRING")
@@ -4296,7 +4296,7 @@ watershed_site = sf::st_read("../assets/inputs/watershed_site.shp", quiet=T) |> 
 
 ```{r watershed-algorithms-21-watershed-render}
 #| eval: false
-#| echo: true
+#| echo: false
 
 rivers_strahler = rivers_site |>
   dplyr::mutate(
@@ -4356,7 +4356,7 @@ dem_matrix |>
 
 ```{r watershed-algorithms-22-watershed-save}
 #| eval: false
-#| echo: true
+#| echo: false
 
 rayshader::render_highquality(
   preview        = T,
@@ -4378,14 +4378,14 @@ rayshader::render_highquality(
 
 ```{r watershed-algorithms-23-session-info}
 #| eval: false
-#| echo: true
+#| echo: false
 
 devtools::session_info()
 ```
 
 ```{r fetch-srtm30m}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Fetch 1 arc-second (30 m) SRTM over the Lake Chilwa basin.
 # Replaces output_SRTM15Plus.tif, which is a 15 arc-second OCEAN BATHYMETRY
@@ -4436,7 +4436,7 @@ message(sprintf("\nWROTE %s\n  %d x %d cells (%.1f million)\n  pixel %.6f deg (~
 
 ```{r build-terrain-30m}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # D-infinity terrain grids at 1 arc-second (30 m) for the Lake Chilwa basin.
 # Replaces the 15 arc-second SRTM15Plus products (~450 m), which are an OCEAN
@@ -4491,7 +4491,7 @@ message("done")
 
 ```{r reproject-terrain-to-ll}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Geographic (EPSG:4326) copies of the 30 m terrain grids, for the manuscript
 # map chunks, which crop using the AOI extent in degrees. Routing itself stays
@@ -4518,7 +4518,7 @@ for (p in pairs) {
 
 ```{r derive-basin-boundary}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Derive the Lake Chilwa basin from the terrain.
 #
@@ -4719,7 +4719,7 @@ message("done")
 
 ```{python derive-basin-dinf}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # The Lake Chilwa basin derived from the terrain by D-infinity routing, with the
 # lake taken from this study's own water map. A cell belongs to the basin when
@@ -4995,7 +4995,7 @@ plt.savefig(os.path.join(ROOT, "03.outputs", "PNG", "chilwa_basin_dinf_compare.p
 
 ```{python plot-study-area}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """
 Study-area and terrain figure for the Lake Chilwa manuscript.
@@ -5411,7 +5411,7 @@ C-band cannot penetrate the dense Typha stand that defines the marsh interior, t
 #| warning: false
 #| message: false
 #| eval: true
-#| echo: true
+#| echo: false
 #| comment: NA
 # ALOS/ALOS-2 PALSAR L-band yearly mosaic. DN -> gamma0 dB (Shimada et al. 2014):
 # gamma0 = 10*log10(DN^2) - 83.0. HH double-bounce marks flooded vegetation.
@@ -5457,7 +5457,7 @@ print(lband_df)
 #| warning: false
 #| message: false
 #| eval: true
-#| echo: true
+#| echo: false
 #| comment: NA
 # 2020 HH-HV double-bounce indicator: high where vegetation stands in water.
 vis_lband <- list(bands = list("L_HH_HV"), min = -2, max = 8,
@@ -5473,7 +5473,7 @@ tm_shape(st_as_sf(aoi_sf)) +
 
 ```{r gee-sar-landsat-pipeline}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # =============================================================================
 # Lake Chilwa SAR + Landsat time-series pipeline (Google Earth Engine)
@@ -5732,7 +5732,7 @@ The usable temporal depth is set by data availability, not by choice of window. 
 #| warning: false
 #| message: false
 #| eval: true
-#| echo: true
+#| echo: false
 #| comment: NA
 # Scenes per sensor per year within the basin, before and after the cloud screen.
 # aggregate_histogram returns one dict per collection (2 getInfo calls each),
@@ -5785,7 +5785,7 @@ The design had two limits. MODIS provided most of the observations inside the ga
 
 ```{r modis-gap-fill}
 #| eval: false
-#| echo: true
+#| echo: false
 #| comment: NA
 # MODIS fills the windows Landsat misses, including 18 October 2011 to 25 March 2013, when Landsat 7 was the only Landsat satellite.
 # MOD09A1 is the 8-day 500 m surface reflectance composite; band 4 is green,
@@ -5824,7 +5824,7 @@ write.csv(sf::st_drop_geometry(modis_ts),
 
 ```{python survey-optical-archive}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """What optical imagery actually exists over the Lake Chilwa basin, by year.
 
@@ -5946,7 +5946,7 @@ if __name__ == "__main__":
 
 ```{python sensor-coverage-audit}
 #| eval: false
-#| echo: true
+#| echo: false
 
 import ee, json
 
@@ -5984,7 +5984,7 @@ for cid, label in [("LANDSAT/LT05/C02/T1_L2", "Landsat 5 TM"),
 
 ```{python l7-2012-coverage-test}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Measure what Landsat 7 actually delivers over the Lake Chilwa basin in 2012.
 
@@ -6087,7 +6087,7 @@ def near_date(centre, days, label):
 
 ```{python render-l7-slcoff-check}
 #| eval: false
-#| echo: true
+#| echo: false
 
 import ee, json, urllib.request, os
 
@@ -6150,7 +6150,7 @@ print("\nwrote", os.path.join(OUT, "README.md"))
 
 ```{python modis-gap-fill-2012}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """MODIS open-water series over the Lake Chilwa basin, 2000 to 2024.
 
@@ -6246,7 +6246,7 @@ print("wrote", out, len(rows), "rows")
 
 ```{python rebuild-annual-indices}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Rebuild the annual spectral-index series with Landsat 7 included.
 
@@ -6507,7 +6507,7 @@ print(paste("MNDWI p90:", round(mndwi_vals$MNDWI_p90, 4)))
 
 ```{python harmonic-open-water-series}
 #| eval: false
-#| echo: true
+#| echo: false
 
 import types
 
@@ -7094,7 +7094,7 @@ for (nm in names(ref_years)) {
 
 ```{r sma-endmember-modelling}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # =============================================================================
 # Spectral mixture analysis and endmember modelling for Lake Chilwa (Landsat)
@@ -7274,7 +7274,7 @@ cat("\nDone. Endmember scheme:", cfg$scheme,
 
 ```{python plot-sma-endmembers}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """
 Spectral-mixture endmember figure for the Lake Chilwa manuscript.
@@ -7528,7 +7528,7 @@ if __name__ == "__main__":
 
 ```{python sma-harmonic-flooded-veg}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Water standing within vegetation, and open water, from sub-pixel spectral
 mixture analysis carried through the same harmonic model as the index series.
@@ -7760,7 +7760,7 @@ sma_harmonic_flooded_veg = freeze_namespace()
 
 ```{python palsar-flooded-vegetation}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Water standing within vegetation at Lake Chilwa from ALOS PALSAR, by year.
 
@@ -8123,7 +8123,7 @@ print(selected_features)
 
 ```{r spectral-separability-variable-selection}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # =============================================================================
 # Spectral separability and variable selection for the Lake Chilwa 4-class model
@@ -8345,7 +8345,7 @@ print(paste("Total training samples:", training$size()$getInfo()))
 ```
 
 ```{r chilwa-candidates}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 areas <- dplyr::tibble(area = 1:6, x = c(35.70, 35.83, 35.565, 35.635, 35.66, 35.545), y = c(-15.515, -15.42, -15.31, -15.335, -15.185, -15.12), km = c(7, 7, 7, 5, 7, 6))
@@ -8404,7 +8404,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates.csv")) {
 ```
 
 ```{r chilwa-candidates-extra}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_extra.csv")) {
@@ -8441,7 +8441,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_extra.cs
 ```
 
 ```{r chilwa-candidates-more}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_more.csv")) {
@@ -8483,7 +8483,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_more.csv
 ```
 
 ```{r chilwa-candidates-fill}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_fill.csv")) {
@@ -8528,7 +8528,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_fill.csv
 ```
 
 ```{r chilwa-candidates-top}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_top.csv")) {
@@ -8575,7 +8575,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_top.csv"
 ```
 
 ```{r chilwa-points}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/SHP/training_points_chilwa_2012.shp")) {
@@ -8624,7 +8624,7 @@ if (!file.exists("03.outputs/SHP/training_points_chilwa_2012.shp")) {
 ```
 
 ```{r chilwa-points-map}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/PNG/training_points_chilwa_2012.png")) {
@@ -8655,7 +8655,7 @@ if (!file.exists("03.outputs/PNG/training_points_chilwa_2012.png")) {
 ```
 
 ```{r chilwa-site-map}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!all(file.exists(c("03.outputs/PNG/training_points_chilwa_2012_sitemap.png", "03.outputs/PDF/training_points_chilwa_2012_sitemap.pdf", "03.outputs/PNG/training_points_chilwa_2012_hillshade.png", "03.outputs/PDF/training_points_chilwa_2012_hillshade.pdf")))) {
@@ -8732,7 +8732,7 @@ if (!all(file.exists(c("03.outputs/PNG/training_points_chilwa_2012_sitemap.png",
 ```
 
 ```{r chilwa-points-spectra}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_spectra.csv")) {
@@ -8759,7 +8759,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_spectra.csv")) {
 ```
 
 ```{r chilwa-points-diagnostics}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_diagnostics.xlsx")) {
@@ -8847,7 +8847,7 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_diagnostics.xlsx
 ```
 
 ```{r chilwa-points-class}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx", "03.outputs/training_points_chilwa_2012_class.rds")))) {
@@ -8930,7 +8930,7 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
 ```
 
 ```{r chilwa-class-maps}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_map_areas.xlsx")) {
@@ -8997,7 +8997,7 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_map_areas.xlsx")
 ```
 
 ```{r chilwa-histarfm}
-#| echo: true
+#| echo: false
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
@@ -9253,7 +9253,7 @@ The 153 training points were placed at sites fishers used, from the lakeshore an
 
 ```{r accuracy-assessment}
 #| eval: false
-#| echo: true
+#| echo: false
 validated <- test_set$classify(rf_classifier)
 confusion <- validated$errorMatrix("class", "classification")
 overall_accuracy <- confusion$accuracy()$getInfo()
@@ -9271,7 +9271,7 @@ print(consumers)
 
 ```{r confusion-matrix-table}
 #| eval: false
-#| echo: true
+#| echo: false
 cm <- confusion$getInfo()
 class_names <- c("Open water", "Flooded veg", "Dry vegetation", "Bare soil")
 # Earth Engine indexes the error matrix from zero, so it returns a five by five
@@ -9331,7 +9331,7 @@ The sixteen-day record gave the water area of the basin but not a map, so the fi
 
 ```{r cube-observations}
 #| eval: true
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
@@ -9373,7 +9373,7 @@ observations |>
 
 ```{python extract-optical-water-16day}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Observed water area over the Lake Chilwa basin on the sixteen-day grid.
 
@@ -9607,7 +9607,7 @@ if __name__ == "__main__":
 
 ```{python extract-avhrr-index}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """AVHRR over Lake Chilwa on the sixteen-day grid, 1984 to 2022.
 
@@ -9796,7 +9796,7 @@ if __name__ == "__main__":
 
 ```{r cube-calibration}
 #| eval: true
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
@@ -9829,7 +9829,7 @@ tibble(
 
 ```{r cube-fusion}
 #| eval: true
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
@@ -9974,7 +9974,7 @@ record |>
 
 ```{python build-inundation-16day}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Fuse the satellite streams into one sixteen-day inundation record, 1984 to 2024.
 
@@ -10406,7 +10406,7 @@ build_inundation_16day = freeze_namespace()
 
 ```{python build-inundation-timeseries}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Assemble the Lake Chilwa inundation time series, 1984 to 2024.
 
@@ -10768,7 +10768,7 @@ if __name__ == "__main__":
 
 ```{python eval-timeseries}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """The acceptance test for the Lake Chilwa inundation time series.
 
@@ -11257,7 +11257,7 @@ if __name__ == "__main__":
 
 ```{python eval-timeseries-annual}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """The acceptance test for the Lake Chilwa inundation time series.
 
@@ -11698,7 +11698,7 @@ if __name__ == "__main__":
 
 ```{python diagnose-cube-consistency}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Is the fused record internally consistent, or does it carry the seams of the
 sensors that built it?
@@ -11978,7 +11978,7 @@ if __name__ == "__main__":
 
 ```{python eda-cube-statistics}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Exploratory statistics for the multi-source inundation record.
 
@@ -12195,7 +12195,7 @@ if __name__ == "__main__":
 
 ```{python export-sits-cube-sample}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Download a sample of the Lake Chilwa time series as a local data cube.
 
@@ -12465,7 +12465,7 @@ if __name__ == "__main__":
 
 ```{r build-sits-cube}
 #| eval: false
-#| echo: true
+#| echo: false
 
 # Read the downloaded Lake Chilwa sample as a sits data cube.
 #
@@ -12538,7 +12538,7 @@ cat("      per-pixel uncertainty raster this study needs.\n")
 
 ```{python plot-16day-record}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """The sixteen-day inundation record, drawn.
 
@@ -12623,7 +12623,7 @@ for ext in ("PNG", "PDF"):
 
 ```{python plot-inundation-timeseries}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """
 Inundation time-series figures for the Lake Chilwa manuscript.
@@ -12953,7 +12953,7 @@ if __name__ == "__main__":
 
 ```{python harmonic-fit-2012}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Harmonic fit of the 2012 water signal, to date the Lake Chilwa recession.
 
@@ -13287,7 +13287,7 @@ harmonic_fit_2012 = freeze_namespace()
 
 ```{python harmonic-coefficients}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Export the six fitted harmonic coefficients so the optical model can be read
 on any date without a live Earth Engine session.
@@ -13438,7 +13438,7 @@ main()
 
 ```{python asar-process}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Envisat ASAR Alternating Polarisation Precision (ASA_APP_1P) to calibrated
 backscatter on the grid of the 2012 optical harmonic fit.
@@ -13686,7 +13686,7 @@ for p in sorted(glob.glob(os.path.join(ROOT, "02.inputs", "SAR", "*.N1"))):
 
 ```{python asar-hhhv}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Does HH minus HV separate flooded reeds from open water and from dry land
 on one Envisat ASAR date, read against the optical harmonic fit for the same
@@ -14081,7 +14081,7 @@ hhhv_main = main
 
 ```{python asar-series-join}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Join the Envisat ASAR series to the optical harmonic fit on every radar
 date, 5 November 2011 to 15 March 2012.
@@ -14165,7 +14165,7 @@ main()
 
 ```{python wofs-vs-harmonic}
 #| eval: false
-#| echo: true
+#| echo: false
 
 """Test the 2012 harmonic fit against Water Observations from Space.
 
@@ -14361,7 +14361,7 @@ Section 3.1 reported the sixteen-day record of open water. Sections 3.2 to 3.4 r
 
 ```{r record-headline}
 #| eval: true
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
@@ -14411,7 +14411,7 @@ The deepest drawdown of the record fell in 2018, not in 2012. The 2018 seasonal 
 
 ```{r record-figure}
 #| eval: true
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
@@ -14444,7 +14444,7 @@ ggplot(record, aes(date, open_water)) +
 
 ```{r record-write}
 #| eval: true
-#| echo: true
+#| echo: false
 #| warning: false
 #| message: false
 #| comment: NA
