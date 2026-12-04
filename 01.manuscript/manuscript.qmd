@@ -7638,6 +7638,34 @@ def window_for(year):
     raise SystemExit(f"{year} is not in the open-water series yet; run that first")
 
 
+ASSETS = "projects/manuscripts-december/assets/chilwa"
+
+
+def batch_stats(stats, name, retries=3):
+    """Compute one year's statistics as an Earth Engine batch export to a table
+    asset, which is given more memory than an interactive request, then read the
+    one-row table back. The arithmetic is the same as an interactive request."""
+    asset = f"{ASSETS}/{name}"
+    last = None
+    for a in range(retries):
+        try:
+            ee.data.deleteAsset(asset)
+        except ee.EEException:
+            pass
+        task = ee.batch.Export.table.toAsset(
+            collection=ee.FeatureCollection([ee.Feature(AOI.centroid(1), stats)]),
+            description=name, assetId=asset)
+        task.start()
+        while task.status()["state"] in ("UNSUBMITTED", "READY", "RUNNING"):
+            time.sleep(30)
+        st = task.status()
+        if st["state"] == "COMPLETED":
+            return ee.Feature(ee.FeatureCollection(asset).first()).toDictionary().getInfo()
+        last = st.get("error_message")
+        time.sleep(20 * (a + 1))
+    raise RuntimeError(f"{name}: {last}")
+
+
 def year_row(year, retries=3):
     hw, harmonics = window_for(year)
     y0, y1 = max(year - hw, 1984), min(year + hw + 1, 2026)
@@ -7668,34 +7696,27 @@ def year_row(year, retries=3):
             pred = coeffs.multiply(img.select(px)).reduce(ee.Reducer.sum())
             return img.select("y").subtract(pred).pow(2).rename("sq")
 
-        stats = ee.Dictionary({
-            "area": area, "n_scenes": col.size(),
+        stats = ee.Dictionary(area).combine({
+            "n_scenes": col.size(),
             "rmse": col.map(resid).mean().sqrt().reduceRegion(
                 ee.Reducer.median(), AOI, 300, maxPixels=1e10, bestEffort=True).get("sq"),
             "cov": coeffs.select("const").mask().multiply(AREA).rename("km2").reduceRegion(
                 ee.Reducer.sum(), AOI, H.SCALE, maxPixels=1e10, bestEffort=True).get("km2"),
         })
-        last = None
-        for a in range(retries):
-            try:
-                g = stats.getInfo(); break
-            except Exception as e:
-                last = e; time.sleep(20 * (a + 1))
-        else:
-            raise RuntimeError(f"{year} {target}: {last}")
+        g = batch_stats(stats, f"sma_{target}_{year}", retries)
 
-        vals = [g["area"][f"d{i:02d}"] for i in range(H.N_DATES)]
+        vals = [g[f"d{i:02d}"] for i in range(H.N_DATES)]
         mean = sum(vals) / len(vals)
         # the fraction's own fit residual, in fraction units, times the basin
         # gives the area equivalent of the model error
-        sd = (g["rmse"] or 0.0) * H.BASIN_KM2_NOMINAL / (len(vals) ** 0.5)
+        sd = (g.get("rmse") or 0.0) * H.BASIN_KM2_NOMINAL / (len(vals) ** 0.5)
         out[f"{label}_km2"] = round(mean, 1)
         out[f"{label}_sd_km2"] = round(sd, 1)
         out[f"{label}_max_km2"] = round(max(vals), 1)
         out[f"{label}_min_km2"] = round(min(vals), 1)
-        out[f"{label}_fit_residual"] = round(g["rmse"] or 0.0, 4)
+        out[f"{label}_fit_residual"] = round(g.get("rmse") or 0.0, 4)
         out[f"{label}_n_scenes"] = g["n_scenes"]
-        out[f"{label}_coverage"] = round((g["cov"] or 0.0) / H.BASIN_KM2_NOMINAL, 4)
+        out[f"{label}_coverage"] = round((g.get("cov") or 0.0) / H.BASIN_KM2_NOMINAL, 4)
     out["method"] = (f"four-endmember spectral mixture analysis per scene, non-negative and "
                      f"summing to one, then a harmonic fit on the fraction over "
                      f"{y0} to {y1 - 1}, read at {H.N_DATES} dates and integrated sub-pixel")
