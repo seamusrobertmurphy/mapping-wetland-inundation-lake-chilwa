@@ -13168,10 +13168,27 @@ def export(image, name, scale=30, tiles=2):
 
     Values are stored as int16 MNDWI x 10000, because a float band is larger
     than the 50 MB direct-download ceiling; at 30 m even int16 over the whole
-    basin is 56 MB, hence the tiling."""
+    basin is 56 MB, hence the tiling. The image is first computed by an Earth
+    Engine batch export to an asset, which is given more memory than a download
+    request, and the tiles are then read from that stored asset."""
     import subprocess
+    import time
 
-    scaled_img = image.multiply(10000).toInt16().clip(AOI)
+    asset = f"projects/manuscripts-december/assets/chilwa/{name.replace('-', '_')}"
+    try:
+        ee.data.deleteAsset(asset)
+    except ee.EEException:
+        pass
+    task = ee.batch.Export.image.toAsset(
+        image=image.multiply(10000).toInt16().clip(AOI), description=name.replace("-", "_"),
+        assetId=asset, region=AOI.bounds(), scale=scale, crs="EPSG:4326",
+        maxPixels=1e10, pyramidingPolicy={".default": "sample"})
+    task.start()
+    while task.status()["state"] in ("UNSUBMITTED", "READY", "RUNNING"):
+        time.sleep(30)
+    if task.status()["state"] != "COMPLETED":
+        raise RuntimeError(f"{name}: {task.status().get('error_message')}")
+    scaled_img = ee.Image(asset)
     b = AOI.bounds().getInfo()["coordinates"][0]
     xs = [c[0] for c in b]
     ys = [c[1] for c in b]
