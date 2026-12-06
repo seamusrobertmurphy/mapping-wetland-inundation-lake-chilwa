@@ -14423,7 +14423,7 @@ tibble(
   knitr::kable(caption = "The record in summary. Areas are square kilometres.")
 ```
 
-Between 1 January 1984 and 16 December 2024, open water averaged 1,153 km² and ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The deepest drawdown fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 513 km² in the 1995 recession and 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum.
+Between 1 January 1984 and 16 December 2024, open water averaged 1,153 km² (*SD* = 247), 95% CI [1,137, 1,169]. It ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The deepest drawdown fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 513 km² in the 1995 recession and 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum.
 
 ```{r record-figure}
 #| eval: true
@@ -14479,7 +14479,7 @@ cat(sprintf("wrote %d steps to 03.outputs/CSV/chilwa_inundation_16day_manuscript
 
 ### 3.2 Water Extent Dynamics
 
-Across the 41 years from 1984 to 2024, the spectral mixture record gave a mean open-water fraction of 0.146, or 1,356 km² of the 9,321 km² basin (Figure 1). The fraction was highest in 2024, at 0.215, and lowest in 1996, at 0.109. Flooded vegetation averaged 0.114 of the basin, or 1,063 km², 44% of the combined footprint of open water and flooded vegetation. Its share ranged from 30% in 2024 to 56% in 2019, and it exceeded open water in 7 of the 41 years, among them 1995 and 2018. Open water and flooded vegetation were negatively correlated (Pearson, *r*(39) = -0.38, *p* = 0.014). The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.08 against 0.14.
+Across the 41 years from 1984 to 2024, the spectral mixture record gave a mean open-water fraction of 0.146 (*SD* = 0.020), 95% CI [0.139, 0.152] (Figure 1). That fraction was 1,356 km² of the 9,321 km² basin. The fraction was highest in 2024, at 0.215, and lowest in 1996, at 0.109. Flooded vegetation averaged 0.114 of the basin (*SD* = 0.018), 95% CI [0.108, 0.120], or 1,063 km², 44% of the combined footprint of open water and flooded vegetation. Its share ranged from 30% in 2024 to 56% in 2019, and it exceeded open water in 7 of the 41 years, among them 1995 and 2018. Open water and flooded vegetation were negatively correlated (Pearson, *r*(39) = -0.38, *p* = 0.014). The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.08 against 0.14.
 
 ![](../03.outputs/PNG/fig04_inundation_hydrograph.png){width="100%"}
 
