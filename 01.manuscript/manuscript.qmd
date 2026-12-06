@@ -3214,7 +3214,7 @@ cat(sprintf("mean annual precipitation (ensemble) %.0f mm; mean PET %.0f mm; mea
 
 #### 2.2.2 Flow-Routing Analysis
 
-The basin boundary was derived from the terrain rather than adopted from a public basin product. On the flat floor of an endorheic basin, the decisive step was conditioning of the elevation model, because closed depressions and flat cells cut the flow paths that delineation follows.
+The basin boundary was derived from the terrain. On a flat basin floor, closed depressions and flat cells cut the flow paths that delineation follows, so conditioning of the elevation model was the decisive step.
 
 Elevation came from the Shuttle Radar Topography Mission at 1 arc-second, reprojected to 30 m in Universal Transverse Mercator zone 36 South over the basin and 40 km beyond it. The lake was the largest connected body of open water in the 2012 harmonic water map of Section 2.3.1. Lake Chiuta, separated from Chilwa by a sandbar (Njaya et al., 2011), was held as a second terminal lake so that conditioning could not route its catchment into Chilwa. The elevation model was conditioned by least-cost depression breaching alone (Lindsay, 2016), with no filling, because filling would have flattened the gradients the routing needed. Flow was then routed by the D-infinity method (Tarboton, 1997), which splits the flow from each cell between two neighbours by the angle of steepest descent. For every cell, the fraction of its flow that reached Lake Chilwa was computed. A cell belonged to the basin when at least half of its flow reached the lake, and the outline was smoothed by one 30 m cell. The basin enclosed 9,321 km², including the lake. Its area changed by less than 7 km² when the threshold was moved to any flow at all or to 99% of the flow.
 
@@ -3323,8 +3323,6 @@ dinf_area <- terra::rast(file.path(dem_extract_dir, "dinf30m_areasca_ll.tif"))
 print(srtm30m)
 ```
 
-Contributing area spans several orders of magnitude, so the D-infinity accumulation is mapped on a log scale, cropped to the basin and a surrounding buffer for comparison against the GEE-derived relief map above.
-
 ```{r terrain-flow-maps}
 aoi_vect     <- terra::vect(sf::st_as_sf(aoi_sf))
 crop_extent  <- terra::ext(aoi_vect) + 0.2
@@ -3344,8 +3342,6 @@ terra::plot(dinf_dir_crop, main = "D-infinity flow direction (radians, 0 to 2π)
             col = hcl.colors(50, "Roma"))
 terra::plot(aoi_vect, add = TRUE, border = "red", lwd = 2)
 ```
-
-The D-infinity direction map resolves a fan of continuous flow angles across the basin floor, the behaviour continuous partitioning is designed for on flat, low-relief terrain, where a discrete single-direction scheme would force flow into eight compass-aligned bins and sever the gentle gradients that carry water across the terminal floor.
 
 ```{r watershed-algorithms-01-setup}
 #| eval: false
