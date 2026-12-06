@@ -6260,7 +6260,7 @@ if __name__ == "__main__":
 
 #### 2.2.5 Spectral Water Indices
 
-We evaluated five water-extraction indices, selected to span the range of spectral approaches available for inland water mapping and to test their relative performance under the specific conditions Lake Chilwa presents; the same family of indices was recently benchmarked for surface-water extraction with Sentinel-2 by Girma et al. (2025). Each index, its band algebra, and its expected behaviour in this setting are set out below.
+Five water indices were computed from the Landsat bands and are set out below with their formulas. Girma et al. (2025) compared the same indices for surface water mapping with Sentinel-2. Each index was compared with the Sentinel-1 water maps. Thresholds between water and land were set by an Otsu-style percentile method, following Pekel et al. (2016), because dissolved salts, algal blooms, and turbidity shift a fixed threshold in a closed lake.
 
 +-----------------------+---------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | Index                 | Formula                                                 | Lake Chilwa Application                                                                                                                                                                                                                                                             |
@@ -6302,8 +6302,6 @@ compute_indices <- function(image) {
 landsat_idx <- landsat$map(compute_indices)
 print("Spectral indices computed: NDWI, MNDWI, AWEIsh, WRI, NDPI")
 ```
-
-The multi-index approach tests each against SAR-derived water maps to quantify what optical sensors detect and what they miss across the basin's full range of conditions.
 
 ```{r annual-composites}
 #| eval: true
@@ -6370,8 +6368,6 @@ ggplot(ls_long, aes(x = year, y = value, colour = index)) +
   theme_minimal() +
   theme(legend.position = "bottom")
 ```
-
-To address threshold instability caused by dissolved salts, algal blooms, and variable turbidity in the endorheic system, an Otsu-style percentile method was applied to derive adaptive water/non-water thresholds, following Pekel et al. (2016). Basin-wide MNDWI percentiles for a 2020 dry-season composite illustrate the bimodal distribution exploited by the method.
 
 ```{r otsu-threshold}
 #| eval: true
@@ -6767,13 +6763,11 @@ harmonic_open_water_series = freeze_namespace()
 
 #### 2.2.6 Spectral Mixture Analysis
 
-Spectral mixture analysis enabled sub-pixel water fraction estimation, critical for monitoring gradual transitions between terrestrial and aquatic habitats. The approach was selected over object-based methods based on demonstrated superior performance in delineating turbid waters, shallow wetlands, and mixed vegetation-water pixels in lakeshore environments (Halabisky et al., 2016; Huang et al., 2014; Shanmugam et al., 2006). The spectral characteristics of Lake Chilwa, with its dense marshlands, shallow waters, extensive detritus, phytoplankton blooms, and shoreline shadowing, make sub-pixel estimation essential.
+Spectral mixture analysis estimated the fractions of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A reed stand holding water is a mixture of water and vegetation, and a hard classification assigns it wholly to one. Four endmembers, the pure spectra that a mixed pixel is split into, were open water (129 samples, purity above 95%), flooded vegetation (117, above 85%), dry vegetation (69, above 90%), and bare soil or exposed lakebed (42, above 85%). An urban class was dropped, because lakeshore settlements and *zimbowera* camps are built of *Typha* and bamboo and are smaller than a pixel. Inaccurate endmembers bias every fraction (Yuan et al., 2025), so endmembers were taken from the imagery itself, once for each sensor era.
 
-Sub-pixel estimation is the direct methodological response to the detection problem described in the Introduction. A reed stand holding water is not a pixel of water or a pixel of vegetation but a mixture of the two, and hard classification must assign it wholly to one or the other, discarding the quantity of interest. Unmixing returns the water and emergent-vegetation fractions separately, so the inundated footprint can be summed from both and its two components tracked against each other through the recession-refilling cycle. The cost of the approach is its dependence on the endmembers, since inaccurate endmember extraction biases every fraction (Yuan et al., 2025); we address this by deriving endmembers from the imagery itself, once per sensor era, rather than importing published reflectance values.
+Each era supplied its own dry-season composite and pure-pixel spectra under the same purity rules. A single set from the 2020 Landsat 8 composite raised open water in the Landsat 5 era by about 300 km², enough to erase the 1995 drying that Njaya et al. (2011) recorded. Open water was brightest in the blue and green, at reflectances of 0.063 and 0.072, and fell to 0.007 in the first shortwave-infrared band. Flooded vegetation reached 0.056 in that band against 0.248 for dry vegetation, and this fourfold contrast separated flooded from unflooded vegetation.
 
-Endmember selection followed standard protocols, with training samples drawn from spectrally pure pixels identified through iterative refinement and community validation. The model uses four classes: open water (129 samples, purity threshold \>95%), emergent (flooded) vegetation (117 samples, \>85%), dry vegetation (69 samples, \>90%), and bare soil or exposed lakebed (42 samples, \>85%). The urban/built class carried in earlier drafts was dropped: lakeshore settlements and the zimbowera fishing camps are built of Typha grass and bamboo, are sub-pixel at 30 m resolution, and are spectrally collinear with soil and vegetation, so a built endmember cannot be reliably resolved. The four classes were selected against a spectral separability screen (Section 2.2.7), and a fifth substrate class distinguishing salt-crusted from sandy exposed lakebed is a candidate for addition where the imagery supports it.
-
-Annual fractions were estimated by carrying the unmixing through a harmonic model, following the sub-pixel design of Halabisky et al. (2016). Every clear Landsat scene over the basin was unmixed into the four fractions, constrained to be non-negative and to sum to one. At each pixel, a harmonic model was fitted to the open-water and flooded-vegetation fractions within a window around each year. The model held a level, a linear drift and annual and half-yearly terms. The window began at the single year and widened, up to six years either side, until the fit covered 95% of the basin. The half-yearly terms were dropped where six years were not enough. The fitted fractions were read at 24 dates through each year and summed as fraction times pixel area, so no pixel was assigned wholly to one class.
+Annual fractions followed the sub-pixel design of Halabisky et al. (2016). Every clear Landsat scene was unmixed into the four fractions, constrained to be non-negative and to sum to one. At each pixel, a harmonic model with a level, a linear drift, and annual and half-yearly terms was fitted to the open-water and flooded-vegetation fractions. The fitting window began at the single year and widened by up to six years either side until the fit covered 95% of the basin. The half-yearly terms were dropped where six years were not enough. Fitted fractions were read at 24 dates in each year and summed as fraction times pixel area.
 
 ```{r sma-endmembers}
 #| eval: true
@@ -6928,12 +6922,6 @@ ggplot(sma_long, aes(x = year, y = fraction, fill = class)) +
   theme_minimal() +
   theme(legend.position = "bottom")
 ```
-
-The four endmembers separate across the six optical bands, and that separation is what makes the unmixing tractable. Open water is the brightest endmember in the blue and green, at reflectances of 0.063 and 0.072, and collapses to 0.007 in the first shortwave-infrared band, an order of magnitude below every other class. The visible brightness is the signature of Chilwa's suspended sediment and algal load, the very condition that defeats the near-infrared water indices, and the shortwave-infrared floor is the contrast the shortwave-infrared indices exploit. Dry vegetation is the brightest surface at long wavelengths, peaking at 0.248 in the shortwave-infrared. Emergent vegetation shares its near-infrared rise but reaches only 0.124 there and 0.056 in the shortwave-infrared, the standing water beneath the vegetation suppressing the return; that fourfold contrast is the optical basis for separating flooded from unflooded vegetation, and the L-band double-bounce term of Section 2.2.3 tests it independently. Bare soil and exposed lakebed climb steadily from 0.075 in the blue to 0.303 in the shortwave-infrared, the brightest surface at that wavelength. Its near-infrared value of 0.212 sits within a percentage point of dry vegetation, so the two part instead on the red, where vegetation absorbs and mineral substrate does not. Isolating that endmember requires a shortwave brightness floor as well as the vegetation and water thresholds: without one the mask admits damp exposed bed, whose spectrum lies close enough to open water in the near-infrared to make the two endmembers near-collinear and to bias every fraction that depends on them.
-
-Endmembers are derived once per sensor era rather than once for the record. A single set taken from the 2020 Landsat 8 composite and applied throughout raised Landsat 5 era open water by about 300 km² against 185 km² for the Landsat 8 era, enough to erase the 1995 desiccation that Njaya et al. (2011) document, so each era supplies its own dry-season reference composite and its own pure-pixel spectra under identical purity rules. Against the Sentinel-1 water record, which is independent of the optical model, the per-era reconstruction carries a mean absolute difference of 78 km².
-
-Applied across the record, the fractions trace the lake's advance and retreat as a continuous surface rather than a thresholded boundary. In the wet year of 2023 open water fills the central basin floor behind a narrow graded margin; in the 2018 recession it withdraws to the central deeps while the surrounding shallows pass through a broad zone of intermediate fraction rather than falling straight to zero. That graded margin is the quantity a hard threshold discards, and it is where the recession-refilling signal of Section 3.1 is carried.
 
 ```{r sma-export}
 #| eval: true
