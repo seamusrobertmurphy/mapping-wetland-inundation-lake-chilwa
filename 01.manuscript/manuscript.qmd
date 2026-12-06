@@ -14398,21 +14398,6 @@ The indices also repeated one another (Table 2). The Normalised Difference Pond 
 | WRI    |  0.71 |  0.82 |   0.64 |  1.00 | -0.82 |
 | NDPI   | -0.42 | -1.00 |  -0.55 | -0.82 |  1.00 |
 
-### 3.4 SAR Integration
-
-From 2015 to 2024, Sentinel-1 recorded the seasonal cycle through the wet-season cloud (Figure 3a). Monthly mean VV backscatter fell from -10.3 dB in January to -14.0 dB in September, and VH ran 6.5 to 8.8 dB below VV. The radar water fraction rose from 0.10 in January to 0.23 in September. The annual water fraction held between 0.13 and 0.15 from 2017 to 2022 and rose to 0.20 in 2023 and 0.24 in 2024 (Figure 3b). From 2017 to 2024, Sentinel-1 open water exceeded the mixture record by a mean of 127 km², with a mean absolute difference of 139 km².
-
-![](../03.outputs/PNG/fig06_sar_seasonality.png){fig-align="center"}
-
-*Figure 3. Radar dynamics of the Lake Chilwa basin.*\
-*VV, vertical send and receive; VH, vertical send, horizontal receive; HH, horizontal send and receive; HV, horizontal send, vertical receive.*
-
-The PALSAR difference between HH and HV backscatter averaged 8.5 dB across the annual mosaics of 2007 to 2010 and 2015 to 2024 (Figure 3c). It ranged from 7.8 dB in 2008 to 9.2 dB in 2021.
-
-Envisat ASAR, which transmitted horizontally, recorded the lake on seven usable dates from 16 November 2011 to 15 March 2012. Two of those dates covered at least 90% of the area within 10 km of the lake. On 24 December 2011, the radar placed 84 km² of flooded vegetation within that area, 7% of the combined footprint. On 22 February 2012, it placed 262 km², 19% of the footprint, beside 1,134 km² of open water above an MNDWI of 0.10 from the harmonic fit.
-
-### 3.5 2012 Training Points
-
 ```{r chilwa-points-threshold}
 #| eval: true
 #| echo: false
@@ -14433,6 +14418,23 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_index_threshold.csv
     readr::write_csv("03.outputs/CSV/training_points_chilwa_2012_index_threshold.csv")
 }
 ```
+
+The threshold was also tested on the 153 training points of 2012 (Section 3.5). An MNDWI threshold of zero read all 40 open water points as water and 7 of the 41 flooded vegetation points, 17.1% (Fisher's exact test, *p* \< 0.001). No dry vegetation or bare soil point was read as water.
+
+### 3.4 SAR Integration
+
+From 2015 to 2024, Sentinel-1 recorded the seasonal cycle through the wet-season cloud (Figure 3a). Monthly mean VV backscatter fell from -10.3 dB in January to -14.0 dB in September, and VH ran 6.5 to 8.8 dB below VV. The radar water fraction rose from 0.10 in January to 0.23 in September. The annual water fraction held between 0.13 and 0.15 from 2017 to 2022 and rose to 0.20 in 2023 and 0.24 in 2024 (Figure 3b). From 2017 to 2024, Sentinel-1 open water exceeded the mixture record by a mean of 127 km², with a mean absolute difference of 139 km².
+
+![](../03.outputs/PNG/fig06_sar_seasonality.png){fig-align="center"}
+
+*Figure 3. Radar dynamics of the Lake Chilwa basin.*\
+*VV, vertical send and receive; VH, vertical send, horizontal receive; HH, horizontal send and receive; HV, horizontal send, vertical receive.*
+
+The PALSAR difference between HH and HV backscatter averaged 8.5 dB across the annual mosaics of 2007 to 2010 and 2015 to 2024 (Figure 3c). It ranged from 7.8 dB in 2008 to 9.2 dB in 2021.
+
+Envisat ASAR, which transmitted horizontally, recorded the lake on seven usable dates from 16 November 2011 to 15 March 2012. Two of those dates covered at least 90% of the area within 10 km of the lake. On 24 December 2011, the radar placed 84 km² of flooded vegetation within that area, 7% of the combined footprint. On 22 February 2012, it placed 262 km², 19% of the footprint, beside 1,134 km² of open water above an MNDWI of 0.10 from the harmonic fit.
+
+### 3.5 2012 Training Points
 
 Across the six 2012 photograph dates, from 20 February to 26 September, the training set held 153 points in six sampling areas around the lake. It held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four.
 
