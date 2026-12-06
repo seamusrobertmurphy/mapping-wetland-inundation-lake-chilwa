@@ -5103,11 +5103,11 @@ if __name__ == "__main__":
 
 #### 2.2.3 SAR Backscatter Processing
 
-SAR processing exploits the sensitivity of C-band radar to backscatter differences between smooth water surfaces and rough terrestrial features. Calm water yields low backscatter (-20 to -30 dB) while vegetated areas exhibit higher returns from volume scattering and surface roughness interactions. Wet soils produce higher backscatter than dry soils due to their increased dielectric constant. VV polarisation provides greatest sensitivity to soil moisture; cross-polarisation (VH) differentiates woody from herbaceous vegetation (Tsyganskaya et al., 2018).
+C-band radar separates smooth water from rougher land, because calm water returns -20 to -30 dB and vegetation returns more (Tsyganskaya et al., 2018). Sentinel-1 acquires in VV and VH only, and vertically polarised transmission "may not reach the water surface beneath the vegetation cover because of its vertical orientation" (Adeli et al., 2020). The Sentinel-1 series therefore recorded open-water extent and its timing within the year, at 10 m and a revisit of 6 to 12 days. Water beneath vegetation was read from the L-band layer, at coarser resolution and one mosaic a year. Detection there is conditional, because the double-bounce return saturates as standing biomass rises and fails where stems are too small or sparse (Tsyganskaya et al., 2018). Stands of *Typha domingensis*, at about 1.6 cm stem diameter, 20 to 28 stems per m², and 1.8 to 2.2 m tall, sit within the detectable range of C-, S-, and L-band (Battaglia and Bourgeau-Chavez, 2025).
 
-The Sentinel-1 configuration is therefore adequate for open water and weakest for the class this study targets. Sentinel-1 acquires in VV and VH only, and vertically polarised transmit "may not reach the water surface beneath the vegetation cover because of its vertical orientation" (Adeli et al., 2020), while horizontal transmit resolves flooded from non-flooded vegetation more reliably (Mahdianpari et al., 2020). Slagter et al. (2020) attribute their failure over vegetated wetland to exactly this configuration. We treat the C-band series accordingly, as the record of open-water extent and of intra-annual timing at 10 m and six to twelve day revisit, and we carry the ALOS PALSAR L-band layer of the same subsection as the evidence for water beneath the vegetation, accepting its coarser resolution and annual frequency as the price of the longer wavelength. Detection beneath vegetation is conditional rather than assured even at L-band, since double-bounce return saturates as standing biomass rises and fails again where the emergent stems are too small or too sparse to produce it (Tsyganskaya et al., 2018). For *Typha domingensis*, the dominant macrophyte of the Chilwa swamp, the stem geometry sits within the detectable range for C-, S-, and L-band alike, at roughly 1.6 cm diameter, 20 to 28 stems per square metre, and 1.8 to 2.2 m in height, though incidence angles shallower than 35 degrees carry higher uncertainty (Battaglia and Bourgeau-Chavez, 2025).
+Sentinel-1 Ground Range Detected scenes from 2015 to 2024 were used as calibrated, terrain-corrected sigma-naught backscatter (Gorelick et al., 2017). Scenes were limited to Interferometric Wide Swath mode, VV and VH polarisations, and descending orbits. Speckle was reduced with a 7 by 7 focal mean. Water was mapped where VV fell below a threshold taken at the 15th percentile of VV over the basin on a reference scene, with -15 dB as the fallback. The VV to VH ratio and difference were added to separate open water from flooded vegetation. Scenes were averaged into monthly composites, and mean backscatter and water fraction over the basin formed the radar time series.
 
-Sentinel-1 data were processed through a Google Earth Engine pipeline. GEE hosts the Copernicus Sentinel-1 Ground Range Detected archive already carried through the standard ESA preprocessing chain: precise orbit-file application, thermal and border noise removal, radiometric calibration to sigma-naught backscatter, and range-Doppler terrain correction (Gorelick et al., 2017). To this we add the corrections that make C-band defensible over the basin's low-relief, vegetated margins: multi-temporal speckle suppression and angular-based radiometric slope correction, which normalises backscatter for local incidence angle and terrain (Vollrath et al., 2020). We filter the archive to Interferometric Wide Swath mode, VV and VH polarisations, and descending orbit, holding a single relative orbit where possible to keep the acquisition geometry constant across the time series. Dense multi-temporal stacking of this kind characterises wetland extent and vegetation more reliably than single dates (Slagter et al., 2020), and unsupervised modelling of the resulting Sentinel-1 time series can isolate change without labelled data (Di Martino et al., 2023).
+The ALOS and ALOS-2 PALSAR yearly L-band mosaics (Shimada et al., 2014) covered 2007 to 2010 and 2015 to 2020. L-band, at about 23 cm against 5.6 cm for C-band, reaches through emergent vegetation. Digital numbers were converted to gamma-naught backscatter as γ⁰ (dB) = 10 log₁₀(DN²) − 83.0. Flooded vegetation raises HH through double bounce, open water stays low in both channels, and dry vegetation scatters into HV, so HH minus HV marked water beneath vegetation. The 2020 HH and HV layers entered the feature stack, and yearly basin means followed the signal across the recession cycle.
 
 ```{r s1-query}
 s1 <- ee$ImageCollection("COPERNICUS/S1_GRD")$
@@ -5128,10 +5128,6 @@ print(paste("First scene:", as.Date(as.POSIXct(dates[[1]] / 1000, origin = "1970
 print(paste("Last scene:", as.Date(as.POSIXct(dates[[2]] / 1000, origin = "1970-01-01"))))
 ```
 
-##### Speckle Filtering
-
-GEE does not apply speckle filtering by default. We implement a focal mean approximation. For refined Lee Sigma filtering, export to SNAP. The focal approach is sufficient for time series compositing where multi-temporal averaging further suppresses speckle.
-
 ```{r speckle-filter}
 apply_speckle_filter <- function(image) {
   # Focal mean with 7x7 kernel (approximates boxcar filter)
@@ -5141,10 +5137,6 @@ apply_speckle_filter <- function(image) {
 
 s1_filtered <- s1$map(apply_speckle_filter)
 ```
-
-##### Backscatter Ratio Bands
-
-VV/VH ratio and band difference help distinguish open water from flooded vegetation. Open water shows low VV and low VH. Flooded vegetation shows moderate VV but elevated VH due to double-bounce scattering.
 
 ```{r ratio-bands}
 # Ratio (in dB domain, ratio = difference)
@@ -5157,10 +5149,6 @@ add_ratio_bands <- function(image) {
 
 s1_processed <- s1_filtered$map(add_ratio_bands)
 ```
-
-##### Water Detection Thresholding
-
-Calm water surfaces yield low backscatter in both VV and VH channels, typically below -15 dB for VV. We use a percentile-based adaptive threshold: compute the VV distribution within the AOI on a reference scene and take the value that separates the lowest backscatter mode (water) from land. A fixed fallback of -15 dB is available if needed.
 
 ```{r water-threshold}
 # Reference scene for threshold calibration
@@ -5195,10 +5183,6 @@ classify_water <- function(image) {
 s1_water <- s1_processed$map(classify_water)
 ```
 
-##### Monthly Composites
-
-Aggregate to monthly composites to reduce data volume and suppress residual speckle through temporal averaging.
-
 ```{r monthly-composites}
 # Build year-month pairs in the cloud before writing locally
 year_month_pairs <- expand.grid(year = 2015L:2024L, month = 1L:12L)
@@ -5221,10 +5205,6 @@ composite_list <- Filter(Negate(is.null), composite_list)
 s1_monthly <- ee$ImageCollection$fromImages(composite_list)
 print(paste("Monthly composites:", length(composite_list)))
 ```
-
-##### Time Series Extraction
-
-Extract mean backscatter and water fraction within the AOI for each monthly composite to build the SAR time series.
 
 ```{r time-series}
 extract_stats <- function(image) {
@@ -5261,10 +5241,6 @@ s1_df$date <- as.Date(s1_df$date)
 print(head(s1_df))
 ```
 
-Multi-temporal gradient analysis, adapted from sea ice monitoring methodologies, enhanced detection of dynamic water boundaries through comparative analysis of seasonal backscatter patterns. This approach proved effective for identifying transitions between open water, flooded vegetation, and terrestrial surfaces, and for tracking the recession-refilling wavefront described in Section 3.3.
-
-Maps of wet-season and dry-season composite side by side.
-
 ```{r map-composites}
 # Compare months in wet and dry seasons
 wet <- s1_monthly$
@@ -5300,8 +5276,6 @@ tm_shape(st_as_sf(aoi_sf)) +
 tmap_arrange(map_wet, map_dry, ncol = 2)
 ```
 
-##### Export SAR Series
-
 ```{r export}
 #| eval: true
 write.csv(s1_df, here::here("03.outputs", "s1_monthly_timeseries.csv"), row.names = FALSE)
@@ -5318,13 +5292,7 @@ write.csv(s1_df, here::here("03.outputs", "s1_monthly_timeseries.csv"), row.name
 # task$start()
 ```
 
-GEE Sentinel-1 GRD products arrive with radiometric calibration (sigma0) and Range-Doppler terrain correction already applied. The processing chain here adds speckle filtering (focal mean, 7x7), polarimetric ratio bands, adaptive VV water thresholding, and monthly compositing. For interferometric analysis or refined Lee Sigma filtering, export raw scenes to SNAP.
-
 ![](../03.outputs/PNG/SNAP-processing.png){width="100%"}![](../03.outputs/PNG/RADAR-render.png){width="100%"}
-
-##### L-band & Flooded Vegetation
-
-C-band cannot penetrate the dense Typha stand that defines the marsh interior, the one blind spot the optical and Sentinel-1 stacks share. L-band, at roughly 23 cm wavelength against C-band's 5.6 cm, reaches through emergent vegetation and returns the double-bounce signal of standing water beneath it. We add the ALOS and ALOS-2 PALSAR L-band yearly mosaic (Shimada et al., 2014), the only historical spaceborne radar in the archive for this basin, available for 2007 to 2010 and 2015 to 2020. The mosaic is terrain-corrected and orthorectified; we convert the stored digital numbers to gamma-naught backscatter by the standard calibration, gamma0 (dB) = 10 log10(DN²) − 83.0, and derive the HH and HV channels and their difference. Flooded vegetation raises HH through double-bounce while open water stays low in both channels and dry vegetation scatters into HV, so the HH-minus-HV contrast isolates inundation beneath the vegetation that neither optical indices nor C-band resolve. The L-band HH and HV channels enter the 2020 feature stack alongside the optical and C-band features, and the per-year basin series probes how the beneath-vegetation signal tracks the recession cycle across the years the mosaic spans.
 
 ```{r palsar-lband}
 #| warning: false
