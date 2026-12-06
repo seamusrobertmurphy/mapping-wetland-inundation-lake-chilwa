@@ -6689,7 +6689,7 @@ harmonic_open_water_series = freeze_namespace()
 
 #### 2.2.6 Spectral Mixture Analysis
 
-Spectral mixture analysis estimated the fractions of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A reed stand holding water is a mixture of water and vegetation, and a hard classification assigns it wholly to one. Four endmembers, the pure spectra that a mixed pixel is split into, were used. They were open water (129 samples, purity above 95%), flooded vegetation (117, above 85%), dry vegetation (69, above 90%), and bare soil or exposed lakebed (42, above 85%). An urban class was dropped, because lakeshore settlements and *zimbowera* camps are built of *Typha* and bamboo and are smaller than a pixel. Inaccurate endmembers bias every fraction (Yuan et al., 2025), so endmembers were taken from the imagery itself, once for each sensor era.
+Spectral mixture analysis estimated the fractions of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A reed stand holding water is a mixture of water and vegetation, and a hard classification assigns it wholly to one. Four endmembers, the pure spectra that a mixed pixel is split into, were used. They were open water (129 samples, purity above 95%), flooded vegetation (117, above 85%), dry vegetation (69, above 90%), and bare soil or exposed lakebed (42, above 85%). An urban class was dropped, because lakeshore settlements and *zimbowera* camps are built of *Typha* and bamboo and are smaller than a pixel. Inaccurate endmembers bias every fraction (Yuan et al., 2026), so endmembers were taken from the imagery itself, once for each sensor era.
 
 Each era supplied its own dry-season composite and pure-pixel spectra under the same purity rules. A single set from the 2020 Landsat 8 composite raised open water in the Landsat 5 era by about 300 km². That was enough to erase the 1995 drying that Njaya et al. (2011) recorded. Open water was brightest in the blue and green, at reflectances of 0.063 and 0.072, and fell to 0.007 in the first shortwave-infrared band (Figure 2a). Flooded vegetation reached 0.056 in that band against 0.248 for dry vegetation, and this fourfold contrast separated flooded from unflooded vegetation.
 
@@ -14462,6 +14462,8 @@ Adam, E., Mutanga, O., & Rugege, D. (2010). Multispectral and hyperspectral remo
 
 Adeli, S., Salehi, B., Mahdianpari, M., Quackenbush, L. J., Brisco, B., Tamiminia, H., & Shaw, S. (2020). Wetland Monitoring Using SAR Data: A Meta-Analysis and Comprehensive Review. *Remote Sensing*, *12*(14), 2190.
 
+Aduah, M. S., & Mantey, S. (2012). Remote sensing for mapping wetland floods in Kafue Flats, Zambia. *Ghana Mining Journal*, *13*, 33-40.
+
 Allison, E. H., & Mvula, P. M. (2002). *Fishing livelihoods and fisheries management in Malawi* (LADDER Working Paper No. 23). Overseas Development Institute.
 
 Amani, M., Brisco, B., Afshar, M., Mirmazloumi, S. M., Mahdavi, S., Mirzadeh, S. M. J., Huang, W., & Granger, J. (2019). A generalized supervised classification scheme to produce provincial wetland inventory maps: An application of Google Earth Engine for big geo data processing. *GIScience and Remote Sensing*, *56*(7), 1023-1045.
@@ -14483,6 +14485,8 @@ Chiotha, S. S. (1996). Contribution of the fishery of Lake Chilwa to the nationa
 Clement, M. A., Kilsby, C. G., & Moore, P. (2018). Multi-temporal synthetic aperture radar flood mapping using change detection. *Journal of Flood Risk Management*, *11*(2), 152-168.
 
 Davidson, N. C. (2014). How much wetland has the world lost? Long-term and recent trends in global wetland area. *Marine and Freshwater Research*, *65*(10), 934-941.
+
+Davis, T. J. (Ed.). (1994). *The Ramsar Convention manual: A guide to the Convention on Wetlands of International Importance especially as waterfowl habitat*. Ramsar Convention Bureau.
 
 Demichelis, C., Pottier, P., & Thibault, M. (2023). Socio-ecological approach combining remote sensing and local knowledge at the Bas-Ogooue Ramsar site, Gabon. Unpublished manuscript.
 
@@ -14509,6 +14513,8 @@ Hardy, A., Ettritch, G., Cross, D. E., Sheridan, S., Mason, D., Sherlock, R., Sh
 Hardy, A., Oakes, G., & Ettritch, G. (2020). Tropical Wetland (TropWet) Mapping Tool: The Automatic Detection of Open and Vegetated Waterbodies in Google Earth Engine for Tropical Wetlands. *Remote Sensing*, *12*(7), 1182.
 
 Hess, L. L., Melack, J. M., Novo, E. M. L. M., Barbosa, C. C. F., & Gastil, M. (2003). Dual-season mapping of wetland inundation and vegetation for the central Amazon basin. *Remote Sensing of Environment*, *87*(4), 404-428.
+
+Hestir, E., & Dronova, I. (2023). Remote Sensing of Primary Producers in the Bay-Delta. *San Francisco Estuary and Watershed Science*, *20*(4), Article 5.
 
 Hodbod, J., Tebbs, E., Chan, K., & Sharma, S. (2019). Integrating Participatory Methods and Remote Sensing to Enhance Understanding of Ecosystem Service Dynamics Across Scales. *Land*, *8*(9), 132.
 
@@ -14544,6 +14550,8 @@ Lubala, N., Kavwaya, Y., & Kalonda, D. (2023). Combining Sentinel-1, Sentinel-2,
 
 Mahdavi, S., Salehi, B., Granger, J., Amani, M., Brisco, B., & Huang, W. (2018). Remote sensing for wetland classification: A comprehensive review. *Remote Sensing of Environment*, *206*, 1-21.
 
+Mahdianpari, M., Granger, J. E., Mohammadimanesh, F., Salehi, B., Brisco, B., Homayouni, S., Gill, E., Huberty, B., & Lang, M. (2020). Meta-Analysis of Wetland Classification Using Remote Sensing: A Systematic Review of a 40-Year Trend in North America. *Remote Sensing*, *12*(11), 1882.
+
 Mahdianpari, M., Salehi, B., Mohammadimanesh, F., & Motagh, M. (2017). Random forest wetland classification using ALOS-2 L-band, RADARSAT-2 C-band, and TerraSAR-X imagery. *ISPRS Journal of Photogrammetry and Remote Sensing*, *130*, 13-31.
 
 Mahdianpari, M., Salehi, B., Mohammadimanesh, F., Homayouni, S., & Gill, E. (2019). The first wetland inventory map of Newfoundland at a spatial resolution of 10 m using Sentinel-1 and Sentinel-2 data on the Google Earth Engine cloud computing platform. *Remote Sensing*, *11*(1), 43.
@@ -14554,6 +14562,8 @@ Matthews, M. W. (2011). A current review of empirical procedures of remote sensi
 
 McFeeters, S. K. (1996). The use of the normalized difference water index (NDWI) in the delineation of open water features. *International Journal of Remote Sensing*, *17*(7), 1425-1432.
 
+Mitchell, P. (2013). People and Wetlands in Africa. *Oxford Handbooks Online*. Oxford University Press. https://doi.org/10.1093/oxfordhb/9780199573493.013.0008
+
 Mitsch, W. J., & Gosselink, J. G. (2015). *Wetlands* (5th ed.). Wiley.
 
 Moreno-Martínez, Á., Izquierdo-Verdiguier, E., Maneta, M. P., Camps-Valls, G., Robinson, N., Muñoz-Marí, J., Sedano, F., Clinton, N., & Running, S. W. (2020). Multispectral high resolution sensor fusion for smoothing and gap-filling in the cloud. *Remote Sensing of Environment*, *247*, 111901.
@@ -14561,6 +14571,8 @@ Moreno-Martínez, Á., Izquierdo-Verdiguier, E., Maneta, M. P., Camps-Valls, G.,
 Muro, J., Canty, M., Conradsen, K., Huttich, C., Nielsen, A. A., Skriver, H., Remy, F., Strauch, A., Thonfeld, F., & Menz, G. (2016). Short-term change detection in wetlands using Sentinel-1 time series. *Remote Sensing*, *8*(10), 795.
 
 Murphy, S. (2014). *Contested meanings through social change: An ethnography of institutions, organisations, ideologies and power in the market development of the Lake Chilwa commons, southern Malawi* \[Doctoral dissertation, SOAS, University of London\].
+
+Murphy, S., Leslie, A., Wilson, J., & Banks, L. K. (2026). Spatial patterns of conifer regeneration following Mountain pine beetle outbreak (*Dendroctonus ponderosae*) and mixed-severity wildfire: A point process model of disturbance interactions in the southern Selkirk Mountains, British Columbia. *Forest Ecology and Management*, *618*, 123985.
 
 Ngongondo, C., Xu, C.-Y., Gottschalk, L., & Alemaw, B. (2011). Evaluation of spatial and temporal characteristics of rainfall in Malawi: a case of data scarce region. *Theoretical and Applied Climatology*, *106*(1-2), 79-93.
 
@@ -14583,6 +14595,8 @@ Pekel, J.-F., Cottam, A., Gorelick, N., & Belward, A. S. (2016). High-resolution
 Peng, H., Xia, H., Shi, Q., Chen, H., Chu, N., Liang, J., & Gao, Z. (2022). Monitoring spatial and temporal dynamics of wetland vegetation and their response to hydrological conditions in a large seasonal lake with time series Landsat data. *Ecological Indicators*, *142*, 109283.
 
 Pham-Duc, B., Sylvestre, F., Papa, F., Frappart, F., Bouchez, C., & Crétaux, J.-F. (2020). The Lake Chad hydrology under current climate change. *Scientific Reports*, *10*(1), 5498.
+
+Philippe, M. T., & Karume, K. (2019). Assessing forest cover change and deforestation hot-spots in the North Kivu Province, DR-Congo using remote sensing and GIS. *American Journal of Geographic Information System*, *8*(2), 39-54.
 
 Poulter, B., Bousquet, P., Canadell, J. G., Ciais, P., Peregon, A., Saunois, M., Arora, V. K., Beerling, D. J., Brovkin, V., Jones, C. D., Joos, F., Gedney, N., Ito, A., Kleinen, T., Koven, C. D., McDonald, K., Melton, J. R., Peng, C., Peng, S., ... Zhu, Q. (2017). Global wetland contribution to 2000-2012 atmospheric methane growth rate dynamics. *Environmental Research Letters*, *12*(9), 094013.
 
@@ -14637,5 +14651,7 @@ Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhan
 Xu, Y., Liu, Y., & Liu, S. (2025). Mapping surface water dynamics across East Africa at 10 m resolution by integrating Sentinel-1 and Sentinel-2 time series. *ISPRS Journal of Photogrammetry and Remote Sensing*, *215*, 101-118.
 
 Yiran, G. A. B., Kusimi, J. M., & Kufogbe, S. K. (2012). A synthesis of remote sensing and local knowledge approaches in land degradation assessment in the Bawku East District, Ghana. *International Journal of Applied Earth Observation and Geoinformation*, *14*(1), 204-213.
+
+Yuan, S., Liang, X., Lin, T., Chen, S., Liu, R., Wang, J., Zhang, H., & Gong, P. (2026). A Comprehensive Review of Remote Sensing in Wetland Classification and Mapping: Current progress and future. *IEEE Geoscience and Remote Sensing Magazine*, *14*(3), 10-41.
 
 Zhu, X., Chen, J., Gao, F., Chen, X., & Masek, J. G. (2010). An enhanced spatial and temporal adaptive reflectance fusion model for complex heterogeneous regions. *Remote Sensing of Environment*, *114*(11), 2610-2623.
