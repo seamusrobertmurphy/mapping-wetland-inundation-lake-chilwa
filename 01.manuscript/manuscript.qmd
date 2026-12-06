@@ -10,39 +10,33 @@ author:
   - name: Lauren K Banks
     email: laurenkbnks@gmail.com
 abstract: > 
-  Surface water and open water are treated as synonyms across the wetland
-  literature, so surface water records report only the water lying open to the
-  sky. Where a reed belt holds much of the standing water, that is a
-  measurement of the wrong quantity. Few studies have measured the vegetated
-  fraction directly, because no optical sensor resolves water beneath a stand
-  and reference labels cannot be collected from above. This study built a
-  sixteen-day record of open water for the Lake Chilwa basin, a shallow
-  endorheic lake in southern Malawi (1984 to 2024, 936 steps, 9,321 km2).
-  Landsat and Moderate Resolution Imaging Spectroradiometer water areas were
-  combined in a state-space model, which updated the estimate at each step and
-  gave the uncertainty of every estimate. Annual spectral mixture analysis of
-  Landsat separated open water from flooded vegetation across 41 years. For
-  the 2012 fieldwork year, a random forest was trained on 153 points at sites
-  fishers used, labelled on 15 m Landsat 7 images. The Landsat 7 gaps were
-  filled pixel by pixel with the Highly Scalable Temporal Adaptive Reflectance
-  Fusion Model. Open water averaged 1,153 km2 and ranged from 48 km2 in
-  November 2018 to 1,982 km2 in April 2023. The 2018 minimum was the deepest
-  drawdown of the record, against 513 km2 in the 1995 recession and 894 km2 in
-  2012. Flooded vegetation averaged 44% of the combined water footprint in the
-  annual record and 23% to 32% on the six 2012 dates. It exceeded open water
-  in 7 of 41 years, among them the recessions of 1995, 1996 and 2018. Both
-  values were lower bounds, because image-derived labels read water beneath
-  dense stands as open water. The random forest classified 98.0% of the points
-  correctly when each sampling area was held out in turn, 95% confidence
-  interval [94.4, 99.6]. When each date was held out, its error was 1.11 times
-  its inner cross-validation error, above the 1.1 threshold for overfitting.
-  On the gap-filled images, agreement fell to 82.4% and was lower at filled pixels than at observed ones, 76.5%
-  against 89.7% (p < 0.05).
-  Credible intervals averaged 857 km2 before 2000, when Landsat supplied about
-  four usable observations a year, against 96 km2 from
-  2015. Reporting inundation at sixteen-day steps changed which years read as
-  recessions. Counting flooded vegetation beside open water showed how much of
-  the wetland a record of open water omitted.
+  Records of wetland surface water commonly count open water only, so they
+  underestimate inundation where emergent vegetation stands in water. Few
+  studies have measured the vegetated share directly, because optical sensors
+  do not resolve water beneath a stand and reference data are scarce. This
+  study built a 16-day record of open water for the Lake Chilwa basin, a
+  shallow closed lake in southern Malawi (Landsat and Moderate Resolution
+  Imaging Spectroradiometer imagery, 1984 to 2024, 936 steps, 9,321 km2). The
+  two sensors were combined in a state-space model with a backward smoothing
+  pass. Annual spectral mixture analysis of Landsat separated open water from
+  flooded vegetation. For 2012, a random forest classified open water, flooded
+  vegetation, dry vegetation, and bare soil at 153 reference points from
+  participatory mapping with migrant fishers. The Landsat 7 images were gap
+  filled with the Highly Scalable Temporal Adaptive Reflectance Fusion Model.
+  Open water averaged 1,153 km2 and fell to 48 km2 in November 2018, the
+  deepest drawdown of the record, against 513 km2 in 1995 and 894 km2 in 2012.
+  A water index threshold read all 40 open water points as water and 7 of 41
+  flooded vegetation points (p < 0.001). Flooded vegetation averaged 44% of
+  the combined water footprint across 41 years and 23% to 32% on six dates in
+  2012. Both shares were lower bounds, because water beneath dense stands was
+  read as open water. The random forest classified 98.0% of the points
+  correctly when each sampling area was left out in turn, 95% confidence
+  interval [94.4, 99.6]. Agreement fell to 82.4% on the gap-filled images, and
+  was lower at filled pixels than at observed pixels, 76.5% against 89.7% (p <
+  0.05). Open-water extent alone therefore underestimated total inundated
+  area, and annual means concealed the 2018 minimum. Wetland monitoring in
+  closed basins should report flooded vegetation beside open water, at steps
+  shorter than a year.
 keywords:
   - Wetland inundation dynamics
   - SAR backscatter
