@@ -14616,17 +14616,11 @@ Three measurements would close the gaps these results left. Labels read from the
 
 ## Conclusions
 
-This study mapped open water and flooded vegetation in the Lake Chilwa basin from 1984 to 2024, and in detail for the 2012 fieldwork year. The findings supported four conclusions.
+This study mapped open water and flooded vegetation in the Lake Chilwa basin from 1984 to 2024, and in detail for the 2012 fieldwork year. The deepest drawdown of the record fell in 2018, not in 1995 or 2012. Its seasonal minimum of 48 km² compared with 513 km² in 1995 and 894 km² in 2012. An annual mean of 601 km² for 2018 concealed that minimum, so recessions were identified at 16-day steps and not from annual composites.
 
-First, the deepest drawdown of the record fell in 2018, not in 1995 or 2012. Its seasonal minimum of 48 km² compared with 513 km² in 1995 and 894 km² in 2012. An annual mean of 601 km² for 2018 concealed that minimum, so recessions were identified at sixteen-day steps rather than from annual composites.
+Flooded vegetation was a large share of the water footprint but not the majority of it in an average year. It averaged 44% of the combined footprint from 1984 to 2024 and 23% to 32% on the six 2012 dates. Both values were lower bounds, because water beneath dense stands was read as open water. The combined footprint varied less between years than open water alone, so a record of open water overstated the variability of the wetland.
 
-Second, flooded vegetation was a large share of the water footprint but not the majority of it in an average year. It averaged 44% of the combined footprint from 1984 to 2024 and 23% to 32% on the six 2012 dates, and it exceeded open water in the recession years 1995, 1996 and 2018. Both values were lower bounds, because image-derived labels read water beneath dense stands as open water. The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.08 against 0.14. A record of open water therefore overstated the variability of the wetland.
-
-Third, among the optical indices, the Modified Normalised Difference Water Index and the Water Ratio Index tracked the mixture record most closely. The Normalised Difference Pond Index duplicated the Modified Normalised Difference Water Index exactly. Sentinel-1 radar and the mixture record placed the strongest inundation of the record in 2023 and 2024.
-
-Fourth, gap filling gave complete 2012 maps but at a cost in accuracy. The random forest agreed with 98.0% of the training points under area hold-out, and with 82.4% on the gap-filled images. Filled pixels were classified less accurately than observed ones, and the stated uncertainty of the filled reflectance was 1.07 to 2.87 times too small.
-
-H2 was tested only in part, and H3 remained untested. Labels read from the field photographs at each fisher site would test the image labels beneath the reed stand. A camp-occupancy series for 2011 and 2012 would allow the lead between fisher movement and recession to be measured against the sixteen-day record.
+Gap filling gave complete 2012 maps at a cost in accuracy. The random forest agreed with 98.0% of the training points when areas were left out, and with 82.4% on the gap-filled images. The stated uncertainty of the filled reflectance was 1.07 to 2.87 times too small. The timing of fisher movement against recession was not measured. A camp-occupancy series for 2011 and 2012, read against the 16-day record, would allow that lead to be measured.
 
 ### References
 
