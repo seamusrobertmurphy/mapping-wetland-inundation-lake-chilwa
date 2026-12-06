@@ -6252,7 +6252,7 @@ if __name__ == "__main__":
 
 #### 2.2.5 Spectral Water Indices
 
-Five water indices were computed from the Landsat bands and are set out below with their formulas. Girma et al. (2025) compared the same indices for surface water mapping with Sentinel-2. Each index was compared with the Sentinel-1 water maps. Thresholds between water and land were set by an Otsu-style percentile method, following Pekel et al. (2016), because dissolved salts, algal blooms, and turbidity shift a fixed threshold in a closed lake.
+Five water indices were computed from the Landsat bands and are set out below with their formulas. Girma et al. (2025) compared the same indices for surface water mapping with Sentinel-2. A threshold of zero on MNDWI was tested at the 2012 training points (Section 3.4). Thresholds between water and land were set by an Otsu-style percentile method, following Pekel et al. (2016), because dissolved salts, algal blooms, and turbidity shift a fixed threshold in a closed lake.
 
 +-----------------------+---------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | Index                 | Formula                                                 | Lake Chilwa Application                                                                                                                                                                                                                                                             |
