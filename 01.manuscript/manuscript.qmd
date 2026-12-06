@@ -14442,7 +14442,7 @@ Within the 1984 to 2024 record, the 2012 fieldwork year saw a moderate drawdown.
 
 ### 4.5 Fisher Movement
 
-The 2012 fieldwork recorded fishers leaving the northern camps first as the water receded (Murphy, 2014). No series of camp occupancy was compiled, so the offset between fisher movement and the satellite record was not measured. Index-based records can also date an inundation late, because vegetation stays green after the water leaves. Sims et al. (2012) measured that delay on a semi-arid floodplain, where "plant productivity in the wetland was increased above normal levels for approximately 13 months after this flood" (p. 390). Socio-hydrology treats such movement as part of the system. Srinivasan et al. (2017) argued that the goal of prediction "is not scenarios that present a snapshot of the world at some future date, but rather projection of alternative, plausible and co-evolving trajectories of the socio-hydrological system" (p. 338). A camp-occupancy series aligned to the 16-day record would allow the lead between fisher movement and recession to be measured.
+The 2012 fieldwork recorded fishers leaving the northern camps first as the water receded (Murphy, 2014). No series of camp occupancy was compiled, so the offset between fisher movement and the satellite record was not measured. Index-based records can also date an inundation late, because vegetation stays green after the water leaves. Sims and Colloff (2012) measured that delay on a semi-arid floodplain, where "plant productivity in the wetland was increased above normal levels for approximately 13 months after this flood" (p. 390). Socio-hydrology treats such movement as part of the system. Srinivasan et al. (2017) argued that the goal of prediction "is not scenarios that present a snapshot of the world at some future date, but rather projection of alternative, plausible and co-evolving trajectories of the socio-hydrological system" (p. 338). A camp-occupancy series aligned to the 16-day record would allow the lead between fisher movement and recession to be measured.
 
 ### 4.6 Remaining Measurements
 
@@ -14458,95 +14458,89 @@ Gap filling gave complete 2012 maps at a cost in accuracy. The random forest agr
 
 ### References
 
-Acharya, T. D., Subedi, A., & Lee, D. H. (2018). Evaluation of water indices for surface water mapping using Sentinel-2 imagery. *Sensors*, *18*(8), 2580.
+Adam, E., Mutanga, O., & Rugege, D. (2010). Multispectral and hyperspectral remote sensing for identification and mapping of wetland vegetation: a review. *Wetlands Ecology and Management*, *18*(3), 281-296.
+
+Adeli, S., Salehi, B., Mahdianpari, M., Quackenbush, L. J., Brisco, B., Tamiminia, H., & Shaw, S. (2020). Wetland Monitoring Using SAR Data: A Meta-Analysis and Comprehensive Review. *Remote Sensing*, *12*(14), 2190.
 
 Allison, E. H., & Mvula, P. M. (2002). *Fishing livelihoods and fisheries management in Malawi* (LADDER Working Paper No. 23). Overseas Development Institute.
 
 Amani, M., Brisco, B., Afshar, M., Mirmazloumi, S. M., Mahdavi, S., Mirzadeh, S. M. J., Huang, W., & Granger, J. (2019). A generalized supervised classification scheme to produce provincial wetland inventory maps: An application of Google Earth Engine for big geo data processing. *GIScience and Remote Sensing*, *56*(7), 1023-1045.
 
-Amani, M., Mahdavi, S., Afshar, M., Brisco, B., Huang, W., Mirzadeh, S. M. J., White, L., Banks, S., Montgomery, J., & Hopkinson, C. (2020). Canadian wetland inventory using Google Earth Engine: The first map and preliminary results. *Remote Sensing*, *12*(7), 1190.
+Amoakoh, A. O., Aplin, P., Awuah, K. T., Delgado-Fernandez, I., Moses, C., Alonso, C. P., Kankam, S., & Mensah, J. C. (2021). Testing the Contribution of Multi-Source Remote Sensing Features for Random Forest Classification of the Greater Amanzule Tropical Peatland. *Sensors*, *21*(10), 3399.
 
-Bene, C. (2003). When fishery rhymes with poverty: A first step beyond the old paradigm on poverty in small-scale fisheries. *World Development*, *31*(6), 949-975.
+Balmford, A., Bennun, L., ten Brink, B., Cooper, D., Côté, I. M., Crane, P., Dobson, A., Dudley, N., Dutton, I., Green, R. E., Gregory, R. D., Harrison, J., Kennedy, E. T., Kremen, C., Leader-Williams, N., Lovejoy, T. E., Mace, G., May, R., Mayaux, P., ... Walther, B. A. (2005). The Convention on Biological Diversity's 2010 Target. *Science*, *307*(5707), 212-213.
+
+Battaglia, M. J., & Bourgeau-Chavez, L. L. (2025). Evaluation of L- and S-Band Polarimetric Data for Monitoring Great Lakes Coastal Wetland Health in Preparation for NISAR. *Remote Sensing*, *17*(21), 3506.
+
+Blair, P., & Buytaert, W. (2016). Socio-hydrological modelling: a review asking "why, what and how?". *Hydrology and Earth System Sciences*, *20*(1), 443-478.
 
 Breiman, L. (2001). Random forests. *Machine Learning*, *45*(1), 5-32.
 
-Campos, J. C., Sillero, N., & Brito, J. C. (2012). Normalized difference water indexes have dissimilar performances in detecting seasonal and permanent water in the Sahara-Sahel transition zone. *Journal of Hydrology*, *464-465*, 438-446.
-
-Chirwa, W. C. (1996). Fishing rights, ecology and conservation along southern Lake Malawi, 1920-1964. *African Affairs*, *95*(380), 351-377.
+Chasmer, L., Mahoney, C., Millard, K., Nelson, K., Peters, D., Merchant, M., Hopkinson, C., Brisco, B., Niemann, O., Montgomery, J., Devito, K., & Cobbaert, D. (2020). Remote Sensing of Boreal Wetlands 2: Methods for Evaluating Boreal Wetland Ecosystem State and Drivers of Change. *Remote Sensing*, *12*(8), 1321.
 
 Chiotha, S. S. (1996). Contribution of the fishery of Lake Chilwa to the national total fish production of Malawi. In M. Kalk, A. J. McLachlan, & C. Howard-Williams (Eds.), *Lake Chilwa: Studies of change in a tropical ecosystem* (Monographiae Biologicae 35). Junk.
 
 Clement, M. A., Kilsby, C. G., & Moore, P. (2018). Multi-temporal synthetic aperture radar flood mapping using change detection. *Journal of Flood Risk Management*, *11*(2), 152-168.
 
-COMPASS. (2004). *Fisheries management policy by-laws: Legal toolbox for participative fisheries management in Malawi*. USAID/Community Partnerships for Sustainable Resource Management in Malawi.
-
-Crossley, R., Davison-Hirshmann, S., Owen, B., & Shaw, P. (1983). Lake level fluctuations during the last 2,000 years in Malawi. In *SASQUA International Symposium, Swaziland* (pp. 305-316).
-
 Davidson, N. C. (2014). How much wetland has the world lost? Long-term and recent trends in global wetland area. *Marine and Freshwater Research*, *65*(10), 934-941.
-
-Del Rio, T., Groot, J. C. J., & DeClerck, F. (2018). Landscape ecological knowledge base for Barotse Floodplain, Zambia. *Data in Brief*, *19*, 2297-2304.
-
-Demelash, T., Gessesse, G. D., Alemu, M. L., & Tilahun, S. A. (2025). Performance evaluation of water indices for surface water extraction in a semiarid environment. *H2Open Journal*, *8*(5), 402.
 
 Demichelis, C., Pottier, P., & Thibault, M. (2023). Socio-ecological approach combining remote sensing and local knowledge at the Bas-Ogooue Ramsar site, Gabon. Unpublished manuscript.
 
-Deus, D., & Gloaguen, R. (2013). Remote sensing analysis of lake dynamics in semi-arid regions. *Remote Sensing*, *5*(12), 5765-5781.
-
 Durbin, J., & Koopman, S. J. (2012). *Time series analysis by state space methods*. Oxford University Press.
 
-Environmental Affairs Department. (2000). *State of environment report for Malawi 2000*. Ministry of Natural Resources and Environmental Affairs.
+Eva, H., & Lambin, E. F. (2000). Fires and land-cover change in the tropics: a remote sensing analysis at the landscape scale. *Journal of Biogeography*, *27*(3), 765-776.
 
 Feyisa, G. L., Meilby, H., Fensholt, R., & Proud, S. R. (2014). Automated water extraction index: A new technique for surface water mapping using Landsat imagery. *Remote Sensing of Environment*, *140*, 23-35.
 
 Finlayson, C. M., Davies, G. T., Moomaw, W. R., Chmura, G. L., Natali, S. M., Perry, J. E., Rber, N., & Sutton-Grier, A. E. (2018). The second state of the world's wetlands and their services to people: A 2020 update. *Wetland Science and Practice*, *35*(2), 1-18.
 
-Fisher, A., Flood, N., & Danaher, T. (2016). Comparing Landsat water index methods for automated water classification in eastern Australia. *Remote Sensing of Environment*, *175*, 167-177.
+Gao, F., Masek, J., Schwaller, M., & Hall, F. (2006). On the blending of the Landsat and MODIS surface reflectance: predicting daily Landsat surface reflectance. *IEEE Transactions on Geoscience and Remote Sensing*, *44*(8), 2207-2218.
 
-Freeman, T. G. (1991). Calculating catchment area with divergent flow based on a regular grid. *Computers & Geosciences*, *17*(3), 413-422.
+Girma, W., Awoke, A. G., Hailu, H., & Melesse, A. M. (2025). Evaluation of water extraction indices for spatial mapping of surface water bodies using Sentinel-2: GIS and remote sensing approaches: the case of Ethiopia. *H2Open Journal*, *8*(5), 402-421.
 
 Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., & Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. *Remote Sensing of Environment*, *202*, 18-27.
 
-Halabisky, M., Moskal, L. M., Gillespie, A., & Hannam, M. (2016). Reconstructing semi-arid wetland surface water dynamics through spectral mixture analysis of a time series of Landsat satellite images (1984-2011). *Remote Sensing of Environment*, *177*, 171-183.
+Gxokwe, S., Dube, T., & Mazvimavi, D. (2020). Multispectral Remote Sensing of Wetlands in Semi-Arid and Arid Areas: A Review on Applications, Challenges and Possible Future Research Directions. *Remote Sensing*, *12*(24), 4190.
 
-Hara, M., & Nielsen, J. (2003). Experiences with fisheries co-management in Africa. In D. Wilson, J. Nielsen, & P. Degnbol (Eds.), *The fisheries co-management experience: Accomplishments, challenges and prospects* (pp. 82-95). Kluwer Academic Publishers.
+Halabisky, M., Moskal, L. M., Gillespie, A., & Hannam, M. (2016). Reconstructing semi-arid wetland surface water dynamics through spectral mixture analysis of a time series of Landsat satellite images (1984-2011). *Remote Sensing of Environment*, *177*, 171-183.
 
 Hardy, A., Ettritch, G., Cross, D. E., Sheridan, S., Mason, D., Sherlock, R., Sherlock, M., Lopez, J., & Sherlock, N. (2019). Automatic detection of open and vegetated water bodies using Sentinel-1 to map African malaria vector mosquito breeding habitats. *Remote Sensing*, *11*(6), 720.
 
-Heimhuber, V., Tulbure, M. G., & Broich, M. (2018). Modelling 25 years of spatio-temporal surface water and inundation dynamics on large river basin scale using time series of Earth observation data. *Remote Sensing of Environment*, *209*, 27-42.
-
-Hess, L. L., Melack, J. M., & Simonett, D. S. (1995). Radar detection of flooding beneath the forest canopy: A review. *IEEE Transactions on Geoscience and Remote Sensing*, *33*(4), 896-904.
+Hardy, A., Oakes, G., & Ettritch, G. (2020). Tropical Wetland (TropWet) Mapping Tool: The Automatic Detection of Open and Vegetated Waterbodies in Google Earth Engine for Tropical Wetlands. *Remote Sensing*, *12*(7), 1182.
 
 Hess, L. L., Melack, J. M., Novo, E. M. L. M., Barbosa, C. C. F., & Gastil, M. (2003). Dual-season mapping of wetland inundation and vegetation for the central Amazon basin. *Remote Sensing of Environment*, *87*(4), 404-428.
 
-Hong, S.-H., & Wdowinski, S. (2017). Multitemporal multitrack monitoring of wetland water levels in the Florida Everglades using ALOS PALSAR data with interferometric processing. *IEEE Geoscience and Remote Sensing Letters*, *14*(8), 1370-1374.
+Hodbod, J., Tebbs, E., Chan, K., & Sharma, S. (2019). Integrating Participatory Methods and Remote Sensing to Enhance Understanding of Ecosystem Service Dynamics Across Scales. *Land*, *8*(9), 132.
+
+Howard-Williams, C., & Gaudet, J. J. (1985). The structure and functioning of African swamps. In *The ecology and management of African wetland vegetation* (pp. 153-175). Springer Netherlands.
+
+Howard-Williams, C., & Walker, B. H. (1974). The Vegetation of a Tropical African Lake: Classification and Ordination of the Vegetation of Lake Chilwa (Malawi). *The Journal of Ecology*, *62*(3), 831.
 
 Huang, C., Peng, Y., Lang, M., Yeo, I.-Y., & McCarty, G. (2014). Wetland inundation mapping and change monitoring using Landsat and airborne LiDAR data. *Remote Sensing of Environment*, *141*, 231-242.
 
-Jamu, D., Chapotera, M., & Likongwe, J. (2003). Uncovering human social networks in coping with Lake Chilwa recessions. *Journal of Environmental Management*, *69*, 1-8.
-
-Ji, L., Zhang, L., & Wylie, B. (2009). Analysis of dynamic thresholds for the normalized difference water index. *Photogrammetric Engineering and Remote Sensing*, *75*(11), 1307-1317.
-
-Ji, L., Gong, P., Wang, J., Shi, J., & Zhu, Z. (2015). Construction of the 500-m resolution daily global surface water change database (2001-2015). *International Journal of Applied Earth Observation and Geoinformation*, *41*, 109-117.
+Junk, W. J., An, S., Finlayson, C. M., Gopal, B., Květ, J., Mitchell, S. A., Mitsch, W. J., & Robarts, R. D. (2013). Current state of knowledge regarding the world's wetlands and their future under global climate change: a synthesis. *Aquatic Sciences*, *75*(1), 151-167.
 
 Kalanda-Sabola, M. D., Henry, E. M. T., Kambewa, E., & Saka, J. (2007). Use of indigenous knowledge and traditional practices in fisheries management: A case of Chisi Island, Lake Chilwa, Zomba. *Malawi Journal of Science and Technology*, *8*, 53-66.
 
 Kalk, M. (Ed.). (1979). *Lake Chilwa: Studies of change in a tropical ecosystem* (Monographiae Biologicae 35). Junk.
 
-Kim, S., Wdowinski, S., Amelung, F., Dixon, T. H., & Won, J.-S. (2021). Interferometric coherence analysis of the Everglades wetlands, South Florida. *Remote Sensing of Environment*, *252*, 112150.
+Kambombe, O., Ngongondo, C., Eneya, L., Monjerezi, M., & Boyce, C. (2021). Spatio-temporal analysis of droughts in the Lake Chilwa Basin, Malawi. *Theoretical and Applied Climatology*, *144*(3-4), 1219-1231.
 
-Kolding, J., & van Zwieten, P. A. M. (2012). Relative lake level, water colour and fisheries productivity in fluctuating tropical lakes and reservoirs. *Fisheries Research*, *115-116*, 99-109.
+Kambombe, O., Ngongondo, C., Monjerezi, M., & Eneya, L. (2023). Investigating human-induced threat to hydrological regime of Lake Chilwa Basin, Malawi. *Applied Water Science*, *13*(7), 161.
+
+Kutser, T. (2012). The possibility of using the Landsat image archive for monitoring long time trends in coloured dissolved organic matter concentration in lake waters. *Remote Sensing of Environment*, *123*, 334-338.
 
 Lacaux, J. P., Tourre, Y. M., Vignolles, C., Ndione, J. A., & Lafaye, M. (2007). Classification of ponds from high-spatial resolution remote sensing: Application to Rift Valley Fever epidemics in Senegal. *Remote Sensing of Environment*, *106*(1), 66-80.
 
-Li, J., Wang, L., Liu, S., Peng, B., & Ye, H. (2023). An automated method for mapping surface water using Sentinel-2 imagery. *Remote Sensing*, *15*(6), 1678.
+Lateef, L. O., Costa, H., & Cabral, P. (2025). Improved integrated framework for flooded crop damage and recovery assessment: A multi-source earth observation and participatory mapping in Hadejia, Nigeria. *Journal of Environmental Management*, *384*, 125542.
+
+Leblanc, M., Lemoalle, J., Bader, J. C., Tweed, S., & Mofor, L. (2011). Thermal remote sensing of water under flooded vegetation: New observations of inundation patterns for the 'Small' Lake Chad. *Journal of Hydrology*, *404*(1-2), 87-98.
 
 Li, W., Du, Z., Ling, F., Zhou, D., Wang, H., Gui, Y., Sun, B., & Zhang, X. (2013). A comparison of land surface water mapping using the normalized difference water index from TM, ETM+ and ALI. *Remote Sensing*, *5*(11), 5530-5549.
 
-Lopes, S., Poisse, E., Wilson, J., Kromer, I., Manuel, C., Cululo, C., & Pinto, M. (1998). From no management towards co-management? A case study on artisanal fisheries in Angoche district, Nampula Province, Mozambique. In A. Normann, J. Nielsen, & S. Sverdrup-Jensen (Eds.), *Proceedings of a regional workshop on fisheries co-management research* (pp. 125-150). Institute for Fisheries Management.
+Lindsay, J. B. (2016). Efficient hybrid breaching-filling sink removal methods for flow path enforcement in digital elevation models. *Hydrological Processes*, *30*(6), 846-857.
 
 Lubala, N., Kavwaya, Y., & Kalonda, D. (2023). Combining Sentinel-1, Sentinel-2, and ALOS PALSAR for mapping small inland wetlands in the Democratic Republic of Congo. *Ecological Indicators*, *155*, 110962.
-
-Luca, G., Marasco, A., & Balzano, L. (2025). Mapping seasonal inundation dynamics of the Okavango Delta using Sentinel-1 SAR time series. *Remote Sensing of Environment*, *310*, 114474.
 
 Mahdavi, S., Salehi, B., Granger, J., Amani, M., Brisco, B., & Huang, W. (2018). Remote sensing for wetland classification: A comprehensive review. *Remote Sensing of Environment*, *206*, 1-21.
 
@@ -14556,7 +14550,7 @@ Mahdianpari, M., Salehi, B., Mohammadimanesh, F., Homayouni, S., & Gill, E. (201
 
 Martínez-Ferrer, L., Moreno-Martínez, Á., Campos-Taberner, M., García-Haro, F. J., Muñoz-Marí, J., Running, S. W., Kimball, J., Clinton, N., & Camps-Valls, G. (2022). Quantifying uncertainty in high resolution biophysical variable retrieval with machine learning. *Remote Sensing of Environment*, *280*, 113199.
 
-Martinis, S., Twele, A., & Voigt, S. (2015). Towards operational near real-time flood detection using a split-based automatic thresholding procedure on high resolution TerraSAR-X data. *Natural Hazards and Earth System Sciences*, *15*(5), 1069-1085.
+Matthews, M. W. (2011). A current review of empirical procedures of remote sensing in inland and near-coastal transitional waters. *International Journal of Remote Sensing*, *32*(21), 6855-6899.
 
 McFeeters, S. K. (1996). The use of the normalized difference water index (NDWI) in the delineation of open water features. *International Journal of Remote Sensing*, *17*(7), 1425-1432.
 
@@ -14568,67 +14562,75 @@ Muro, J., Canty, M., Conradsen, K., Huttich, C., Nielsen, A. A., Skriver, H., Re
 
 Murphy, S. (2014). *Contested meanings through social change: An ethnography of institutions, organisations, ideologies and power in the market development of the Lake Chilwa commons, southern Malawi* \[Doctoral dissertation, SOAS, University of London\].
 
-National Statistical Office. (2008). *2008 population and housing census: Main report*. National Statistical Office, Zomba, Malawi.
+Ngongondo, C., Xu, C.-Y., Gottschalk, L., & Alemaw, B. (2011). Evaluation of spatial and temporal characteristics of rainfall in Malawi: a case of data scarce region. *Theoretical and Applied Climatology*, *106*(1-2), 79-93.
+
+Nicholson, S. E., Klotter, D., & Chavula, G. (2014). A detailed rainfall climatology for Malawi, Southern Africa. *International Journal of Climatology*, *34*(2), 315-325.
 
 Njaya, F. (2001). Review of fisheries and fish biology of Lake Chilwa. In D. Jamu, M. Chapotera, & J. Likongwe (Eds.), *Lake Chilwa state of the environment report*. Chancellor College.
 
-Njaya, F. (2007). Governance challenges of the implementation of fisheries co-management: Experiences from Malawi. *International Journal of the Commons*, *1*(1), 137-153.
-
-Njaya, F. (2009). Governance of Lake Chilwa common pool resources: Evolution of institutions and user perceptions. *Development Southern Africa*, *26*(4), 663-676.
-
 Njaya, F., Snyder, K. A., Jamu, D., Wilson, J., Howard-Williams, C., Allison, E. H., & Andrew, N. L. (2011). The natural history and fisheries ecology of Lake Chilwa, southern Malawi. *Journal of Great Lakes Research*, *37*(Suppl. 1), 15-25.
 
-Njaya, F., Donda, S., & Bene, C. (2012). Analysis of power in fisheries co-management: Experiences from Malawi. *Society and Natural Resources*, *25*(4), 332-346.
+Oakes, G., Hardy, A., & Bunting, P. (2023). RadWet: An Improved and Transferable Mapping of Open Water and Inundated Vegetation Using Sentinel-1. *Remote Sensing*, *15*(6), 1705.
 
-Nunan, F. (2015). Wealth and welfare? Can fisheries management succeed in achieving multiple objectives? A case study of Lake Victoria, East Africa. *World Development*, *70*, 203-214.
+Ogashawara, I., Mishra, D. R., & Gitelson, A. A. (2017). Remote Sensing of Inland Waters. In *Bio-optical Modeling and Remote Sensing of Inland Waters* (pp. 1-24). Elsevier.
 
-Ostrom, E. (2009). A general framework for analyzing sustainability of social-ecological systems. *Science*, *325*(5939), 419-422.
+Ozesmi, S. L., & Bauer, M. E. (2002). Satellite remote sensing of wetlands. *Wetlands Ecology and Management*, *10*(5), 381-402.
+
+Palmer, S. C. J., Kutser, T., & Hunter, P. D. (2015). Remote sensing of inland waters: Challenges, progress and future directions. *Remote Sensing of Environment*, *157*, 1-8.
 
 Pekel, J.-F., Cottam, A., Gorelick, N., & Belward, A. S. (2016). High-resolution mapping of global surface water and its long-term changes. *Nature*, *540*(7633), 418-422.
 
-Peters, P. E. (2006). Rural income and poverty in a time of radical change in Malawi. *Journal of Development Studies*, *42*(2), 322-345.
+Peng, H., Xia, H., Shi, Q., Chen, H., Chu, N., Liang, J., & Gao, Z. (2022). Monitoring spatial and temporal dynamics of wetland vegetation and their response to hydrological conditions in a large seasonal lake with time series Landsat data. *Ecological Indicators*, *142*, 109283.
 
-Quinn, P., Beven, K., Chevallier, P., & Planchon, O. (1991). The prediction of hillslope flow paths for distributed hydrological modelling using digital terrain models. *Hydrological Processes*, *5*(1), 59-79.
+Pham-Duc, B., Sylvestre, F., Papa, F., Frappart, F., Bouchez, C., & Crétaux, J.-F. (2020). The Lake Chad hydrology under current climate change. *Scientific Reports*, *10*(1), 5498.
+
+Poulter, B., Bousquet, P., Canadell, J. G., Ciais, P., Peregon, A., Saunois, M., Arora, V. K., Beerling, D. J., Brovkin, V., Jones, C. D., Joos, F., Gedney, N., Ito, A., Kleinen, T., Koven, C. D., McDonald, K., Melton, J. R., Peng, C., Peng, S., ... Zhu, Q. (2017). Global wetland contribution to 2000-2012 atmospheric methane growth rate dynamics. *Environmental Research Letters*, *12*(9), 094013.
 
 Rauch, H. E., Tung, F., & Striebel, C. T. (1965). Maximum likelihood estimates of linear dynamic systems. *AIAA Journal*, *3*(8), 1445-1450.
 
+Rebelo, L. M., McCartney, M. P., & Finlayson, C. M. (2010). Wetlands of Sub-Saharan Africa: distribution and contribution of agriculture to livelihoods. *Wetlands Ecology and Management*, *18*(5), 557-572.
+
 Rebelo, L.-M., Finlayson, C. M., & Nagabhatla, N. (2009). Remote sensing and GIS for wetland inventory, mapping and change analysis. *Journal of Environmental Management*, *90*(7), 2144-2153.
 
-Roth, F., Bauer-Marschallinger, B., Tupas, M. E., & Wagner, W. (2025). The Sentinel-1 Global Flood Monitoring system. *Remote Sensing of Environment*, *310*, 114493.
+Rebelo, L.-M., Senay, G. B., & McCartney, M. P. (2012). Flood Pulsing in the Sudd Wetland: Analysis of Seasonal Variations in Inundation and Evaporation in South Sudan. *Earth Interactions*, *16*(1), 1-19.
 
-Sarch, M. T., & Allison, E. H. (2000). Fluctuating fisheries in Africa's inland waters: Well adapted livelihoods, maladapted management. In *Proceedings of the 10th Biennial Conference of the International Institute of Fisheries Economics and Trade*. IIFET.
+Schlaffer, S., Chini, M., Dettmering, D., & Wagner, W. (2016). Mapping Wetlands in Zambia Using Seasonal Backscatter Signatures Derived from ENVISAT ASAR Time Series. *Remote Sensing*, *8*(5), 402.
 
 Sedano, F., Kempeneers, P., & Hurtt, G. (2014). A Kalman filter-based method to generate continuous time series of medium-resolution NDVI images. *Remote Sensing*, *6*(12), 12381-12408.
-
-Seibert, J., & McGlynn, B. L. (2007). A new triangular multiple flow direction algorithm for computing upslope areas from gridded digital elevation models. *Water Resources Research*, *43*(4), W04501.
 
 Shanmugam, P., Ahn, Y.-H., & Sanjeevi, S. (2006). A comparison of the classification of wetland characteristics by linear spectral mixture modelling and traditional hard classifiers on multispectral remotely sensed imagery in southern India. *Ecological Modelling*, *194*(4), 379-394.
 
 Shen, L., & Li, C. (2010). Water body extraction from Landsat ETM+ imagery using adaboost algorithm. In *Proceedings of the 18th International Conference on Geoinformatics* (pp. 1-4). IEEE.
 
+Sims, N. C., & Colloff, M. J. (2012). Remote sensing of vegetation responses to flooding of a semi-arid floodplain: Implications for monitoring ecological effects of environmental flows. *Ecological Indicators*, *18*, 387-391.
+
+Slagter, B., Tsendbazar, N.-E., Vollrath, A., & Reiche, J. (2020). Mapping wetland characteristics using temporally dense Sentinel-1 and Sentinel-2 data: A case study in the St. Lucia wetlands, South Africa. *International Journal of Applied Earth Observation and Geoinformation*, *86*, 102009.
+
+Srinivasan, V., Sanderson, M., Garcia, M., Konar, M., Blöschl, G., & Sivapalan, M. (2017). Prediction in a socio-hydrological world. *Hydrological Sciences Journal*. https://doi.org/10.1080/02626667.2016.1253844
+
+Sulieman, H. M., & Ahmed, A. G. M. (2013). Monitoring changes in pastoral resources in eastern Sudan: A synthesis of remote sensing and local knowledge. *Pastoralism: Research, Policy and Practice*, *3*(1), 22.
+
 Tarboton, D. G. (1997). A new method for the determination of flow directions and upslope areas in grid digital elevation models. *Water Resources Research*, *33*(2), 309-319.
 
-Tarboton, D. G. (2015). *TauDEM 5.3: Terrain Analysis Using Digital Elevation Models*. Utah State University. https://hydrology.usu.edu/taudem/
-
-Tozer, B., Sandwell, D. T., Smith, W. H. F., Olson, C., Beale, J. R., & Wessel, P. (2019). Global bathymetry and topography at 15 arc sec: SRTM15+. *Earth and Space Science*, *6*(10), 1847-1864.
+Ticehurst, C., Guerschman, J., & Chen, Y. (2014). The Strengths and Limitations in Using the Daily MODIS Open Water Likelihood Algorithm for Identifying Flood Events. *Remote Sensing*, *6*(12), 11791-11809.
 
 Tsyganskaya, V., Martinis, S., Marzahn, P., & Ludwig, R. (2018). SAR-based detection of flooded vegetation: A review of characteristics and approaches. *International Journal of Applied Earth Observation and Geoinformation*, *73*, 205-218.
 
-Wdowinski, S., Kim, S.-W., Amelung, F., Dixon, T. H., Miralles-Wilhelm, F., & Sonenshein, R. (2008). Space-based detection of wetlands' surface water level changes from L-band SAR interferometry. *Remote Sensing of Environment*, *112*(3), 681-696.
+Vicente-Serrano, S. M., Beguería, S., & López-Moreno, J. I. (2010). A Multiscalar Drought Index Sensitive to Global Warming: The Standardized Precipitation Evapotranspiration Index. *Journal of Climate*, *23*(7), 1696-1718.
+
+Wang, J., Song, C., Reager, J. T., Yao, F., Famiglietti, J. S., Sheng, Y., MacDonald, G. M., Brun, F., Schmied, H. M., Marston, R. A., & Wada, Y. (2018). Recent global decline in endorheic basin water storages. *Nature Geoscience*, *11*(12), 926-932.
 
 Whyte, A., Ferentinos, K. P., & Petropoulos, G. P. (2018). A new synergistic approach for monitoring wetlands using Sentinels-1 and 2 data with object-based machine learning algorithms. *Environmental Modelling and Software*, *104*, 40-54.
 
-Wilson, J. G. M. (2007). *The waterfowl of Lake Chilwa and their utilisation by local communities, and conservation measures as required by the Ramsar Convention*. Lake Chilwa Wetland Project.
+Wilson, J. (2014). The history of the level of Lake Chilwa. *The Society of Malawi Journal*, *67*(2), 41-45.
 
-Wilson, J. G. M. (2008). Fisheries management in Malawi: A patchwork of traditional, modern, and post-modern regimes unfolds. In R. M. Hughes, L. Wang, & P. W. Seelbach (Eds.), *Landscape influences on stream habitats and biological assemblages* (American Fisheries Society Symposium 62). American Fisheries Society. (With A. Russell & T. Dobson)
+Wilson, J. G. M. (2007). *The waterfowl of Lake Chilwa and their utilisation by local communities, and conservation measures as required by the Ramsar Convention*. Lake Chilwa Wetland Project.
 
 Wilson, J. G. M. (2009). *Lake Chilwa and Mpoto Lagoon fisheries management plan*. Government of Malawi, Ministry of Agriculture. Unpublished.
 
-Wilson, J. (2010). *The people of the lake and basin*. Unpublished manuscript, Zomba.
-
-Wilson, J. (2014). The history of the level of Lake Chilwa. *The Society of Malawi Journal*, *67*(2), 41-45.
-
 Woodward, K., Marti-Cardona, B., & Oberg, J. (2021). Integrating participatory mapping with remote sensing for wetland conservation. *Remote Sensing*, *13*(5), 890.
+
+Xia, J., Dong, Y., & Zou, L. (2022). Developing socio-hydrology: Research progress, opportunities and challenges. *Journal of Geographical Sciences*, *32*(11), 2131-2146.
 
 Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhance open water features in remotely sensed imagery. *International Journal of Remote Sensing*, *27*(14), 3025-3033.
 
@@ -14636,6 +14638,4 @@ Xu, Y., Liu, Y., & Liu, S. (2025). Mapping surface water dynamics across East Af
 
 Yiran, G. A. B., Kusimi, J. M., & Kufogbe, S. K. (2012). A synthesis of remote sensing and local knowledge approaches in land degradation assessment in the Bawku East District, Ghana. *International Journal of Applied Earth Observation and Geoinformation*, *14*(1), 204-213.
 
-Zebker, H. A., & Villasenor, J. (1992). Decorrelation in interferometric radar echoes. *IEEE Transactions on Geoscience and Remote Sensing*, *30*(5), 950-959.
-
-Zhang, G., Yao, T., Chen, W., Zheng, G., Shum, C. K., Yang, K., Peng, S., Tian, Y., Shang, Y., & Zhang, S. (2019). Regional differences of lake evolution across China during 1960s-2015 and its natural and anthropogenic causes. *Science of the Total Environment*, *655*, 1390-1401. Zhao, G., & Gao, H. (2018). Automatic correction of contaminated images for assessment of reservoir surface area dynamics. *Geophysical Research Letters*, *45*(12), 6092-6099.
+Zhu, X., Chen, J., Gao, F., Chen, X., & Masek, J. G. (2010). An enhanced spatial and temporal adaptive reflectance fusion model for complex heterogeneous regions. *Remote Sensing of Environment*, *114*(11), 2610-2623.
