@@ -14254,6 +14254,8 @@ tibble(
                "standard deviation of open water",
                "95% CI of mean open water, lower bound",
                "95% CI of mean open water, upper bound",
+               "mean width of the 95% credible interval, 1984 to 1999",
+               "mean width of the 95% credible interval, 2015 to 2024",
                "driest sixteen-day step",
                "wettest sixteen-day step",
                "deepest seasonal minimum, and its year",
@@ -14266,6 +14268,8 @@ tibble(
     round(sd(record$open_water)),
     round(mean(record$open_water) - qt(0.975, nrow(record) - 1) * sd(record$open_water) / sqrt(nrow(record))),
     round(mean(record$open_water) + qt(0.975, nrow(record) - 1) * sd(record$open_water) / sqrt(nrow(record))),
+    round(mean((record$upper - record$lower)[record$era == "1984-1999"])),
+    round(mean((record$upper - record$lower)[record$era == "2015-2024"])),
     round(min(record$open_water)),
     round(max(record$open_water)),
     paste0(round(min(annual$min_km2)), " (",
@@ -14273,12 +14277,12 @@ tibble(
     round(annual$min_km2[annual$year == 1995]),
     round(annual$min_km2[annual$year == 2012])
   ),
-  units = c("count", "count", rep("km2", 9))
+  units = c("count", "count", rep("km2", 11))
 ) |>
   knitr::kable(caption = "The record in summary. Areas are square kilometres.")
 ```
 
-Between 1 January 1984 and 16 December 2024, open water averaged 1,153 km² (*SD* = 247), 95% CI [1,137, 1,169]. It ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The deepest drawdown fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 513 km² in the 1995 recession and 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum.
+Between 1 January 1984 and 16 December 2024, open water averaged 1,153 km² (*SD* = 247), 95% CI [1,137, 1,169]. It ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The deepest drawdown fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 513 km² in the 1995 recession and 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum. The 95% credible interval of open water averaged 857 km² wide before 2000, when Landsat was the only sensor, and 96 km² wide from 2015.
 
 ```{r record-figure}
 #| eval: true
