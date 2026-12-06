@@ -118,7 +118,7 @@ The basin boundary is fixed and the water within it is not, so the study measure
 
 This study combined multi-sensor remote sensing with 18 months of ethnographic fieldwork across three districts to map inundation in the Lake Chilwa basin.
 
-We read Lake Chilwa as a socio-hydrological system in the sense of Sivapalan and colleagues: a coupled human-water system whose lake dynamics and fishing society co-evolve through two-way feedback rather than through one-way climatic forcing (Blair and Buytaert, 2016; Xia et al., 2022). Mapping the inundation history and the fisher response that together constitute that coupling is the work of this paper, and it lays the empirical foundation for a coupled socio-hydrological model of the water-society feedback in the basin. That model is the central aim of the wider research programme, specified here and built on the record this study assembles rather than run within it (Srinivasan et al., 2017).
+Lake Chilwa was treated as a socio-hydrological system, in which the lake and its fishing society change each other through two-way feedback (Blair and Buytaert, 2016; Xia et al., 2022).
 
 ### 1.1 Optical Index Limitations
 
