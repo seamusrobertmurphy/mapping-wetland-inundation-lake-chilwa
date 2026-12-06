@@ -14373,9 +14373,7 @@ Fisher movement was recorded during the 2011 to 2014 fieldwork from key-informan
 
 ## Results
 
-The results covered the Lake Chilwa basin from 1984 to 2024, and in detail the six photograph dates of the 2012 fieldwork. Every value below was computed from the outputs of the manuscript's own code chunks.
-
-Section 3.1 reported the sixteen-day record of open water. Sections 3.2 to 3.4 reported the annual mixture record, the water indices and the radar. Sections 3.5 and 3.6 reported the 2012 training points and the gap-filled class maps, and Section 3.7 reported the fieldwork record of fisher movement.
+The results covered the Lake Chilwa basin from 1984 to 2024, and in detail the six photograph dates of the 2012 fieldwork. Section 3.1 reported the 16-day record of open water. Sections 3.2 to 3.4 reported the annual mixture record, the water indices, and the radar. Sections 3.5 and 3.6 reported the 2012 training points and the gap-filled class maps, and Section 3.7 reported fisher movement.
 
 ### 3.1 Sixteen-Day Record
 
@@ -14425,9 +14423,7 @@ tibble(
   knitr::kable(caption = "The record in summary. Areas are square kilometres.")
 ```
 
-Between 1 January 1984 and 16 December 2024, the record ran to 936 sixteen-day steps, of which 567 rested on a direct observation and 369 were carried by the model. Open water averaged 1,153 km² and ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023.
-
-The deepest drawdown of the record fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 513 km² in the 1995 recession and 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the same record gave 601 km² for 2018, a value that concealed the seasonal minimum.
+Between 1 January 1984 and 16 December 2024, open water averaged 1,153 km² and ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The deepest drawdown fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 513 km² in the 1995 recession and 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum.
 
 ```{r record-figure}
 #| eval: true
@@ -14483,17 +14479,13 @@ cat(sprintf("wrote %d steps to 03.outputs/CSV/chilwa_inundation_16day_manuscript
 
 ### 3.2 Water Extent Dynamics
 
-Across all 41 years from 1984 to 2024, the spectral mixture record gave a basin-mean open-water fraction of 0.146, or 1,356 km² of the 9,321 km² basin (Figure 1). The highest fraction was 0.215 in 2024 and the lowest was 0.109 in 1996. Because each year was fitted through a window of neighbouring years, no year was left without an estimate.
-
-Flooded vegetation averaged 0.114 of the basin, or 1,063 km², 44% of the combined footprint of open water and flooded vegetation. Its share of that footprint ranged from 30% in 2024 to 56% in 2019. Flooded vegetation exceeded open water in 7 of the 41 years, among them 1995 and 2018. Open water and flooded vegetation were negatively correlated (Pearson, *r*(39) = -0.38, *p* = 0.014). The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.08 against 0.14.
+Across the 41 years from 1984 to 2024, the spectral mixture record gave a mean open-water fraction of 0.146, or 1,356 km² of the 9,321 km² basin (Figure 1). The fraction was highest in 2024, at 0.215, and lowest in 1996, at 0.109. Flooded vegetation averaged 0.114 of the basin, or 1,063 km², 44% of the combined footprint of open water and flooded vegetation. Its share ranged from 30% in 2024 to 56% in 2019, and it exceeded open water in 7 of the 41 years, among them 1995 and 2018. Open water and flooded vegetation were negatively correlated (Pearson, *r*(39) = -0.38, *p* = 0.014). The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.08 against 0.14.
 
 ![](../03.outputs/PNG/fig04_inundation_hydrograph.png){width="100%"}
 
 *Figure 1. Lake Chilwa inundation fractions and Landsat scenes, 1984 to 2024.*
 
-The combined footprint was largest in 2023, at 3,261 km², or 0.350 of the basin, when open water rose to 0.202 of the basin. Open water rose further to 0.215 in 2024. The footprint was smallest in 1999, at 2,188 km². In 2018, the year of the deepest sixteen-day minimum, the footprint held at 2,220 km², because flooded vegetation, at 1,186 km², exceeded open water, at 1,034 km².
-
-Sampling density changed through the record (Figure 1b). Years before 2000 carried 1 to 37 Landsat scenes, against 107 to 194 a year from 2015, so the fitting window was widest in the early record.
+The combined footprint was largest in 2023, at 3,261 km², and smallest in 1999, at 2,188 km². In 2018, the footprint held at 2,220 km², because flooded vegetation, at 1,186 km², exceeded open water, at 1,034 km². Years before 2000 carried 1 to 37 Landsat scenes, against 107 to 194 a year from 2015, so the fitting window was widest in the early record (Figure 1b).
 
 ### 3.3 Spectral Index Performance
 
