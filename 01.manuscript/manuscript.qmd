@@ -118,11 +118,9 @@ Combining sensors through time fills the gaps that cloud and instrument faults l
 
 Remote sensing provides the spatial data (Eva and Lambin, 2000; Philippe and Karume, 2019), yet it records neither how local resource users adapt nor who controls access to fluctuating resources (Yiran et al., 2012; Sulieman and Ahmed, 2013; Demichelis et al., 2023). Radar and optical sensors also share a blind spot in the marsh interior, where water stands beneath emergent vegetation and which fishers work through each recession (Clement et al., 2018). Local knowledge records the demand placed on a wetland, the causes of an observed change, and places with no spectral signature (Hodbod et al., 2019). Combining local observation with imagery is an established response in optically complex waters with limited access (Hestir and Dronova, 2023). Local knowledge enters remote sensing in two ways, as an independent check on a classification and as the variable the model predicts. In the Hadejia wetlands of northern Nigeria, Lateef et al. (2025) matched flood damage maps to farmer-reported losses within nine percentage points. Across a transboundary southern African landscape, Woodward et al. (2021) derived resource-use intensity classes from participatory-mapped resource areas, and Landsat spectra added little.
 
-This study combined multi-sensor remote sensing with 18 months of ethnographic fieldwork across three districts to map inundation in the Lake Chilwa basin. Lake Chilwa was treated as a socio-hydrological system, in which the lake and its fishing society change each other through two-way feedback (Blair and Buytaert, 2016; Xia et al., 2022). The basin boundary is fixed and the water within it is not, so the study measured the wetland and its open water as quantities that varied inside that boundary (Pekel et al., 2016; Halabisky et al., 2016). The study built a 16-day record of open water from Landsat and MODIS for 1984 to 2024. It classified open water, flooded vegetation, dry vegetation, and bare soil on six dates in 2012 with a random forest. The random forest was trained and validated on reference points from participatory mapping among migrant fishers between 2011 and 2014. The maps were drawn on Landsat images gap filled with MODIS (Moreno-Martinez et al., 2020), with sub-pixel fractions from spectral mixture analysis among the inputs (Halabisky et al., 2016). Such integrated techniques had advanced rapidly in wetland studies (Hodbod et al., 2019; Hardy et al., 2020; Pham-Duc et al., 2020; Amoakoh et al., 2021; Oakes et al., 2023). Their accuracy in a marsh of this kind still depended on reference data from places that only its fishers reached, and participatory mapping offered a low-cost way to collect them. The study tested two hypotheses.
+This study combined multi-sensor remote sensing with 18 months of ethnographic fieldwork across three districts to map inundation in the Lake Chilwa basin. Lake Chilwa was treated as a socio-hydrological system, in which the lake and its fishing society change each other through two-way feedback (Blair and Buytaert, 2016; Xia et al., 2022). The basin boundary is fixed and the water within it is not, so the study measured the wetland and its open water as quantities that varied inside that boundary (Pekel et al., 2016; Halabisky et al., 2016). The study built a 16-day record of open water from Landsat and MODIS for 1984 to 2024. It classified open water, flooded vegetation, dry vegetation, and bare soil on six dates in 2012 with a random forest. The random forest was trained and validated on reference points from participatory mapping among migrant fishers between 2011 and 2014. The maps were drawn on Landsat images gap filled with MODIS (Moreno-Martinez et al., 2020), with sub-pixel fractions from spectral mixture analysis among the inputs (Halabisky et al., 2016). Such integrated techniques had advanced rapidly in wetland studies (Hodbod et al., 2019; Hardy et al., 2020; Pham-Duc et al., 2020; Amoakoh et al., 2021; Oakes et al., 2023). Their accuracy in a marsh of this kind still depended on reference data from places that only its fishers reached, and participatory mapping offered a low-cost way to collect them. The study tested one hypothesis.
 
-**H1.** Water index thresholds misclassified mixed pixels of water and emergent vegetation, so open-water extent gave a biased estimate of total inundated area.
-
-**H2.** Migrant fishers moved their camps south, from shallow northern grounds to deeper water, at the times the satellite record showed open water receding.
+**H1.** Water index thresholds omitted inundation beneath emergent vegetation, so open-water extent misestimated total inundated area.
 
 ------------------------------------------------------------------------
 
@@ -14414,6 +14412,27 @@ The PALSAR difference between HH and HV backscatter averaged 8.5 dB across the a
 Envisat ASAR, which transmitted horizontally, recorded the lake on seven usable dates from 16 November 2011 to 15 March 2012. Two of those dates covered at least 90% of the area within 10 km of the lake. On 24 December 2011, the radar placed 84 km² of flooded vegetation within that area, 7% of the combined footprint. On 22 February 2012, it placed 262 km², 19% of the footprint, beside 1,134 km² of open water above an MNDWI of 0.10 from the harmonic fit.
 
 ### 3.5 2012 Training Points
+
+```{r chilwa-points-threshold}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: false
+#| message: false
+
+# Share of the 153 training points of each class that a water index threshold
+# of zero reads as water, with Fisher's exact test of open water against
+# flooded vegetation. The spectra are written by chunk chilwa-points-spectra.
+if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_index_threshold.csv")) {
+  s <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_spectra.csv", show_col_types = FALSE)
+  w <- s[s$class %in% c("open water", "flooded vegetation"), ]
+  p_fisher <- stats::fisher.test(table(w$class, w$MNDWI > 0))$p.value
+  s |>
+    dplyr::summarise(points = dplyr::n(), read_as_water = sum(MNDWI > 0), share = mean(MNDWI > 0), .by = class) |>
+    dplyr::mutate(fisher_p_open_water_vs_flooded_vegetation = p_fisher) |>
+    readr::write_csv("03.outputs/CSV/training_points_chilwa_2012_index_threshold.csv")
+}
+```
 
 Across the six 2012 photograph dates, from 20 February to 26 September, the training set held 153 points in six sampling areas around the lake. It held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four.
 
