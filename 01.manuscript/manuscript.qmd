@@ -5107,7 +5107,7 @@ C-band radar separates smooth water from rougher land, because calm water return
 
 Sentinel-1 Ground Range Detected scenes from 2015 to 2024 were used as calibrated, terrain-corrected sigma-naught backscatter (Gorelick et al., 2017). Scenes were limited to Interferometric Wide Swath mode, VV and VH polarisations, and descending orbits. Speckle was reduced with a 7 by 7 focal mean. Water was mapped where VV fell below a threshold taken at the 15th percentile of VV over the basin on a reference scene, with -15 dB as the fallback. The VV to VH ratio and difference were added to separate open water from flooded vegetation. Scenes were averaged into monthly composites, and mean backscatter and water fraction over the basin formed the radar time series.
 
-The ALOS and ALOS-2 PALSAR yearly L-band mosaics (Shimada et al., 2014) covered 2007 to 2010 and 2015 to 2020. L-band, at about 23 cm against 5.6 cm for C-band, reaches through emergent vegetation. Digital numbers were converted to gamma-naught backscatter as γ⁰ (dB) = 10 log₁₀(DN²) − 83.0. Flooded vegetation raises HH through double bounce, open water stays low in both channels, and dry vegetation scatters into HV, so HH minus HV marked water beneath vegetation. The 2020 HH and HV layers entered the feature stack, and yearly basin means followed the signal across the recession cycle.
+The ALOS and ALOS-2 PALSAR yearly L-band mosaics (Shimada et al., 2014) covered 2007 to 2010 and 2015 to 2024. L-band, at about 23 cm against 5.6 cm for C-band, reaches through emergent vegetation. Digital numbers were converted to gamma-naught backscatter as γ⁰ (dB) = 10 log₁₀(DN²) − 83.0. Flooded vegetation raises HH through double bounce, open water stays low in both channels, and dry vegetation scatters into HV, so HH minus HV marked water beneath vegetation. The 2020 HH and HV layers entered the feature stack, and yearly basin means followed the signal across the recession cycle.
 
 ```{r s1-query}
 s1 <- ee$ImageCollection("COPERNICUS/S1_GRD")$
@@ -14489,7 +14489,7 @@ The combined footprint was largest in 2023, at 3,261 km², and smallest in 1999,
 
 ### 3.3 Spectral Index Performance
 
-Across 39 years from 1984 to 2024, the five water indices tracked the mixture record of open water to different degrees (Figure 2). No usable composite existed for 1985 and 1988. The Modified Normalised Difference Water Index (MNDWI) correlated most closely with it (*r* = 0.66, *p* < 0.001), followed by the Water Ratio Index (WRI, *r* = 0.65, *p* < 0.001). The shadow form of the Automated Water Extraction Index (AWEIsh) correlated weakly (*r* = 0.35, *p* = 0.029), and the Normalised Difference Water Index (NDWI) did not correlate significantly (*r* = 0.27, *p* = 0.091). Basin-mean annual MNDWI ranged from -0.45 to -0.23.
+Across 39 years from 1984 to 2024, the five water indices tracked the mixture record of open water to different degrees (Figure 2). No usable composite existed for 1985 and 1988. MNDWI correlated most closely with it (*r* = 0.66, *p* < 0.001), followed by WRI (*r* = 0.65, *p* < 0.001). AWEIsh correlated weakly (*r* = 0.35, *p* = 0.029), and NDWI did not correlate significantly (*r* = 0.27, *p* = 0.091). Basin-mean annual MNDWI ranged from -0.45 to -0.23.
 
 ![](../03.outputs/PNG/fig05_index_performance.png){fig-align="center"}
 
@@ -14511,16 +14511,14 @@ The indices also repeated one another (Table 2). The Normalised Difference Pond 
 
 ### 3.4 SAR Integration
 
-From 2015 to 2024, Sentinel-1 C-band radar recorded the seasonal cycle through the wet-season cloud (Figure 3a). Monthly mean VV backscatter, the vertically sent and vertically received return, fell from -10.3 dB in January to -14.0 dB in September. VH backscatter ran 6.5 to 8.8 dB below VV, and the radar water fraction rose from 0.10 in January to 0.23 in September.
+From 2015 to 2024, Sentinel-1 recorded the seasonal cycle through the wet-season cloud (Figure 3a). Monthly mean VV backscatter fell from -10.3 dB in January to -14.0 dB in September, and VH ran 6.5 to 8.8 dB below VV. The radar water fraction rose from 0.10 in January to 0.23 in September. The annual water fraction held between 0.13 and 0.15 from 2017 to 2022 and rose to 0.20 in 2023 and 0.24 in 2024 (Figure 3b). From 2017 to 2024, Sentinel-1 open water exceeded the mixture record by a mean of 127 km², with a mean absolute difference of 139 km².
 
 ![](../03.outputs/PNG/fig06_sar_seasonality.png){fig-align="center"}
 
 *Figure 3. Radar dynamics of the Lake Chilwa basin.*\
 *VV, vertical send and receive; VH, vertical send, horizontal receive; HH, horizontal send and receive; HV, horizontal send, vertical receive.*
 
-The annual Sentinel-1 water fraction held between 0.13 and 0.15 from 2017 to 2022 and rose to 0.20 in 2023 and 0.24 in 2024 (Figure 3b). From 2017 to 2024, Sentinel-1 covered 11 or 12 months of every year. Over those eight years, its open water exceeded the mixture record by a mean of 127 km², and the two differed by a mean absolute 139 km².
-
-The ALOS PALSAR L-band difference between HH and HV backscatter rises where water stands beneath emergent vegetation. It averaged 8.5 dB across the annual mosaics of 2007 to 2010 and 2015 to 2024 (Figure 3c). It ranged from 7.8 dB in 2008 to 9.2 dB in 2021.
+The PALSAR difference between HH and HV backscatter averaged 8.5 dB across the annual mosaics of 2007 to 2010 and 2015 to 2024 (Figure 3c). It ranged from 7.8 dB in 2008 to 9.2 dB in 2021.
 
 Envisat ASAR, which transmitted horizontally, recorded the lake on seven usable dates from 16 November 2011 to 15 March 2012. Two of those dates covered at least 90% of the area within 10 km of the lake. On 24 December 2011, the radar placed 84 km² of flooded vegetation within that area, 7% of the combined footprint. On 22 February 2012, it placed 262 km², 19% of the footprint, beside 1,134 km² of open water above an MNDWI of 0.10 from the harmonic fit.
 
