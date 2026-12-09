@@ -8687,6 +8687,73 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
 }
 ```
 
+```{r chilwa-points-inputs}
+#| echo: false
+#| eval: true
+#| output: false
+# Contribution of each group of inputs to the random forest of chunk
+# chilwa-points-class, after Amoakoh et al. (2021), who compared six datasets of
+# optical, radar and elevation features. The random forest is refitted on every
+# combination of the six bands, the three water indices the LASSO kept and the
+# two mixture fractions, and on MNDWI alone, under the same nested
+# cross-validation. The spectra are written by chunk chilwa-points-spectra.
+if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_input_test.csv")) {
+  cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
+  bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
+  indices <- c("MNDWI", "WRI", "AWEIsh")
+  fractions <- c("water_frac", "flooded_veg_frac")
+  # The reported inputs keep the order of chunk chilwa-points-class, so that row reproduces its accuracy
+  reported <- c("red", "green", "nir", "swir2", "swir1", "MNDWI", "blue", "WRI", "AWEIsh", "water_frac", "flooded_veg_frac")
+  sets <- list("bands" = bands, "indices" = indices, "fractions" = fractions, "bands + indices" = setdiff(reported, fractions), "bands + fractions" = c(bands, fractions),
+               "indices + fractions" = c(indices, fractions), "bands + indices + fractions" = reported, "MNDWI alone" = "MNDWI")
+  s <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_spectra.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date), class = factor(class, levels = cl), block = dplyr::if_else(area %in% 5:6, "north", as.character(area)))
+  # Endmembers, unmixing and fractions as in chunk chilwa-points-class
+  endmembers <- function(tr, d) {
+    t(sapply(cl, function(k) { x <- tr[tr$class == k & tr$date %in% d, bands]; if (!nrow(x)) x <- tr[tr$class == k, bands]; apply(x, 2, stats::median) }))
+  }
+  unmix <- function(x, E) {
+    Et <- t(E)
+    sol <- quadprog::solve.QP(crossprod(Et) + diag(1e-10, 4), crossprod(Et, x), cbind(rep(1, 4), diag(4)), c(1, rep(0, 4)), meq = 1)$solution
+    stats::setNames(pmax(sol, 0), c("water_frac", "flooded_veg_frac", "dry_veg_frac", "bare_soil_frac"))
+  }
+  add_fractions <- function(d, tr, own_date = TRUE) {
+    f <- t(sapply(seq_len(nrow(d)), function(i) unmix(unlist(d[i, bands]), endmembers(tr, if (own_date) d$date[i] else unique(tr$date)))))
+    dplyr::bind_cols(d, as.data.frame(f))
+  }
+  evaluate <- function(inputs, label) {
+    fit <- function(tr, mtry) { set.seed(2020); randomForest::randomForest(x = as.data.frame(tr[, inputs, drop = FALSE]), y = tr$class, ntree = 500, mtry = mtry) }
+    # The number of inputs tried at each split is tuned inside each training set, as in chunk chilwa-points-class
+    inner <- function(tr0, key) {
+      dplyr::bind_rows(lapply(sort(unique(tr0[[key]])), function(b) {
+        itr <- tr0[tr0[[key]] != b, ]; ite <- tr0[tr0[[key]] == b, ]
+        itr <- add_fractions(itr, itr); ite <- add_fractions(ite, itr, own_date = key != "date")
+        dplyr::bind_rows(lapply(seq_along(inputs), function(k) data.frame(mtry = k, n = nrow(ite), correct = sum(as.character(stats::predict(fit(itr, k), as.data.frame(ite[, inputs, drop = FALSE]))) == as.character(ite$class)))))
+      })) |> dplyr::summarise(inner_accuracy = sum(correct) / sum(n), .by = mtry)
+    }
+    pick <- function(t) { b <- t[t$inner_accuracy == max(t$inner_accuracy), ]; b[which.min(abs(b$mtry - floor(sqrt(length(inputs))))), ] }
+    run <- function(design, key) {
+      dplyr::bind_rows(lapply(sort(unique(s[[key]])), function(b) {
+        tr0 <- s[s[[key]] != b, ]; te <- s[s[[key]] == b, ]
+        best <- pick(inner(tr0, key))
+        tr <- add_fractions(tr0, tr0); te <- add_fractions(te, tr0, own_date = key != "date")
+        data.frame(design = design, class = te$class, predicted = factor(as.character(stats::predict(fit(tr, best$mtry), as.data.frame(te[, inputs, drop = FALSE]))), levels = cl))
+      }))
+    }
+    pred <- dplyr::bind_rows(run("held-out area", "block"), run("held-out date", "date"))
+    # Overall accuracy with its exact binomial interval, kappa, and producer's and user's accuracy for each class
+    dplyr::bind_rows(lapply(split(pred, pred$design), function(p) {
+      cm <- table(reference = p$class, predicted = p$predicted); n <- sum(cm); po <- sum(diag(cm)) / n; pe <- sum(rowSums(cm) * colSums(cm)) / n^2
+      ci <- stats::binom.test(sum(diag(cm)), n)$conf.int
+      cbind(data.frame(inputs = label, n_inputs = length(inputs), design = p$design[1], points = n, correct = sum(diag(cm)), overall_accuracy = po, ci_low = ci[1], ci_high = ci[2], kappa = (po - pe) / (1 - pe)),
+            as.data.frame(as.list(stats::setNames(diag(cm) / rowSums(cm), paste0("producer_", gsub(" ", "_", cl))))),
+            as.data.frame(as.list(stats::setNames(diag(cm) / colSums(cm), paste0("user_", gsub(" ", "_", cl))))))
+    }))
+  }
+  dplyr::bind_rows(lapply(names(sets), function(n) evaluate(sets[[n]], n))) |>
+    readr::write_csv("03.outputs/CSV/training_points_chilwa_2012_input_test.csv")
+}
+```
+
 ```{r chilwa-class-maps}
 #| echo: false
 #| eval: true
