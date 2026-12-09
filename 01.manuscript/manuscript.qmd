@@ -13,35 +13,34 @@ abstract: >
   Inland wetlands are among Earth's most threatened ecosystems, yet tracking
   their rapid hydro-ecological shifts remains a persistent remote sensing
   challenge. Across sub-Saharan Africa, where wetlands sustain rural
-  populations and vital fisheries, optical water indices and C-band radar
-  systematically miss water beneath emergent reeds ("flooded vegetation").
-  Cloud cover, sensor gaps, and limited access also leave ground-truth
-  validation scarce. In Malawi's Lake Chilwa, a shallow, closed-basin Ramsar
-  site supplying 20% of the national fish catch, this observational gap
-  undermines fisheries governance and fuels conflict during lake recessions.
-  This study addressed the gap by integrating multi-sensor spatiotemporal
-  fusion with participatory mapping from migrant fishers to reconstruct Lake
-  Chilwa's inundation dynamics (1984–2024). The Highly Scalable Temporal
-  Adaptive Reflectance Fusion Model was adapted from pixel reflectance to
-  basin water area. Landsat and Moderate Resolution Imaging Spectroradiometer
-  data were fused to build a 16-day open-water record (936 time steps) and
-  reconstruct the missing pixels of six 2012 Landsat 7 scenes. A random forest
-  classifier, incorporating spectral mixture analysis and trained on 153
-  reference points from the participatory mapping, delineated open water,
-  flooded vegetation, dry vegetation, and bare soil. Open water averaged 1,153
-  km² over 41 years but collapsed to 48 km² in November 2018, far below the
-  1995 minimum (513 km²) and concealed by annual means. A water index
-  threshold of zero omitted 34 of 41 flooded vegetation points but none of 40
-  open water points (*p* < 0.001), so open-water extent underestimated total
-  inundated area. Flooded vegetation conservatively represented 44% of total
-  inundated area across 41-year spectral mixture analyses and 23%–32% in 2012
-  classifications, with the random forest achieving 98.0% spatial
-  cross-validation accuracy. Wetland monitoring in closed basins should
-  therefore report flooded vegetation alongside open water at sub-annual
-  intervals.
+  populations and vital fisheries, optical water indices systematically miss
+  water beneath emergent reeds ("flooded vegetation"). Cloud cover, sensor
+  failures, and limited access also leave ground-truth validation scarce. In
+  Malawi's Lake Chilwa, a shallow, closed-basin Ramsar site supplying 20% of
+  the national fish catch, this observational limitation undermines
+  fisheries governance and fuels conflict during lake recessions. This study
+  addressed the limitation by integrating multi-sensor spatiotemporal
+  time-series fusion with participatory mapping from migrant fishers to
+  reconstruct Lake Chilwa's inundation dynamics (1984–2024). Landsat and
+  MODIS observations were assimilated by Kalman filtering into a 16-day
+  open-water record. The Highly Scalable Temporal Adaptive Reflectance
+  Fusion Model reconstructed the 2012 Landsat 7 pixels missing because of
+  scan-line corrector failure and cloud. A random forest classifier,
+  incorporating spectral mixture analysis and trained on 153 reference
+  points, delineated open water, flooded vegetation, dry vegetation, and
+  bare soil. The classifier achieved an overall accuracy of 98.0% and a
+  producer's accuracy of 100% for flooded vegetation. The Modified
+  Normalised Difference Water Index, which maps water where it exceeds zero,
+  reached a producer's accuracy of only 17% for that class. Open water
+  averaged 1,153 km² over 41 years but collapsed to 48 km² in November 2018,
+  the lowest extent observed in the record and concealed by annual means.
+  Open-water extent underestimated total inundated area by a mean of 44% in
+  annual spectral mixture analysis (1984–2024) and by 23%–32% in the six
+  2012 class maps, both lower bounds. Wetland monitoring in closed basins
+  should therefore report flooded vegetation alongside open water at
+  sub-annual intervals.
 keywords:
   - Wetland inundation dynamics
-  - SAR backscatter
   - Spectral mixture analysis 
   - Participatory mapping 
   - Socio-hydrological systems 
@@ -96,17 +95,17 @@ csl: ../04.references/apa.csl
 
 ## Introduction
 
-Wetlands cover 3%–8% of Earth’s land surface yet provide disproportionate ecosystem services, supporting specialised species and highly productive habitat, sustaining local communities, and defining hydrological landscapes at scale (Mitsch and Gosselink, 2015; Davidson, 2014; Schlaffer et al., 2016). Acting as both sinks and sources of carbon, nitrogen, and methane, they remain poorly represented in global climate models despite their potential to amplify warming (Poulter et al., 2017). International frameworks such as the Ramsar Convention and the Convention on Biological Diversity recognise these roles (Davis, 1994; Balmford et al., 2005). Global wetland area has nonetheless declined by 64%–71% since 1900 under expanding settlement, agriculture, and resource use (Davidson, 2014; Junk et al., 2013). Pressure is sharpest in sub-Saharan Africa, where wetlands cover about 9% of the land and support dense rural populations through fisheries, irrigated farming, and trade, continually intensifying resource demand (Schlaffer et al., 2016; Rebelo et al., 2010; Mitchell, 2013).
+Wetlands cover 3%–8% of Earth’s land surface yet provide disproportionate ecosystem services, supporting specialised species and highly productive habitat, sustaining local communities, and defining hydrological landscapes at scale (Mitsch and Gosselink, 2015; Davidson, 2014; Schlaffer et al., 2016). Acting as both sinks and sources of carbon, nitrogen, and methane, they remain poorly represented in global climate models despite their potential to amplify warming (Poulter et al., 2017). International frameworks such as the Ramsar Convention and the Convention on Biological Diversity recognise these roles (Davis, 1994; Balmford et al., 2005). Global wetland area has nonetheless declined by 64%–71% since 1900 under expanding settlement, agriculture, and resource use (Davidson, 2014; Junk et al., 2013). Pressure is sharpest in sub-Saharan Africa, where wetlands cover approximately 9% of the land and support dense rural populations through fisheries, irrigated farming, and trade, continually intensifying resource demand (Schlaffer et al., 2016; Rebelo et al., 2010; Mitchell, 2013).
 
 Managing this demand requires tracking seasonal and inter-annual flooding and drying, yet comprehensive wetland inventories remain limited (Davidson, 2014; Muro et al., 2016). Existing maps often vary in spatial scale and methodology, offer uneven coverage, and are infrequently updated to reflect ongoing change (Finlayson et al., 2018; Mahdianpari et al., 2019). In sub-Saharan Africa, many continentally significant wetlands are primarily represented by single-date optical imagery, which provides valuable snapshots but does not capture seasonal variability (Rebelo et al., 2009; Muro et al., 2016). Tropical clouds obscure wet-season inundation, emergent vegetation masks underlying water, and dissolved organic matter, sediment, and phytoplankton blooms alter the reflectance of shallow, turbid waters (Matthews, 2011; Ogashawara et al., 2017). Higher-resolution sensors also introduce trade-offs in spectral coverage, radiometric sensitivity, and temporal frequency, leaving dynamic inland wetlands difficult to monitor consistently (Palmer et al., 2015; Kutser, 2012). Yet, even when spatial and temporal coverage is available, ground data is often lacking due to access constraints (Ozesmi and Bauer, 2002; Mahdavi et al., 2018).
 
-Lake Chilwa, on the border of southern Malawi and Mozambique, is one such wetland. It occupies the floor of a closed basin of 9,321 km², where rivers flow in and none flows out. Closed basins cover a fifth of Earth's land surface, coincide with arid and semi-arid climates, and lost about 106 gigatonnes of stored water a year from 2002 to 2016 (Wang et al., 2018). The lake's open water, *Typha* swamp, and seasonal marsh form a wetland of approximately 2,310 km², a Ramsar site since 1997 (Kalk, 1979; Wilson, 2007). The lake’s maximum depth averages 2.95 m, so open water advances and retreats across a flat basin floor every year (Wilson, 2014). In a dry year, the shoreline retreats up to 15 km from the lakeshore villages (Kalk, 1979; Allison and Mvula, 2002). Migrant fishers then operate from floating camps, moving annually from shallow northern grounds to deeper waters in the south. This highly dynamic landscape has seen the lake dry nine times in the 20th century (Njaya et al., 2011). Three key fish species include highly specialised populations that survive recessions in deeper pools of river channels (Howard-Williams and Walker, 1974; Njaya et al., 2011).
+Lake Chilwa, on the border of southern Malawi and Mozambique, is one such wetland. It occupies the floor of a closed basin of 9,321 km², where rivers flow in and none flows out. Closed basins cover a fifth of Earth's land surface, coincide with arid and semi-arid climates, and lost approximately 106 gigatonnes of stored water a year from 2002 to 2016 (Wang et al., 2018). The lake's open water, *Typha* swamp, and seasonal marsh form a wetland of approximately 2,310 km², a Ramsar site since 1997 (Kalk, 1979; Wilson, 2007). The lake’s maximum depth averages 2.95 m, so open water advances and retreats across a flat basin floor every year (Wilson, 2014). In a dry year, the shoreline retreats up to 15 km from the lakeshore villages (Kalk, 1979; Allison and Mvula, 2002). Migrant fishers then operate from floating camps, moving annually from shallow northern grounds to deeper waters in the south. This highly dynamic landscape has seen the lake dry nine times in the 20th century (Njaya et al., 2011). Three key fish species include highly specialised populations that survive recessions in deeper pools of river channels (Howard-Williams and Walker, 1974; Njaya et al., 2011).
 
 These species are also highly fecund, and mass spawning produces disproportionately large stocks in favourable seasons (Njaya, 2001). Despite its comparative size, the Lake Chilwa fishery supplies on average 20% of Malawi’s total catch, and 43% in peak years (Chiotha, 1996; Njaya et al., 2011). Population density around the lake, at 162 people per km², is among the highest in rural Africa (Njaya et al., 2011). Fisheries management struggles to monitor the lake through the spawning season and the dry months, when the fishery has moved out of sight of the shore. Conflict between patrols and the floating camps is high (Murphy, 2014). Managing the fishery through a recession therefore requires accurate and timely maps of where open water remains.
 
-Open water maps well from optical imagery, where water indices such as the Modified Normalized Difference Water Index separate it from land in clear and turbid water alike (Xu, 2006; Li et al., 2013; Pekel et al., 2016). Water standing beneath emergent vegetation does not, because reed stands reflect the light before it reaches the water (Ozesmi and Bauer, 2002; Adam et al., 2010; Mahdavi et al., 2018). Radar reaches the water through sparse stands, where its signal bounces between the water surface and upright stems and returns strongly (Tsyganskaya et al., 2018). That return is lost under dense or tall stands, and soonest for the short-wavelength, vertically transmitted signal of Sentinel-1 (Adeli et al., 2020; Battaglia and Bourgeau-Chavez, 2025). In the St Lucia wetlands of South Africa, Slagter et al. (2020) reached 88.5% overall accuracy for wetland delineation after excluding high-vegetated areas.
+Open water maps well from optical imagery, where water indices such as the Modified Normalized Difference Water Index separate it from land in clear and turbid water alike (Xu, 2006; Li et al., 2013; Pekel et al., 2016). Water standing beneath emergent vegetation does not, because the vegetation reflects the light before it reaches the water (Ozesmi and Bauer, 2002; Adam et al., 2010; Mahdavi et al., 2018). Radar reaches the water through sparse emergent vegetation, where its signal bounces between the water surface and upright stems and returns strongly (Tsyganskaya et al., 2018). That return is lost under dense or tall vegetation, and soonest for the short-wavelength, vertically transmitted signal of Sentinel-1 (Adeli et al., 2020; Battaglia and Bourgeau-Chavez, 2025). In the St Lucia wetlands of South Africa, Slagter et al. (2020) reached 88.5% overall accuracy for wetland delineation after excluding high-vegetated areas.
 
-Where African floodplains have been mapped with both classes, vegetated water is the larger share. On the Barotse Floodplain of western Zambia, Hardy et al. (2019) attributed 70% of mapped water extent to vegetated water. Oakes et al. (2023), mapping the same floodplain and the Upper Rupununi wetlands of Guyana, found that inundated vegetation made up a mean 80% of wet-season inundation. In the Sudd of South Sudan, flooded vegetation formed 63% to 86% of mapped wetland on five dates (Rebelo et al., 2012). On Lake Chad, counting vegetated area as inundated gave 12,800 km² of surface water in October 2013, against an open-water maximum of about 5,800 km² in 2001 to 2002 (Pham-Duc et al., 2020). On a shallow closed lake, emergent vegetation colonises the margin as water recedes, so an open-water record reports drying where water stands among the reeds. Hardy et al. (2019) and Oakes et al. (2023) classified both classes from Sentinel-1 time series, yet Oakes et al. (2023) stated that any such approach "will underestimate the extent of inundation". Few African studies hold ground data to test the vegetated class (Aduah and Mantey, 2012; Gxokwe et al., 2020).
+Where African floodplains have been mapped with both classes, vegetated water is the larger share. On the Barotse Floodplain of western Zambia, Hardy et al. (2019) attributed 70% of mapped water extent to vegetated water. Oakes et al. (2023), mapping the same floodplain and the Upper Rupununi wetlands of Guyana, found that inundated vegetation made up a mean 80% of wet-season inundation. In the Sudd of South Sudan, flooded vegetation formed 63% to 86% of mapped wetland on five dates (Rebelo et al., 2012). On Lake Chad, counting vegetated area as inundated gave 12,800 km² of surface water in October 2013, against an open-water maximum of approximately 5,800 km² in 2001 to 2002 (Pham-Duc et al., 2020). On a shallow closed lake, emergent vegetation colonises the margin as water recedes, so an open-water record reports drying where water stands among the reeds. Hardy et al. (2019) and Oakes et al. (2023) classified both classes from Sentinel-1 time series, yet Oakes et al. (2023) stated that any such approach "will underestimate the extent of inundation". Few African studies hold ground data to test the vegetated class (Aduah and Mantey, 2012; Gxokwe et al., 2020).
 
 The multi-decadal Landsat archive, with Sentinel-1 radar since 2014 and Sentinel-2 optical imagery since 2015, now allows multi-sensor time series mapping of wetlands on cloud computing platforms (Gorelick et al., 2017; Mahdianpari et al., 2019). Radar images through the cloud that hides tropical wetlands from optical sensors for months of the wet season (Mahdavi et al., 2018). Classifiers trained on radar and optical inputs together outperform single-sensor models, with reported accuracies of 85% to 95% for wetland classes (Whyte et al., 2018; Amani et al., 2019). Across East Africa, Xu et al. (2025) mapped surface water at 10 m from Sentinel-1 and Sentinel-2 time series. In the Democratic Republic of the Congo, Lubala et al. (2023) mapped small inland wetlands from Sentinel-1, Sentinel-2, and ALOS PALSAR, a longer-wavelength L-band radar. L-band passes through emergent vegetation that stops the C-band signal of Sentinel-1 (Hess et al., 2003; Clement et al., 2018).
 
@@ -260,7 +259,7 @@ Lake Chilwa lies in southern Malawi on the border with Mozambique, within Zomba,
 
 *Figure 1. Lake Chilwa basin and its location in Malawi.*
 
-Rain falls in one season from November to April, with sporadic winter rains, locally *chiperone*, from May to August (Ngongondo et al., 2011; Nicholson et al., 2014). Lake level follows rainfall from year to year, and cycles of about 15 to 20 years bring major recessions (Kambombe et al., 2021). Wilson (2014) recorded major recessions in 1900, 1913 to 1916, 1922, 1934, 1943, 1946, 1952, 1960, 1967 to 1968, 1995, and 2012 to 2013.
+Rain falls in one season from November to April, with sporadic winter rains, locally *chiperone*, from May to August (Ngongondo et al., 2011; Nicholson et al., 2014). Lake level follows rainfall from year to year, and cycles of approximately 15 to 20 years bring major recessions (Kambombe et al., 2021). Wilson (2014) recorded major recessions in 1900, 1913 to 1916, 1922, 1934, 1943, 1946, 1952, 1960, 1967 to 1968, 1995, and 2012 to 2013.
 
 During a recession, the three main commercial species take refuge in deep pools at river mouths and in swamps of *Typha domingensis* Pers. (Howard-Williams and Walker, 1974; Howard-Williams and Gaudet, 1985). These are *Barbus paludinosus* (*matemba*), *Clarias gariepinus* (*mlamba*), and *Oreochromis shiranus chilwae* (*chambo*). Seasonal migrants travel from as far as Machinga district and spend weeks to months on *zimbowera*, floating platforms of piled *Typha* that serve as fishing camps (Murphy, 2014). Camps such as Andere, Chambwalu, and Lingoni hold 300 to 1,000 fishers. Seine-net crews of up to 80 fishers work from large camps under single owners, and gill-net cooperatives of three to four family members share boats on remote islands (Murphy, 2014). The principal port is Kachulu, on the western shore in Zomba district.
 
@@ -274,7 +273,7 @@ Differential GPS receivers recorded 23 fishing camps, landing sites, and process
 
 #### 2.1.1 Participatory Ground Truth
 
-The fieldwork produced 245 photographs of open water, flooded *Typha* marsh, dry vegetation, exposed lakebed, and fishing camps. Of these, 244 carried a date and time and none carried a position. The training set held 153 points in six areas of the lake where the fieldwork took place, on six photograph dates from 20 February to 26 September 2012. Each point carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. The points screened the candidate features for separability (Section 2.2.7) and trained and scored the random forest (Section 2.2.8).
+The fieldwork produced 245 photographs of open water, flooded *Typha* marsh, dry vegetation, exposed lakebed, and fishing camps. Of these, 244 carried a date and time and none carried a position. The training set held 153 points in six areas of the lake where the fieldwork took place, on six photograph dates from 20 February to 26 September 2012. Each point carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. The points screened the candidate features for separability (Section 2.2.6) and trained and scored the random forest (Section 2.2.7).
 
 ```{r photo-metadata}
 #| eval: false
@@ -2808,22 +2807,19 @@ cat("bounds.json written\n")
 
 ### 2.2 Remote Sensing Framework
 
-The remote sensing workflow was designed to detect water beneath emergent vegetation, because every sensor used resolved open water. Four choices followed. An ALOS PALSAR L-band layer in HH and HV was carried with the Sentinel-1 C-band series, because vertically polarised C-band does not reliably reach water beneath vegetation (Adeli et al., 2020). Cover fractions from spectral mixture analysis entered the model as continuous predictors, because mixtures of water and vegetation fall below the 30 m pixel. Training points were placed at the sites fishers used (Section 2.1.1), because the reed stand cannot be reached from the shore. The flooded vegetation class was kept through feature screening and classification and was not masked out (Slagter et al., 2020).
+The remote sensing workflow was designed to detect water beneath emergent vegetation, because every sensor used resolved open water. Cover fractions from spectral mixture analysis entered the model as continuous predictors, because mixtures of water and vegetation fall below the 30 m pixel. Training points were placed at the sites fishers used (Section 2.1.1), because the interior of the reeds cannot be reached from the shore. The flooded vegetation class was kept through feature screening and classification and was not masked out (Slagter et al., 2020).
 
-Three data streams were processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Section 2.2.2). The radar stream built monthly Sentinel-1 backscatter and water masks and added the PALSAR layer (Section 2.2.3). The Landsat stream treated the Thematic Mapper, Enhanced Thematic Mapper Plus, and Operational Land Imager records as one Collection 2 series. It computed five water indices and estimated sub-pixel cover (Sections 2.2.4 to 2.2.6). MODIS at 500 m was combined with Landsat at 16-day steps to fill gaps (Section 2.3).
+Two data streams were processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Section 2.2.2). The Landsat stream treated the Thematic Mapper, Enhanced Thematic Mapper Plus, and Operational Land Imager records as one Collection 2 series. It computed five water indices and estimated sub-pixel cover (Sections 2.2.3 to 2.2.5). The MODIS stream at 500 m was combined with Landsat at 16-day steps to fill gaps (Section 2.3).
 
-The streams did not share a common period (Table 1). Landsat 5 stopped imaging the basin on 18 October 2011 and Landsat 8 began on 25 March 2013, so Landsat 7 alone covered those 17 months. Sentinel-1 began in 2015, and no PALSAR mosaic covered 2011 to 2014. Envisat ASAR reached into the fieldwork period, with seven usable dates before the mission ended on 8 April 2012. Its horizontal transmission separated flooded from non-flooded vegetation more reliably than the vertical transmission of Sentinel-1 (Mahdianpari et al., 2020). The field evidence fell almost entirely in 2012, so the imagery was matched to the field points. For the basin, a 16-day record combined Landsat and MODIS water area in a state-space model on the design of HISTARFM (Moreno-Martínez et al., 2020). For each 30 m pixel, a harmonic model fitted to four years of Landsat water index values gave a water surface for each photograph date in 2012 (Section 2.3.1).
+The streams did not share a common period (Table 1). Landsat 5 stopped imaging the basin on 18 October 2011 and Landsat 8 began on 25 March 2013, so Landsat 7 alone covered those 17 months. The field evidence fell almost entirely in 2012, so the imagery was matched to the field points. For the basin, a 16-day record combined Landsat and MODIS water area in a state-space model on the design of HISTARFM (Moreno-Martínez et al., 2020). For each 30 m pixel, a harmonic model fitted to four years of Landsat water index values gave a water surface for each photograph date in 2012 (Section 2.3.1).
 
 *Table 1. Temporal coverage of each data stream.*\
-*MODIS, Moderate Resolution Imaging Spectroradiometer; PALSAR, Phased Array L-band Synthetic Aperture Radar; ASAR, Advanced Synthetic Aperture Radar; SPEI, standardised precipitation-evapotranspiration index.*
+*MODIS, Moderate Resolution Imaging Spectroradiometer; SPEI, standardised precipitation-evapotranspiration index.*
 
 | Data stream | Coverage | Gaps |
 |----|----|----|
 | Landsat 4, 5, 7, 8 and 9 | 1984 to 2024; 16-day record from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone from 18 Oct 2011 to 25 Mar 2013; annual composites absent for 1985, 1988, 2002 and 2012 |
 | MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps | 500 m grid cannot resolve the vegetated class |
-| Sentinel-1 C-band | 2015 to 2024, monthly composites | 2016 absent; 2014 scenes too few to composite |
-| ALOS PALSAR L-band | 2007 to 2010, 2015 to 2024 | 2011 to 2014 absent between the two missions |
-| Envisat ASAR | 16 Nov 2011 to 15 Mar 2012, 7 usable dates on 2 tracks | Mission ended 8 Apr 2012 |
 | Field photographs | 2011 to 2014, 244 frames | 219 fall in February to June 2012; 21 carry unusable camera-clock defaults |
 | Participatory and interview record | 2011 to March 2014 | Continuous |
 | Climate reanalysis and satellite | 1984 to 2024, 492 monthly steps | Continuous; TerraClimate and SPEI end December 2024 |
@@ -5084,215 +5080,15 @@ if __name__ == "__main__":
     build()
 ```
 
-#### 2.2.3 SAR Backscatter Processing
+#### 2.2.3 Landsat Image Processing
 
-Radar was used to measure water beneath emergent vegetation, which optical sensors do not resolve. A horizontally polarised wave passes between vertical stems, reflects off the water and the stem base, and brightens the HH return. Detection is conditional, because the double-bounce return saturates as standing biomass rises and fails where stems are too small or sparse (Tsyganskaya et al., 2018). Stands of *Typha domingensis*, at about 1.6 cm stem diameter, 20 to 28 stems per m², and 1.8 to 2.2 m tall, sit within the detectable range of C-band (Battaglia and Bourgeau-Chavez, 2025). Sentinel-1 was not used to map flooded vegetation, because vertically polarised transmission "may not reach the water surface beneath the vegetation cover because of its vertical orientation" (Adeli et al., 2020).
+Optical analysis used Landsat Collection 2 Level-2 surface reflectance from the Thematic Mapper, the Enhanced Thematic Mapper Plus, and the Operational Land Imager. Band names were matched to one six-band set of blue, green, red, near-infrared, and two shortwave-infrared bands. Collection 2 scale factors were applied as reflectance = DN × 0.0000275 − 0.2. Cloud, dilated cloud, cirrus, and cloud shadow pixels were masked from the QA_PIXEL band, and saturated pixels from QA_RADSAT. Scenes with more than 30% cloud cover were excluded. Annual median composites were built for each water index and for the mixture analysis (Section 2.2.5), and change within each year was measured by the 16-day record (Section 2.3).
 
-Envisat ASAR, a C-band radar that transmitted horizontally, covered the fieldwork period. Forty Alternating Polarisation Precision products in HH and HV were acquired on 16 dates from 5 November 2011 to 15 March 2012. Each was calibrated to sigma-naught backscatter with the calibration constant of the product and geocoded from its tie-point grid. Two of the four tracks covered the lake, at incidence angles of 33 and 21 degrees, which left seven usable dates.
+The record opened in 1984, because Landsat Multispectral Scanner scenes reach back to 1972 but carry no shortwave-infrared band for the indices used here. The Thematic Mapper covered 1984 to October 2011, the Enhanced Thematic Mapper Plus alone covered the 17 months to March 2013, and the Operational Land Imager continued from 2013. Cloud metadata did not record the strips lost to the scan-line corrector failure, so Landsat 7 coverage of the basin was measured from observed pixels (Section 2.3.1).
 
-On each date, pixels were classed as flooded vegetation where HH and the difference between HH and HV both exceeded a threshold. Each threshold was the 95th percentile of dry land more than 10 km from the lake. The rule admitted 2.1% to 2.8% of dry ground across the seven usable dates. Open water came from the harmonic MNDWI surface above 0.10 (Section 2.3.1). Thresholds were set for each date, so shares were compared within a track and not between the two incidence angles. C-band is attenuated by dense reed stands, so the flooded area was a lower bound.
+MODIS supplied the frequent observations in the 16-day record. Its 8-day 500 m surface reflectance composites (MOD09A1) carry the green and shortwave-infrared bands that MNDWI requires and run without a break from February 2000. The 250 m product (MOD09Q1) carries red and near-infrared alone. Viewing angle biases MODIS water products for small water bodies (Ticehurst et al., 2014), so MODIS was calibrated to Landsat before use (Section 2.3). MODIS entered the record as water area, not as reflectance, so the quantity reported was estimated directly with its own uncertainty. A pixel-by-pixel HISTARFM product was not used for the record, because HISTARFM removed "pixels with negative values of Normalized Difference Vegetation Index (NDVI) (lower than -0.1)" (Moreno-Martínez et al., 2020, p. 4), and open water commonly lay below that value.
 
-```{r s1-query}
-#| output: false
-s1 <- ee$ImageCollection("COPERNICUS/S1_GRD")$
-  filterBounds(aoi_ee)$
-  filter(ee$Filter$eq("instrumentMode", "IW"))$
-  filter(ee$Filter$listContains("transmitterReceiverPolarisation", "VV"))$
-  filter(ee$Filter$listContains("transmitterReceiverPolarisation", "VH"))$
-  filter(ee$Filter$eq("orbitProperties_pass", "DESCENDING"))$
-  select(c("VV", "VH", "angle"))
-
-n_scenes <- s1$size()$getInfo()
-print(paste("Total Sentinel-1 scenes:", n_scenes))
-
-# Date range
-dates <- s1$reduceColumns(
-  ee$Reducer$minMax(), list("system:time_start"))$getInfo()
-print(paste("First scene:", as.Date(as.POSIXct(dates[[1]] / 1000, origin = "1970-01-01"))))
-print(paste("Last scene:", as.Date(as.POSIXct(dates[[2]] / 1000, origin = "1970-01-01"))))
-```
-
-```{r speckle-filter}
-#| output: false
-apply_speckle_filter <- function(image) {
-  # Focal mean with 7x7 kernel (approximates boxcar filter)
-  vv_filtered <- image$select("VV")$focal_mean(radius = 3.5, kernelType = "square", units = "pixels")$rename("VV_filtered")
-  vh_filtered <- image$select("VH")$focal_mean(radius = 3.5, kernelType = "square", units = "pixels")$rename("VH_filtered")
-  image$addBands(vv_filtered)$addBands(vh_filtered)$copyProperties(image, list("system:time_start"))}
-
-s1_filtered <- s1$map(apply_speckle_filter)
-```
-
-```{r ratio-bands}
-#| output: false
-# Ratio (in dB domain, ratio = difference)
-add_ratio_bands <- function(image) {
-  vv <- image$select("VV_filtered")
-  vh <- image$select("VH_filtered")
-  ratio <- vv$subtract(vh)$rename("VV_VH_ratio")
-  nd <- vv$subtract(vh)$divide(vv$add(vh))$rename("VV_VH_nd")
-  image$addBands(ratio)$addBands(nd)$copyProperties(image, list("system:time_start"))}
-
-s1_processed <- s1_filtered$map(add_ratio_bands)
-```
-
-```{r water-threshold}
-#| output: false
-# Reference scene for threshold calibration
-sample_image <- ee$Image(s1_processed$first())$select("VV_filtered")
-
-# Compute percentile-based threshold within AOI
-# The 15th percentile of VV typically captures the water/land break
-# in scenes with substantial water coverage like Chilwa
-percentiles <- sample_image$reduceRegion(
-  reducer = ee$Reducer$percentile(c(15L, 50L)),
-  geometry = aoi_ee,
-  scale = 30L,
-  maxPixels = as.integer(1e9)
-)$getInfo()
-
-threshold_vv <- percentiles$VV_filtered_p15
-print(paste("Adaptive VV threshold (p15):", round(threshold_vv, 2), "dB"))
-print(paste("Median VV:", round(percentiles$VV_filtered_p50, 2), "dB"))
-
-# Use adaptive threshold; fall back to -15 dB if percentile is unreasonable
-if (is.null(threshold_vv) || threshold_vv > -10 || threshold_vv < -25) {
-  threshold_vv <- -15
-  print("Using fixed threshold: -15 dB")
-}
-
-classify_water <- function(image) {
-  water <- image$select("VV_filtered")$lt(threshold_vv)$rename("water")
-  image$addBands(water)$
-    copyProperties(image, list("system:time_start"))
-}
-
-s1_water <- s1_processed$map(classify_water)
-```
-
-```{r monthly-composites}
-#| output: false
-# Build year-month pairs in the cloud before writing locally
-year_month_pairs <- expand.grid(year = 2015L:2024L, month = 1L:12L)
-composite_list <- lapply(seq_len(nrow(year_month_pairs)), function(i) {
-  y <- as.integer(year_month_pairs$year[i])
-  m <- as.integer(year_month_pairs$month[i])
-  start <- ee$Date$fromYMD(y, m, 1L)
-  end   <- start$advance(1L, "month")
-  monthly <- s1_water$filterDate(start, end)
-  n <- monthly$size()$getInfo()
-  if (n == 0L) return(NULL)
-  monthly$mean()$
-    set("system:time_start", start$millis())$
-    set("year", y)$
-    set("month", m)$
-    set("n_scenes", n)})
-
-# Drop empty months
-composite_list <- Filter(Negate(is.null), composite_list)
-s1_monthly <- ee$ImageCollection$fromImages(composite_list)
-print(paste("Monthly composites:", length(composite_list)))
-```
-
-```{r time-series}
-#| output: false
-extract_stats <- function(image) {
-  stats <- image$select(c("VV_filtered", "VH_filtered", "water"))$
-    reduceRegion(
-      reducer = ee$Reducer$mean(),
-      geometry = aoi_ee,
-      scale = 200L,
-      maxPixels = as.integer(1e9)
-    )
-  ee$Feature(NULL, stats)$
-    set("date", image$date()$format("YYYY-MM-dd"))$
-    set("year", image$get("year"))$
-    set("month", image$get("month"))$
-    set("n_scenes", image$get("n_scenes"))
-}
-
-s1_ts <- s1_monthly$map(extract_stats)
-s1_ts_info <- s1_ts$getInfo()
-
-# Convert to data frame
-s1_df <- do.call(rbind, lapply(s1_ts_info$features, function(f) {
-  data.frame(
-    date        = f$properties$date,
-    year        = f$properties$year,
-    month       = f$properties$month,
-    n_scenes    = f$properties$n_scenes,
-    VV_mean     = f$properties$VV_filtered,
-    VH_mean     = f$properties$VH_filtered,
-    water_frac  = f$properties$water,
-    stringsAsFactors = FALSE)}))
-
-s1_df$date <- as.Date(s1_df$date)
-print(head(s1_df))
-```
-
-```{r export}
-#| output: false
-#| eval: true
-write.csv(s1_df, here::here("03.outputs", "s1_monthly_timeseries.csv"), row.names = FALSE)
-
-# To export a composite as GeoTIFF (uncomment and run as needed):
-# task <- ee$batch$Export$image$toDrive(
-#   image = wet$select(c("VV_filtered", "VH_filtered", "water"))$clip(aoi_ee),
-#   description = "S1_wet_2020_01",
-#   folder = "GEE_exports",
-#   region = aoi_ee,
-#   scale = 10L,
-#   maxPixels = as.integer(1e9)
-# )
-# task$start()
-```
-
-```{r palsar-lband}
-#| output: false
-#| warning: false
-#| message: false
-#| eval: true
-#| echo: false
-#| comment: NA
-# ALOS/ALOS-2 PALSAR L-band yearly mosaic. DN -> gamma0 dB (Shimada et al. 2014):
-# gamma0 = 10*log10(DN^2) - 83.0. HH double-bounce marks flooded vegetation.
-palsar_cal <- function(img) {
-  hh <- img$select("HH"); hv <- img$select("HV")
-  hh_db <- hh$updateMask(hh$gt(0))$pow(2)$log10()$multiply(10)$subtract(83)$rename("L_HH")
-  hv_db <- hv$updateMask(hv$gt(0))$pow(2)$log10()$multiply(10)$subtract(83)$rename("L_HV")
-  diff  <- hh_db$subtract(hv_db)$rename("L_HH_HV")
-  img$addBands(hh_db)$addBands(hv_db)$addBands(diff)$
-    copyProperties(img, list("system:time_start"))
-}
-
-# 2015-2020 epoch mosaic carries the 2020 layer used in the feature stack;
-# the older 2007-2010 mosaic extends the historical L-band record.
-palsar_epoch <- ee$ImageCollection("JAXA/ALOS/PALSAR/YEARLY/SAR_EPOCH")$
-  filterBounds(aoi_ee)$map(palsar_cal)
-palsar_early <- ee$ImageCollection("JAXA/ALOS/PALSAR/YEARLY/SAR")$
-  filterBounds(aoi_ee)$map(palsar_cal)
-palsar <- palsar_epoch$merge(palsar_early)
-
-# 2020 L-band layer for the 2020 feature stack (Sections 2.2.F and 2.2.G).
-palsar_2020 <- palsar_epoch$
-  filter(ee$Filter$calendarRange(2020L, 2020L, "year"))$
-  first()$select(c("L_HH", "L_HV", "L_HH_HV"))$clip(aoi_ee)
-
-# Per-year basin-mean L-band backscatter across the years the mosaic spans.
-lband_stats <- function(img) {
-  s <- img$select(c("L_HH", "L_HV", "L_HH_HV"))$reduceRegion(
-    reducer = ee$Reducer$mean(), geometry = aoi_ee, scale = 30L,
-    maxPixels = as.integer(1e9))
-  ee$Feature(NULL, s)$set("year", ee$Date(img$get("system:time_start"))$get("year"))
-}
-lband_info <- palsar$map(lband_stats)$getInfo()
-lband_df <- do.call(rbind, lapply(lband_info$features, function(f)
-  data.frame(year = f$properties$year, L_HH = f$properties$L_HH,
-             L_HV = f$properties$L_HV, L_HH_HV = f$properties$L_HH_HV)))
-lband_df <- lband_df[order(lband_df$year), ]
-write.csv(lband_df, here::here("03.outputs", "palsar_lband_annual.csv"), row.names = FALSE)
-print(lband_df)
-```
+The design had two limits, the scarcity of clear Landsat 7 views and the coarse MODIS grid. Between October 2011 and March 2013, Landsat 7 gave a view with at least 80% of the lake visible on only 5 of the 33 steps. The first fell on 5 May 2012. The fieldwork months of February to April 2012 were therefore observed at 500 m and calibrated to the 30 m reference. At 500 m, water beneath the *Typha* could not be detected, so the combined record measured open water only.
 
 ```{r gee-sar-landsat-pipeline}
 #| eval: false
@@ -5497,16 +5293,6 @@ message("Done. Three CSVs written to ", cfg$out_dir, ": ",
         "s1_monthly_timeseries.csv, landsat_annual_indices.csv, sma_annual_fractions.csv")
 ```
 
-#### 2.2.4 Landsat Image Processing
-
-Optical analysis used Landsat Collection 2 Level-2 surface reflectance from the Thematic Mapper, the Enhanced Thematic Mapper Plus, and the Operational Land Imager. Band names were matched to one six-band set of blue, green, red, near-infrared, and two shortwave-infrared bands. Collection 2 scale factors were applied as reflectance = DN × 0.0000275 − 0.2. Cloud, dilated cloud, cirrus, and cloud shadow pixels were masked from the QA_PIXEL band, and saturated pixels from QA_RADSAT. Scenes with more than 30% cloud cover were excluded. Annual median composites were built for each water index and for the mixture analysis (Section 2.2.6), and change within each year was measured by the 16-day record (Section 2.3).
-
-The record opened in 1984, because Landsat Multispectral Scanner scenes reach back to 1972 but carry no shortwave-infrared band for the indices used here. The Thematic Mapper covered 1984 to October 2011, the Enhanced Thematic Mapper Plus alone covered the 17 months to March 2013, and the Operational Land Imager continued from 2013. Cloud metadata did not record the strips lost to the scan-line corrector failure, so Landsat 7 coverage of the basin was measured from observed pixels (Section 2.3.1).
-
-MODIS supplied the frequent observations in the 16-day record. Its 8-day 500 m surface reflectance composites (MOD09A1) carry the green and shortwave-infrared bands that MNDWI requires and run without a break from February 2000. The 250 m product (MOD09Q1) carries red and near-infrared alone. Viewing angle biases MODIS water products for small water bodies (Ticehurst et al., 2014), so MODIS was calibrated to Landsat before use (Section 2.3). MODIS entered the record as water area, not as reflectance, so the quantity reported was estimated directly with its own uncertainty. A pixel-by-pixel HISTARFM product was not used for the record, because HISTARFM removed "pixels with negative values of Normalized Difference Vegetation Index (NDVI) (lower than -0.1)" (Moreno-Martínez et al., 2020, p. 4), and open water commonly lay below that value.
-
-The design had two limits, the scarcity of clear Landsat 7 views and the coarse MODIS grid. Between October 2011 and March 2013, Landsat 7 gave a view with at least 80% of the lake visible on only 5 of the 33 steps. The first fell on 5 May 2012. The fieldwork months of February to April 2012 were therefore observed at 500 m and calibrated to the 30 m reference. At 500 m, water beneath the *Typha* could not be detected, so the combined record measured open water only.
-
 ```{r landsat-query}
 #| output: false
 l5_bands <- list(from = c("SR_B1","SR_B2","SR_B3","SR_B4","SR_B5","SR_B7"),
@@ -5583,19 +5369,9 @@ avail <- do.call(rbind, lapply(names(optical), function(s) {
   rbind(a, c)
 }))
 
-# Sentinel-1 C-band scene counts per year (IW, descending), for temporal context.
-s1_col <- ee$ImageCollection("COPERNICUS/S1_GRD")$filterBounds(aoi_ee)$
-  filter(ee$Filter$eq("instrumentMode", "IW"))$
-  filter(ee$Filter$eq("orbitProperties_pass", "DESCENDING"))$
-  map(function(img) img$set("year", ee$Date(img$get("system:time_start"))$get("year")))
-s1_h <- s1_col$aggregate_histogram("year")$getInfo()
-s1_counts <- data.frame(year = as.integer(names(s1_h)), n = as.integer(unlist(s1_h)),
-                        sensor = "S1 C-band", screen = "all")
-
-avail_all <- rbind(avail, s1_counts)
-write.csv(avail_all, here::here("03.outputs", "sensor_availability_by_year.csv"),
+write.csv(avail, here::here("03.outputs", "sensor_availability_by_year.csv"),
           row.names = FALSE)
-print(avail_all[order(avail_all$sensor, avail_all$year), ])
+print(avail[order(avail$sensor, avail$year), ])
 ```
 
 ```{r modis-gap-fill}
@@ -6194,7 +5970,7 @@ if __name__ == "__main__":
     main()
 ```
 
-#### 2.2.5 Spectral Water Indices
+#### 2.2.4 Spectral Water Indices
 
 Five water indices were computed from the Landsat bands (Table 2). Girma et al. (2025) compared the same indices for surface water mapping with Sentinel-2. A threshold of zero on MNDWI was tested at the 2012 training points (Section 3.4).
 
@@ -6689,11 +6465,11 @@ if __name__ == "__main__":
 harmonic_open_water_series = freeze_namespace()
 ```
 
-#### 2.2.6 Spectral Mixture Analysis
+#### 2.2.5 Spectral Mixture Analysis
 
-Spectral mixture analysis estimated the fractions of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A reed stand holding water is a mixture of water and vegetation, and a hard classification assigns it wholly to one. Four endmembers, the pure spectra that a mixed pixel is split into, were used. They were open water (129 samples, purity above 95%), flooded vegetation (117, above 85%), dry vegetation (69, above 90%), and bare soil or exposed lakebed (42, above 85%). An urban class was dropped, because lakeshore settlements and *zimbowera* camps are built of *Typha* and bamboo and are smaller than a pixel. Inaccurate endmembers bias every fraction (Yuan et al., 2026), so endmembers were taken from the imagery itself, once for each sensor era.
+Spectral mixture analysis estimated the fractions of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A pixel of reeds holding water is a mixture of water and vegetation, and a hard classification assigns it wholly to one. Four endmembers, the pure spectra that a mixed pixel is split into, were used. They were open water (129 samples, purity above 95%), flooded vegetation (117, above 85%), dry vegetation (69, above 90%), and bare soil or exposed lakebed (42, above 85%). An urban class was dropped, because lakeshore settlements and *zimbowera* camps are built of *Typha* and bamboo and are smaller than a pixel. Inaccurate endmembers bias every fraction (Yuan et al., 2026), so endmembers were taken from the imagery itself, once for each sensor era.
 
-Each era supplied its own dry-season composite and pure-pixel spectra under the same purity rules. A single set from the 2020 Landsat 8 composite raised open water in the Landsat 5 era by about 300 km². That was enough to erase the 1995 drying that Njaya et al. (2011) recorded. Open water was brightest in the blue and green, at reflectances of 0.063 and 0.072, and fell to 0.007 in the first shortwave-infrared band (Figure 2a). Flooded vegetation reached 0.056 in that band against 0.248 for dry vegetation, and this fourfold contrast separated flooded from unflooded vegetation.
+Each era supplied its own dry-season composite and pure-pixel spectra under the same purity rules. A single set from the 2020 Landsat 8 composite raised open water in the Landsat 5 era by approximately 300 km². That was enough to erase the 1995 drying that Njaya et al. (2011) recorded. Open water was brightest in the blue and green, at reflectances of 0.063 and 0.072, and fell to 0.007 in the first shortwave-infrared band (Figure 2a). Flooded vegetation reached 0.056 in that band against 0.248 for dry vegetation, and this fourfold contrast separated flooded from unflooded vegetation.
 
 Annual fractions followed the sub-pixel design of Halabisky et al. (2016). Every clear Landsat scene was unmixed into the four fractions, constrained to be non-negative and to sum to one. At each pixel, a harmonic model with a level, a linear drift, and annual and half-yearly terms was fitted to the open-water and flooded-vegetation fractions. The fitting window began at the single year and widened by up to six years either side until the fit covered 95% of the basin. The half-yearly terms were dropped where six years were not enough. Fitted fractions were read at 24 dates in each year and summed as fraction times pixel area.
 
@@ -7814,7 +7590,7 @@ if __name__ == "__main__":
     main()
 ```
 
-#### 2.2.7 Spectral Separability
+#### 2.2.6 Spectral Separability
 
 Candidate features were screened before classification, following the three-stage protocol of Murphy et al. (2026). The candidates were the six optical bands, the five water indices, and NDVI, 12 features in all. NDPI was left out of the principal component analysis and the LASSO, because it was the exact inverse of MNDWI. Separability between each pair of classes was measured by the Jeffries-Matusita distance on the six bands, with a 95% bootstrap interval from 2,000 resamples. Class differences were tested with the Kruskal-Wallis test across the four classes and the Wilcoxon rank-sum test between pairs, because a Shapiro-Wilk test showed the features were not normally distributed. The dependence of class on photograph date and on sampling area was measured with Cramér's *V*. A principal component analysis marked features loading on the same axis as redundant. A multinomial LASSO, fitted with glmnet under ten-fold cross-validation, dropped the features whose coefficients it set to zero. The features the LASSO kept entered the classification.
 
@@ -7828,21 +7604,13 @@ ref_fs <- landsat_idx$filterDate("2020-01-01", "2020-12-31")$median()$clip(aoi_e
 ndvi_fs <- ref_fs$normalizedDifference(c("nir", "red"))$rename("NDVI")
 ref_fs  <- ref_fs$addBands(ndvi_fs)
 
-# Fuse the SAR and SMA streams into the candidate feature
-# space so the screen actually evaluates them, as Results 3.2 reports (VV/VH and
-# the SMA water/flooded-vegetation fractions among the top discriminators).
-# SAR: 2020 mean of the speckle-filtered backscatter from 2.2.B. SMA: the 2020
-# fractions from 2.2.E. Both are co-sampled at 30 m with the optical features.
-sar_2020 <- s1_processed$filterDate("2020-01-01", "2020-12-31")$mean()$
-  select(c("VV_filtered", "VH_filtered"))$rename(c("VV", "VH"))
-ref_fs <- ref_fs$
-  addBands(sar_2020)$
-  addBands(palsar_2020$select(c("L_HH", "L_HV")))$
-  addBands(fractions$select(c("water_frac", "flooded_veg_frac")))
+# Add the 2020 SMA water and flooded-vegetation fractions to the candidate
+# features, co-sampled at 30 m with the optical features.
+ref_fs <- ref_fs$addBands(fractions$select(c("water_frac", "flooded_veg_frac")))
 
 feat_bands <- c("blue","green","red","nir","swir1","swir2",
                 "NDWI","MNDWI","AWEIsh","WRI","NDPI","NDVI",
-                "VV","VH","L_HH","L_HV","water_frac","flooded_veg_frac")
+                "water_frac","flooded_veg_frac")
 
 # Provisional threshold strata for pure-pixel candidates (refined by community
 # validation); four classes, urban dropped.
@@ -7868,7 +7636,7 @@ for (nm in names(strata)) {
 spec_fc <- ref_fs$select(feat_bands)$sampleRegions(
   collection = samples, properties = list("class"), scale = 30L)
 info <- spec_fc$getInfo()
-# bind_rows tolerates points where a SAR/SMA band is
+# bind_rows tolerates points where an SMA band is
 # masked (fills NA); complete.cases then drops them, so the screen runs on a
 # clean matrix across all candidate features.
 spec_df <- dplyr::bind_rows(
@@ -8094,13 +7862,13 @@ cat("\nRecommendation: retain the features with a mean_rank in the top tier and 
     "Then rebuild the SMA endmembers and the RF feature stack on the retained set.\n")
 ```
 
-#### 2.2.8 Training and Classification
+#### 2.2.7 Training and Classification
 
 Classification used a random forest (Breiman, 2001), which makes no assumption about the distribution of its inputs and has outperformed traditional classifiers in wetland mapping (Mahdianpari et al., 2017; Amani et al., 2019). The four classes were open water, flooded vegetation, dry vegetation, and bare soil or exposed lakebed. Flooded vegetation was kept as a class throughout. Slagter et al. (2020) reported their accuracies after excluding high-vegetated wetland, and Peng et al. (2022) restricted analysis to the dry season. Accuracy was therefore reported for each class, with flooded vegetation expected to be the weakest (Mahdianpari et al., 2019; Chasmer et al., 2020).
 
 Across the six 2012 photograph dates, from 20 February to 26 September, the training set held 153 points in six sampling areas around the lake. It held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four.
 
-The 153 training points were placed at sites fishers used, from the lakeshore and the reed stand to the *zimbowera* camps on reed outcrops in the open water. No radar covered all six photograph dates, so the random forest was trained on optical inputs alone. It used 500 trees and 11 inputs. These were the nine features the LASSO kept and the water and flooded-vegetation fractions, unmixed with endmembers from each date's training points. The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that left out each sampling area and each photograph date in turn. It was reported with an exact binomial 95% confidence interval (CI), the kappa coefficient, and omission and commission error for each class (Section 3.5). Overfitting was measured as the ratio of the validation error rate to the inner cross-validation error rate, with a ratio above 1.1 marking overfitting.
+The 153 training points were placed at sites fishers used, from the lakeshore and the reeds to the *zimbowera* camps on reed outcrops in the open water. The random forest used 500 trees and 11 inputs. These were the nine features the LASSO kept and the water and flooded-vegetation fractions, unmixed with endmembers from each date's training points. The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that left out each sampling area and each photograph date in turn. It was reported with an exact binomial 95% confidence interval (CI), the kappa coefficient, and producer's and user's accuracy for each class (Section 3.5). Overfitting was measured as the ratio of the validation error rate to the inner cross-validation error rate, with a ratio above 1.1 marking overfitting. The contribution of each input group was tested by adapting the dataset comparison of Amoakoh et al. (2021). The random forest was refitted on every combination of the six reflectance bands, the three water indices, and the two fractions, and on MNDWI alone, under the same cross-validation.
 
 ```{r chilwa-candidates}
 #| echo: false
@@ -14302,7 +14070,7 @@ tibble(
   knitr::kable(caption = "The record in summary. Areas are square kilometres.")
 ```
 
-Between 1 January 1984 and 16 December 2024, open water averaged 1,153 km² (*SD* = 247), 95% CI [1,137, 1,169] (Figure 3). It ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The deepest drawdown fell in 2018, not in 2012. The 2018 seasonal minimum of 48 km² compared with 513 km² in the 1995 recession and 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum. The 95% credible interval of open water averaged 857 km² wide before 2000, when Landsat was the only sensor, and 96 km² wide from 2015.
+Between 1 January 1984 and 16 December 2024, open water averaged 1,153 km² (*SD* = 247), 95% CI [1,137, 1,169] (Figure 3). It ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The 2018 seasonal minimum was the lowest extent observed in the record, against 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum. The 95% credible interval of open water averaged 857 km² wide before 2000, when Landsat was the only sensor, and 96 km² wide from 2015.
 
 ```{r record-figure}
 #| eval: true
@@ -14361,7 +14129,7 @@ cat(sprintf("wrote %d steps to 03.outputs/CSV/chilwa_inundation_16day_manuscript
 
 ### 3.2 Fisher Movement
 
-During the 2011 to 2014 fieldwork, fishers moved between the lake and their home villages at several time scales (Murphy, 2014). Daily migrants fished inshore grounds and returned the same day. Seasonal migrants spent weeks to months on *zimbowera* inside the reed stand and returned home to clear and plant fields from January to April. Fishers from Machinga district travelled south each year to the deeper grounds off Zomba and Phalombe, because the shallow northern waters dried first. Other migrants settled on the lakeshore for years after a refill and left the basin during major recessions (Allison and Mvula, 2002; Murphy, 2014).
+During the 2011 to 2014 fieldwork, fishers moved between the lake and their home villages at several time scales (Murphy, 2014). Daily migrants fished inshore grounds and returned the same day. Seasonal migrants spent weeks to months on *zimbowera* inside the reeds and returned home to clear and plant fields from January to April. Fishers from Machinga district travelled south each year to the deeper grounds off Zomba and Phalombe, because the shallow northern waters dried first. Other migrants settled on the lakeshore for years after a refill and left the basin during major recessions (Allison and Mvula, 2002; Murphy, 2014).
 
 Key informants described the 1995 to 1996 refill as a recolonisation of fishing camps from south to north. The 2012 dry season reversed that order, and the northern camps were abandoned first. Along the northern shore from Mtengo Mtengo to Ntila, open water retreated up to 15 km from the settlements in the drier months. Fishers there left their boats and farmed until the rains returned (Murphy, 2014).
 
@@ -14426,7 +14194,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_index_threshold.csv
 }
 ```
 
-A water index threshold was tested on the 153 training points of 2012 (Section 2.2.8). An MNDWI threshold of zero read all 40 open water points as water and 7 of the 41 flooded vegetation points, 17.1% (Fisher's exact test, *p* \< 0.001). No dry vegetation or bare soil point was read as water.
+A water index threshold was tested on the 153 training points of 2012 (Section 2.2.7). An MNDWI threshold of zero read all 40 open water points as water and 7 of the 41 flooded vegetation points, 17.1% (Fisher's exact test, *p* \< 0.001). No dry vegetation or bare soil point was read as water.
 
 The indices repeated one another (Table 3). The Normalised Difference Pond Index (NDPI) was the exact inverse of MNDWI (*r* = -1.00), and WRI correlated with MNDWI at *r* = 0.82. NDWI and MNDWI agreed weakly (*r* = 0.42), and AWEIsh correlated more closely with NDWI (*r* = 0.74) than with MNDWI (*r* = 0.55).
 
@@ -14443,7 +14211,9 @@ The indices repeated one another (Table 3). The Normalised Difference Pond Index
 
 ### 3.5 2012 Class Maps
 
-The random forest agreed with 98.0% of the 153 points when each area was left out in turn, 95% CI \[94.4, 99.6\], kappa = 0.97 (Table 4). Leaving out each date in turn gave 98.7%, 95% CI \[95.4, 99.8\], kappa = 0.98. By area, accuracy ranged from 94.9% in area 1 to 100% in areas 2 and 4 and the north. When 26 September, the one dry-season date, was left out, 23 of its 25 points were classified correctly. Under the area design, two dry vegetation points were read as bare soil and one bare soil point as flooded vegetation. No open water or flooded vegetation point was misread. Tuning set the number of inputs tried at each split to 2. Red reflectance and AWEIsh ranked first and second by mean decrease in accuracy, and the two fractions ranked eighth and ninth of the 11 inputs. The error ratio was 0.66 by area and 1.11 by date, above the 1.1 threshold (Table 4).
+The random forest agreed with 98.0% of the 153 points when each area was left out in turn, 95% CI \[94.4, 99.6\], kappa = 0.97 (Table 4). Leaving out each date in turn gave 98.7%, 95% CI \[95.4, 99.8\], kappa = 0.98. By area, accuracy ranged from 94.9% in area 1 to 100% in areas 2 and 4 and the north. When 26 September, the one dry-season date, was left out, 23 of its 25 points were classified correctly. Under the area design, two dry vegetation points were read as bare soil and one bare soil point as flooded vegetation. No open water or flooded vegetation point was misread. Producer's accuracy was 100% for open water, 100% for flooded vegetation, 94.6% for dry vegetation, and 97.1% for bare soil. User's accuracy was 100% for open water, 97.6% for flooded vegetation, 100% for dry vegetation, and 94.4% for bare soil. Tuning set the number of inputs tried at each split to 2. Red reflectance and AWEIsh ranked first and second by mean decrease in accuracy, and the two fractions ranked eighth and ninth of the 11 inputs. The error ratio was 0.66 by area and 1.11 by date, above the 1.1 threshold (Table 4).
+
+Under the area design, overall accuracy was highest with all three input groups and with the bands and fractions, at 98.0%, 95% CI \[94.4, 99.6\]. The bands with the indices gave 96.7%, the bands alone 94.8%, the indices with the fractions 93.5%, the indices alone 91.5%, and the fractions alone 70.6%. MNDWI alone gave the lowest accuracy, 68.0%, 95% CI \[60.0, 75.3\], with a producer's accuracy of 82.9% for flooded vegetation.
 
 *Table 4. 2012 training point validation.*\
 *OA, overall accuracy; CI, confidence interval; error ratio, held-out error over inner cross-validation error.*
@@ -14477,8 +14247,6 @@ The class maps agreed with 126 of the 153 training points, 82.4%, 95% CI \[75.4,
 *Figure 5. 2012 class maps on the HISTARFM images.*\
 *HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
-Envisat ASAR, which transmitted horizontally, recorded the lake on seven usable dates from 16 November 2011 to 15 March 2012. Two of those dates covered at least 90% of the area within 10 km of the lake. On 24 December 2011, the radar placed 84 km² of flooded vegetation within that area, 7% of the combined footprint. On 22 February 2012, it placed 262 km², 19% of the footprint, beside 1,134 km² of open water above an MNDWI of 0.10 from the harmonic fit.
-
 ## Discussion
 
 The discussion drew on four decades of the basin record and on 2012, the one year in which training points, gap-filled maps, and fieldwork overlapped. Section 4.1 discussed the share of water beneath vegetation, Section 4.2 the reference data, and Section 4.3 the gap filling. Section 4.4 placed 2012 within the recession record, Section 4.5 discussed fisher movement, and Section 4.6 set out the measurements still required.
@@ -14487,7 +14255,7 @@ The discussion drew on four decades of the basin record and on 2012, the one yea
 
 H1 was supported. An MNDWI threshold of zero omitted 34 of the 41 flooded vegetation points, and flooded vegetation made up 23% to 32% of the water footprint in the 2012 maps. Open-water extent alone therefore underestimated total inundated area. From 1984 to 2024, flooded vegetation averaged 44% of the combined water footprint in the mixture record. It exceeded open water in 7 of 41 years, and its share reached 53% in the recession years 1995 and 2018. At Lake Chad, Leblanc et al. (2011) reported a larger share, writing that "in June 1999, the water covered by aquatic vegetation represented 75% of the total inundated area" (p. 96).
 
-Both Chilwa measures could understate the vegetated share. The mixture endmembers came from the image itself, and the class maps read 10 of the 41 flooded-vegetation points as open water. The 44% and the 23% to 32% were therefore lower bounds on the vegetated share. Envisat radar gave a lower share still, 19% on 22 February 2012 against 32% in the class map. Its threshold was set to admit little dry land, so weaker double-bounce returns were excluded and the radar share was also a lower bound.
+Both Chilwa measures could understate the vegetated share. The mixture endmembers came from the image itself, and the class maps read 10 of the 41 flooded-vegetation points as open water. The 44% and the 23% to 32% were therefore lower bounds on the vegetated share.
 
 Between years, flooded vegetation partly made up for the loss of open water. The two were negatively correlated (Pearson, *r*(39) = -0.38, *p* = 0.014), and the combined footprint varied less than open water alone. A record of open water alone therefore overstated the variability of the wetland.
 
@@ -14495,9 +14263,9 @@ Between years, flooded vegetation partly made up for the loss of open water. The
 
 For the six 2012 photograph dates, the training points separated the four classes and validated at 98.0% when areas were left out and 98.7% when dates were left out. These figures were optimistic. Class depended on sampling area, which was why validation left out whole areas and not random points. When dates were left out, the error ratio was 1.11, above the 1.1 threshold, so the random forest overfitted to its training dates. That ratio rested on 2 misread points against 1.8 expected, and one point fewer would have placed it below the threshold.
 
-On the gap-filled images, the same random forest agreed with 82.4% of the points. The loss fell on two classes, with flooded vegetation at 28 of 41 points and bare soil at 23 of 35. Even at pixels Landsat observed, agreement fell to 89.7%, so the change from date composites to monthly images alone cost about eight percentage points. The remaining loss at filled pixels fell on the boundary between flooded vegetation and open water.
+On the gap-filled images, the same random forest agreed with 82.4% of the points. The loss fell on two classes, with flooded vegetation at 28 of 41 points and bare soil at 23 of 35. Even at pixels Landsat observed, agreement fell to 89.7%, so the change from date composites to monthly images alone cost approximately eight percentage points. The remaining loss at filled pixels fell on the boundary between flooded vegetation and open water.
 
-The training points stood at sites fishers used, including *zimbowera* camps on reed outcrops in the open water. They reached parts of the reed stand that cannot be reached from the shore. Their weakest pair was flooded against dry vegetation, at a Jeffries-Matusita distance of 1.84. Lateef et al. (2025) used participatory data to validate an earth observation product in northern Nigeria and reported that "91 % of farmers reporting total crop loss had no recovery" (p. 1). The present study used fisher points as training labels, which asked more of participatory data.
+The training points stood at sites fishers used, including *zimbowera* camps on reed outcrops in the open water. They reached parts of the reeds that cannot be reached from the shore. Their weakest pair was flooded against dry vegetation, at a Jeffries-Matusita distance of 1.84. Lateef et al. (2025) used participatory data to validate an earth observation product in northern Nigeria and reported that "91 % of farmers reporting total crop loss had no recovery" (p. 1). The present study used fisher points as training labels, which asked more of participatory data.
 
 ### 4.3 Gap Filling
 
@@ -14507,7 +14275,7 @@ The stated uncertainty of HISTARFM was too small by a factor of 1.07 to 2.87, mo
 
 ### 4.4 Recession Record
 
-Within the 1984 to 2024 record, the 2012 fieldwork year saw a moderate drawdown. Its seasonal minimum was 894 km², against 513 km² in 1995 and 48 km² in 2018. Njaya et al. (2011) described 1995 as "the most recent drought in 1995 in which the lake dried up completely" (p. 18), and the 16-day record showed that 2018 fell further still. An annual mean of 601 km² for 2018 concealed that minimum, which was the case for reporting at 16-day steps.
+Within the 1984 to 2024 record, the 2012 fieldwork year saw a moderate drawdown. Its seasonal minimum was 894 km², against 48 km² in 2018, the lowest extent observed in the record. Njaya et al. (2011) described 1995 as "the most recent drought in 1995 in which the lake dried up completely" (p. 18). Only 2 of the 22 steps of 1995 carried an observation, so the record could not compare that recession with 2018. An annual mean of 601 km² for 2018 concealed its minimum, which was the case for reporting at 16-day steps.
 
 ### 4.5 Fisher Movement
 
@@ -14515,13 +14283,13 @@ The 2012 fieldwork recorded fishers leaving the northern camps first as the wate
 
 ### 4.6 Remaining Measurements
 
-Three measurements would close the gaps these results left. Labels read from the field photographs at each fisher site would test the flooded-vegetation class beneath the reed stand. A calibration factor for the HISTARFM uncertainty would let the 2012 water areas carry intervals that match their observed error. A camp-occupancy series for 2011 and 2012 would allow the lead of fisher movement over recession to be measured against the 16-day record.
+Three measurements would close the gaps these results left. Labels read from the field photographs at each fisher site would test the flooded-vegetation class inside the reeds. A calibration factor for the HISTARFM uncertainty would let the 2012 water areas carry intervals that match their observed error. A camp-occupancy series for 2011 and 2012 would allow the lead of fisher movement over recession to be measured against the 16-day record.
 
 ## Conclusions
 
-This study mapped open water and flooded vegetation in the Lake Chilwa basin from 1984 to 2024, and in detail for the 2012 fieldwork year. The deepest drawdown of the record fell in 2018, not in 1995 or 2012. Its seasonal minimum of 48 km² compared with 513 km² in 1995 and 894 km² in 2012. An annual mean of 601 km² for 2018 concealed that minimum, so recessions were identified at 16-day steps and not from annual composites.
+This study mapped open water and flooded vegetation in the Lake Chilwa basin from 1984 to 2024, and in detail for the 2012 fieldwork year. The lowest extent observed in the record was 48 km², in November 2018, against a seasonal minimum of 894 km² in 2012. An annual mean of 601 km² for 2018 concealed that minimum, so recessions were identified at 16-day steps and not from annual composites.
 
-The hypothesis was supported, because a water index threshold omitted 34 of the 41 flooded vegetation points and open-water extent underestimated total inundated area. Flooded vegetation was a large share of the water footprint but not the majority of it in an average year. It averaged 44% of the combined footprint from 1984 to 2024 and 23% to 32% on the six 2012 dates. Both values were lower bounds, because water beneath dense stands was read as open water. The combined footprint varied less between years than open water alone, so a record of open water overstated the variability of the wetland.
+The hypothesis was supported, because a water index threshold omitted 34 of the 41 flooded vegetation points and open-water extent underestimated total inundated area. Flooded vegetation was a large share of the water footprint but not the majority of it in an average year. It averaged 44% of the combined footprint from 1984 to 2024 and 23% to 32% on the six 2012 dates. Both values were lower bounds, because water beneath dense reeds was read as open water. The combined footprint varied less between years than open water alone, so a record of open water overstated the variability of the wetland.
 
 Gap filling gave complete 2012 maps at a cost in accuracy. The random forest agreed with 98.0% of the training points when areas were left out, and with 82.4% on the gap-filled images. The stated uncertainty of the filled reflectance was 1.07 to 2.87 times too small. The timing of fisher movement against recession was not measured. A camp-occupancy series for 2011 and 2012, read against the 16-day record, would allow that lead to be measured.
 
@@ -14618,8 +14386,6 @@ Lindsay, J. B. (2016). Efficient hybrid breaching-filling sink removal methods f
 Lubala, N., Kavwaya, Y., & Kalonda, D. (2023). Combining Sentinel-1, Sentinel-2, and ALOS PALSAR for mapping small inland wetlands in the Democratic Republic of Congo. *Ecological Indicators*, *155*, 110962.
 
 Mahdavi, S., Salehi, B., Granger, J., Amani, M., Brisco, B., & Huang, W. (2018). Remote sensing for wetland classification: A comprehensive review. *Remote Sensing of Environment*, *206*, 1-21.
-
-Mahdianpari, M., Granger, J. E., Mohammadimanesh, F., Salehi, B., Brisco, B., Homayouni, S., Gill, E., Huberty, B., & Lang, M. (2020). Meta-Analysis of Wetland Classification Using Remote Sensing: A Systematic Review of a 40-Year Trend in North America. *Remote Sensing*, *12*(11), 1882.
 
 Mahdianpari, M., Salehi, B., Mohammadimanesh, F., & Motagh, M. (2017). Random forest wetland classification using ALOS-2 L-band, RADARSAT-2 C-band, and TerraSAR-X imagery. *ISPRS Journal of Photogrammetry and Remote Sensing*, *130*, 13-31.
 
