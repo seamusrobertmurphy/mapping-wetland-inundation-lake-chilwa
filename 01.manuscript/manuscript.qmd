@@ -10,40 +10,35 @@ author:
   - name: Lauren K Banks
     email: laurenkbnks@gmail.com
 abstract: > 
-  Wetlands cover approximately 6% of Earth's land surface, yet their
-  contribution to carbon storage, biodiversity, and rural livelihoods far
-  exceeds that share. Pressure on wetlands is greatest in sub-Saharan Africa,
-  where managing rising resource demand requires tracking seasonal and
-  inter-annual flooding and drying. Lake Chilwa, a shallow closed-basin Ramsar
-  site, supplies on average 20% of Malawi's fish catch, and managing its
-  fishery as the lake recedes requires timely maps of where water remains.
-  Water beneath emergent vegetation, termed flooded vegetation, is not
-  detected by the optical water indices that map open water, or by Sentinel-1
-  radar where the vegetation is dense or tall. Flooded vegetation is the
-  larger share of inundated area on the African floodplains where it has been
-  mapped, yet ground data to validate it are scarce. This study mapped open
-  water and flooded vegetation across the Lake Chilwa basin from 1984 to 2024.
-  The Highly Scalable Temporal Adaptive Reflectance Fusion Model was adapted
-  from pixel reflectance to basin water area, producing a 16-day record from
-  Landsat and Moderate Resolution Imaging Spectroradiometer observations. The
-  same model filled the missing pixels on six dates in 2012, when Landsat 7
-  alone imaged the basin. A random forest, trained and validated on 153
-  reference points from participatory mapping with migrant fishers, classified
-  the six images into open water, flooded vegetation, dry vegetation, and bare
-  soil. Open water averaged 1,153 km² across 936 time steps and fell to 48 km²
-  in November 2018, below the 513 km² minimum of the 1995 recession. A water
-  index threshold of zero classified all 40 open water points as water but
-  only 7 of the 41 flooded vegetation points (*p* < 0.001). Flooded vegetation
-  averaged 44% of total inundated area in annual spectral mixture analysis
-  across 41 years, and 23% to 32% in the 2012 class maps. Both shares were
-  lower bounds, because the class maps assigned 10 of the 41 flooded
-  vegetation points to open water. The random forest reached an overall
-  accuracy of 98.0% in cross-validation that withheld each sampling area in
-  turn, and 82.4% agreement on the gap-filled images. Open-water extent alone
-  therefore underestimated total inundated area, and annual means concealed
-  the 2018 minimum. Wetland monitoring in closed basins should report flooded
-  vegetation alongside open water at intervals shorter than one year, with
-  reference data mapped by resource users.
+  Inland wetlands are among Earth's most threatened ecosystems, yet tracking
+  their rapid hydro-ecological shifts remains a persistent remote sensing
+  challenge. Across sub-Saharan Africa, where wetlands sustain rural
+  populations and vital fisheries, optical water indices and C-band radar
+  systematically miss water beneath emergent reeds ("flooded vegetation").
+  Cloud cover, sensor gaps, and limited access also leave ground-truth
+  validation scarce. In Malawi's Lake Chilwa, a shallow, closed-basin Ramsar
+  site supplying 20% of the national fish catch, this observational gap
+  undermines fisheries governance and fuels conflict during lake recessions.
+  This study addressed the gap by integrating multi-sensor spatiotemporal
+  fusion with participatory mapping from migrant fishers to reconstruct Lake
+  Chilwa's inundation dynamics (1984–2024). The Highly Scalable Temporal
+  Adaptive Reflectance Fusion Model was adapted from pixel reflectance to
+  basin water area. Landsat and Moderate Resolution Imaging Spectroradiometer
+  data were fused to build a 16-day open-water record (936 time steps) and
+  reconstruct the missing pixels of six 2012 Landsat 7 scenes. A random forest
+  classifier, incorporating spectral mixture analysis and trained on 153
+  reference points from the participatory mapping, delineated open water,
+  flooded vegetation, dry vegetation, and bare soil. Open water averaged 1,153
+  km² over 41 years but collapsed to 48 km² in November 2018, far below the
+  1995 minimum (513 km²) and concealed by annual means. A water index
+  threshold of zero omitted 34 of 41 flooded vegetation points but none of 40
+  open water points (*p* < 0.001), so open-water extent underestimated total
+  inundated area. Flooded vegetation conservatively represented 44% of total
+  inundated area across 41-year spectral mixture analyses and 23%–32% in 2012
+  classifications, with the random forest achieving 98.0% spatial
+  cross-validation accuracy. Wetland monitoring in closed basins should
+  therefore report flooded vegetation alongside open water at sub-annual
+  intervals.
 keywords:
   - Wetland inundation dynamics
   - SAR backscatter
