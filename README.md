@@ -1,6 +1,4 @@
-# Mapping the wetland inundation dynamics of Lake Chilwa’s recession and refilling cycles using multisource remote sensing data
-
-*Integrating optical-radar time-series data with participatory mapping of migrant fishing communities*
+# Mapping intra- and inter-annual dynamics of open water and flooded vegetation at Lake Chilwa, Malawi, using Landsat and MODIS time-series fusion and participatory mapping
 
 ## Abstract
 
