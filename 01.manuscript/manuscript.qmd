@@ -24,8 +24,8 @@ abstract: >
   reconstruct Lake Chilwa's inundation dynamics (1984–2024). Landsat and
   MODIS observations were assimilated by Kalman filtering into a 16-day
   open-water record. The Highly Scalable Temporal Adaptive Reflectance
-  Fusion Model reconstructed the 2012 Landsat 7 pixels missing because of
-  scan-line corrector failure and cloud. A random forest classifier,
+  Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data
+  gap from sensor failure. A random forest classifier,
   incorporating spectral mixture analysis and trained on 153 reference
   points, delineated open water, flooded vegetation, dry vegetation, and
   bare soil. The classifier achieved an overall accuracy of 98.0% and a
