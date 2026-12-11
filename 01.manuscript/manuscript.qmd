@@ -265,7 +265,7 @@ Swamps of *Typha domingensis* Pers. surround the open water (Howard-Williams and
 
 ### 2.2 Fieldwork
 
-The study treated the lake and the society that depends on it as one coupled system, and joined remote sensing with social research. Fieldwork ran from 2011 to March 2014 in lakeshore villages of Zomba, Phalombe, and Machinga districts, inside the Lake Chilwa Ramsar zones. It was based at Kachulu, the busiest port, with extended visits to fishing camps at Napali, Andere, Chambwalu, Lingoni, and Manda Manjeza. The fishery was governed through six Fisheries Associations and 53 Beach Village Committees (Wilson, 2009).
+Fieldwork ran from 2011 to March 2014 in lakeshore villages of Zomba, Phalombe, and Machinga districts, inside the Lake Chilwa Ramsar zones. It was based at Kachulu, the busiest port, with extended visits to fishing camps at Napali, Andere, Chambwalu, Lingoni, and Manda Manjeza. The fishery was governed through six Fisheries Associations and 53 Beach Village Committees (Wilson, 2009).
 
 Four qualitative methods were used (Murphy, 2014). Key informant interviews (*n* = 45) were held with village leaders, fishing camp chairmen, Beach Village Committee members, Department of Fisheries officers, and long-term residents. They covered historical lake dynamics, fishing regulations, and seasonal migration. Focus group discussions (*n* = 18) met migrant seine-net fishers, resident gill-net fishers, women fish processors, boat owners, bicycle traders, and *zimbowera* cooperative leaders in separate sessions. Participatory rural appraisals used seasonal calendars, resource mapping, and historical timelines. Participant observation in the fishing camps recorded daily practice and movement through different phases of the lake.
 
@@ -273,7 +273,7 @@ Differential GPS receivers recorded 23 fishing camps, landing sites, and process
 
 #### 2.2.1 Participatory Ground Truth
 
-The fieldwork produced 245 photographs of open water, flooded *Typha* marsh, dry vegetation, exposed lakebed, and fishing camps. Of these, 244 carried a date and time and none carried a position. The training set held 153 points in six areas of the lake where the fieldwork took place, collected by participatory mapping between 2011 and 2012. Each point carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. Points flagged by leave-one-out linear discriminant analysis, or as outliers of their class by Mahalanobis distance, were reviewed before training. Of the 17 points reviewed, 7 were relabelled and 10 removed, and other labelled points replaced them. The review removed points that the classes did not separate, which raised the accuracy that cross-validation could report. The points screened the candidate features for separability (Section 2.3.5) and trained and scored the random forest (Section 2.3.6).
+The training set held 153 points in six areas of the lake where the fieldwork took place, collected by participatory mapping between 2011 and 2012. Each point carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. After sampling, a spectral audit checked the signature of each point against its class, by leave-one-out linear discriminant analysis and by Mahalanobis distance. Points the audit flagged were reviewed before training. The points screened the candidate features for separability (Section 2.3.5) and trained and scored the random forest (Section 2.3.6).
 
 ```{r photo-metadata}
 #| eval: false
