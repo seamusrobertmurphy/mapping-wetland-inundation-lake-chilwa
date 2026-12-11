@@ -273,7 +273,7 @@ Differential GPS receivers recorded 23 fishing camps, landing sites, and process
 
 #### 2.2.1 Participatory Ground Truth
 
-The training set held 153 points in six areas of the lake where the fieldwork took place, collected by participatory mapping between 2011 and 2012. Each point carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. After sampling, a spectral audit checked the signature of each point against its class, by leave-one-out linear discriminant analysis and by Mahalanobis distance. Points the audit flagged were reviewed before training. The points screened the candidate features for separability (Section 2.3.5) and trained and scored the random forest (Section 2.3.6).
+The training set held 153 points in six areas of the lake where the fieldwork took place, collected by participatory mapping between 2011 and 2012. Each point carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. After sampling, a spectral audit checked the signature of each point against its class, by leave-one-out linear discriminant analysis and by Mahalanobis distance (Mahalanobis, 1936). A point was flagged when its leave-one-out class differed from its label, or when its distance exceeded the 97.5% quantile of the chi-square distribution (Rousseeuw and van Zomeren, 1990). Points the audit flagged were reviewed before training. The points screened the candidate features for separability (Section 2.3.5) and trained and scored the random forest (Section 2.3.6).
 
 ```{r photo-metadata}
 #| eval: false
@@ -14404,6 +14404,8 @@ Mahdianpari, M., Salehi, B., Mohammadimanesh, F., & Motagh, M. (2017). Random fo
 
 Mahdianpari, M., Salehi, B., Mohammadimanesh, F., Homayouni, S., & Gill, E. (2019). The first wetland inventory map of Newfoundland at a spatial resolution of 10 m using Sentinel-1 and Sentinel-2 data on the Google Earth Engine cloud computing platform. *Remote Sensing*, *11*(1), 43.
 
+Mahalanobis, P. C. (1936). On the generalised distance in statistics. *Proceedings of the National Institute of Sciences of India*, *2*(1), 49-55.
+
 Martínez-Ferrer, L., Moreno-Martínez, Á., Campos-Taberner, M., García-Haro, F. J., Muñoz-Marí, J., Running, S. W., Kimball, J., Clinton, N., & Camps-Valls, G. (2022). Quantifying uncertainty in high resolution biophysical variable retrieval with machine learning. *Remote Sensing of Environment*, *280*, 113199.
 
 Matthews, M. W. (2011). A current review of empirical procedures of remote sensing in inland and near-coastal transitional waters. *International Journal of Remote Sensing*, *32*(21), 6855-6899.
@@ -14455,6 +14457,8 @@ Rebelo, L. M., McCartney, M. P., & Finlayson, C. M. (2010). Wetlands of Sub-Saha
 Rebelo, L.-M., Finlayson, C. M., & Nagabhatla, N. (2009). Remote sensing and GIS for wetland inventory, mapping and change analysis. *Journal of Environmental Management*, *90*(7), 2144-2153.
 
 Rebelo, L.-M., Senay, G. B., & McCartney, M. P. (2012). Flood Pulsing in the Sudd Wetland: Analysis of Seasonal Variations in Inundation and Evaporation in South Sudan. *Earth Interactions*, *16*(1), 1-19.
+
+Rousseeuw, P. J., & van Zomeren, B. C. (1990). Unmasking multivariate outliers and leverage points. *Journal of the American Statistical Association*, *85*(411), 633-639.
 
 Schlaffer, S., Chini, M., Dettmering, D., & Wagner, W. (2016). Mapping Wetlands in Zambia Using Seasonal Backscatter Signatures Derived from ENVISAT ASAR Time Series. *Remote Sensing*, *8*(5), 402.
 
