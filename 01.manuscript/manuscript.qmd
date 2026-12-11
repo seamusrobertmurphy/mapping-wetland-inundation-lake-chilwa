@@ -6465,6 +6465,17 @@ harmonic_open_water_series = freeze_namespace()
 
 Spectral mixture analysis estimated the fractions of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A pixel of reeds holding water is a mixture of water and vegetation, and a hard classification assigns it wholly to one. Four endmembers, the pure spectra that a mixed pixel is split into, were used. They were open water (129 samples, purity above 95%), flooded vegetation (117, above 85%), dry vegetation (69, above 90%), and bare soil or exposed lakebed (42, above 85%). An urban class was dropped, because lakeshore settlements and *zimbowera* camps are built of *Typha* and bamboo and are smaller than a pixel. Inaccurate endmembers bias every fraction (Yuan et al., 2026), so endmembers were taken from the imagery itself, once for each sensor era.
 
+The reflectance of each pixel was modelled as the sum of the four endmember spectra, each weighted by the fraction of the pixel it covered (@eq-unmix), following Feng et al. (2015).
+
+$$
+\begin{gathered}
+R_{i} = \sum_{k=1}^{4} f_{k}\,R_{ik} + \varepsilon_{i}\\
+\sum_{k=1}^{4} f_{k} = 1, \quad f_{k} \geq 0
+\end{gathered}
+$$ {#eq-unmix}
+
+In @eq-unmix, $R_{i}$ was the reflectance of the pixel in band $i$, $R_{ik}$ that of endmember $k$, and $\varepsilon_{i}$ the residual. The fraction $f_{k}$ was the share of the pixel covered by endmember $k$. Endmembers were numbered 1 for open water, 2 for flooded vegetation, 3 for dry vegetation, and 4 for bare soil.
+
 Each era supplied its own dry-season composite and pure-pixel spectra under the same purity rules. A single set from the 2020 Landsat 8 composite raised open water in the Landsat 5 era by approximately 300 km². That was enough to remove the 1995 drying that Njaya et al. (2011) recorded. Open water was brightest in the blue and green, at reflectances of 0.063 and 0.072, and fell to 0.007 in the first shortwave-infrared band (Figure 2a). Flooded vegetation reached 0.056 in that band against 0.248 for dry vegetation, and this fourfold contrast separated flooded from unflooded vegetation.
 
 Annual fractions followed the sub-pixel design of Halabisky et al. (2016). Every clear Landsat scene was unmixed into the four fractions, constrained to be non-negative and to sum to one. At each pixel, a harmonic model with a level, a linear drift, and annual and half-yearly terms was fitted to the open-water and flooded-vegetation fractions. The fitting window began at the single year and widened by up to six years either side until the fit covered 95% of the basin. The half-yearly terms were dropped where six years were not enough. Fitted fractions were read at 24 dates in each year and summed as fraction times pixel area.
@@ -7864,7 +7875,20 @@ Classification used a random forest (Breiman, 2001), which does not assume a dis
 
 The training set held 153 points in six sampling areas around the lake, collected by participatory mapping between 2011 and 2012. Each point was paired with one of six Landsat 7 images from 2012. It held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four.
 
-The 153 training points were placed at sites fishers used, from the lakeshore and the reeds to the *zimbowera* camps on reed outcrops in the open water. The random forest used 500 trees and 11 inputs. These were the nine features the LASSO kept and the water and flooded-vegetation fractions, unmixed with endmembers from each date's training points. The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that left out, in turn, each of five area blocks and each of the six image dates. The blocks were areas 1 to 4 and a northern block that joined areas 5 and 6. Within each fold, endmembers came from the training points alone, and the held-out points were unmixed with them. It was reported with an exact binomial 95% confidence interval (CI), Cohen's kappa (κ), and producer's and user's accuracy for each class (Section 3.5). Overfitting was measured as the ratio of the validation error rate to the inner cross-validation error rate, with a ratio above 1.1 marking overfitting. The contribution of each input group was tested by adapting the dataset comparison of Amoakoh et al. (2021). The random forest was refitted on every combination of the six reflectance bands, the three water indices, and the two fractions, and on MNDWI alone, under the same cross-validation.
+The 153 training points were placed at sites fishers used, from the lakeshore and the reeds to the *zimbowera* camps on reed outcrops in the open water. The random forest used 500 trees and 11 inputs. These were the nine features the LASSO kept and the water and flooded-vegetation fractions, unmixed by @eq-unmix with endmembers from each date's training points. Following Feng et al. (2015), the fractions entered the random forest as inputs alongside the bands and indices (@eq-rf).
+
+$$
+\begin{gathered}
+\mathbf{x} = \left(R_{1}, \ldots, R_{6},\ S_{1}, S_{2}, S_{3},\ f_{1}, f_{2}\right)\\
+\left\{h\left(\mathbf{x}, \Theta_{b}\right),\ b = 1, \ldots, 500\right\}\\
+p_{c}(\mathbf{x}) = \frac{1}{500}\sum_{b=1}^{500} \mathrm{I}\left[h\left(\mathbf{x}, \Theta_{b}\right) = c\right]\\
+H(\mathbf{x}) = -\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mathbf{x})
+\end{gathered}
+$$ {#eq-rf}
+
+The input vector $\mathbf{x}$ of a pixel held its reflectance in the six bands, $R_{1}$ to $R_{6}$, and its MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$ (Table 2). It also held the open-water and flooded-vegetation fractions, $f_{1}$ and $f_{2}$. Each tree $h$ was grown on a bootstrap sample of the training points, and $\Theta_{b}$ held the random sample and input choices of tree $b$. The probability $p_{c}(\mathbf{x})$ of class $c$, numbered as in @eq-unmix, was the share of the 500 trees voting for it. The indicator $\mathrm{I}[\cdot]$ was 1 when its condition held and 0 otherwise. The mapped class was the most probable, and the entropy $H(\mathbf{x})$, which was 0 when every tree agreed, measured the uncertainty of each pixel.
+
+The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that left out, in turn, each of five area blocks and each of the six image dates. The blocks were areas 1 to 4 and a northern block that joined areas 5 and 6. Within each fold, endmembers came from the training points alone, and the held-out points were unmixed with them. It was reported with an exact binomial 95% confidence interval (CI), Cohen's kappa (κ), and producer's and user's accuracy for each class (Section 3.5). Overfitting was measured as the ratio of the validation error rate to the inner cross-validation error rate, with a ratio above 1.1 marking overfitting. The contribution of each input group was tested by adapting the dataset comparison of Amoakoh et al. (2021). The random forest was refitted on every combination of the six reflectance bands, the three water indices, and the two fractions, and on MNDWI alone, under the same cross-validation.
 
 ```{r chilwa-candidates}
 #| echo: false
@@ -8981,6 +9005,17 @@ The strips did not bias the water measurement, but scaling a partial view up to 
 The 16-day record gave water area but not a map, so a separate 30 m surface was built for the fieldwork dates. A harmonic model of MNDWI, with a level, a linear drift, and annual and half-yearly terms, was fitted to each pixel. It used 243 Landsat 5, 7, and 8 scenes acquired between 1 June 2010 and 1 June 2014 and was read on each image date. Every pixel had at least 12 clear observations and the median pixel had 48, against six coefficients. When whole dates were withheld and predicted, the mean absolute error in MNDWI was 0.056 to 0.073, against 0.058 on the fitted observations. The surface supplied the lake outline for the basin delineation (Section 2.3.1).
 
 On the six image dates, Landsat 7 left large parts of the mapped extent, a 2,667 km² box enclosing the lake, unobserved. Composites of the clear views within 24 days of each date left 644 km² unseen on 22 February, 1,308 km² on 29 March, and 145 km² on 26 September. HISTARFM, rebuilt pixel by pixel for January to September 2012, gave an estimate for every pixel in every month. It filled the missing pixels from the 2002 to 2011 Landsat climatology and from MODIS. The rebuild kept the bright-value screen of Moreno-Martínez et al. (2020) but not its NDVI screen, so open-water pixels were filled. Landsat 7 observed 22% of the extent in February, none in March, 51% in April, all of it in May, and 95% in September.
+
+Each band of each pixel was estimated month by month as in @eq-histarfm, following Moreno-Martínez et al. (2020).
+
+$$
+\begin{gathered}
+\hat{x}_{t} = K_{t}\,L_{t} + \left(1 - K_{t}\right)\left(P_{t} - \beta_{t}\right)\\
+P_{t} = w_{t}\,C_{t} + \left(1 - w_{t}\right)M_{t}
+\end{gathered}
+$$ {#eq-histarfm}
+
+In @eq-histarfm, $\hat{x}_{t}$ was the gap-free reflectance in month $t$, $L_{t}$ the clear Landsat 7 reflectance, and $P_{t}$ the prior estimate made without Landsat. The bias $\beta_{t}$ of the prior against Landsat was carried from month to month and updated wherever Landsat saw the pixel. The Kalman gain $K_{t}$, from 0 to 1, weighted Landsat against the prior by their variances, and was 0 where Landsat saw nothing. The Landsat variance was pooled for each band from repeat clear views of a pixel within one month, 2002 to 2011. The prior combined $C_{t}$, the median of that calendar month in Landsat 5 and 7 imagery from 2002 to 2011, with $M_{t}$, MODIS reflectance downscaled to 30 m. Downscaling regressed the 2012 monthly Landsat 7 means on the MODIS means at each pixel. The weight $w_{t}$ was the inverse variance of $C_{t}$ over the sum of the inverse variances of $C_{t}$ and $M_{t}$.
 
 When each month's Landsat view was withheld and predicted, the root mean square error ranged from 0.008 in the September blue band to 0.053 in the February near infrared. The stated uncertainty was too small in every band and month, because the observed error ran 1.07 to 2.87 times the predicted standard deviation. The ratio was highest in February, at 2.43 to 2.87, and lowest in September, at 1.07 to 1.84.
 
@@ -14349,6 +14384,8 @@ Davis, T. J. (Ed.). (1994). *The Ramsar Convention manual: A guide to the Conven
 Demichelis, C., Oszwald, J., McKey, D., Essono, P.-Y. B., Sounguet, G.-P., & Braun, J.-J. (2023). Socio-ecological approach to a forest-swamp-savannah mosaic landscape using remote sensing and local knowledge: A case study in the Bas-Ogooué Ramsar site, Gabon. *Environmental Management*, *72*(6), 1241-1258.
 
 Durbin, J., & Koopman, S. J. (2012). *Time series analysis by state space methods*. Oxford University Press.
+
+Feng, Q., Gong, J., Liu, J., & Li, Y. (2015). Flood mapping based on multiple endmember spectral mixture analysis and random forest classifier, the case of Yuyao, China. *Remote Sensing*, *7*(9), 12539-12562.
 
 Feyisa, G. L., Meilby, H., Fensholt, R., & Proud, S. R. (2014). Automated water extraction index: A new technique for surface water mapping using Landsat imagery. *Remote Sensing of Environment*, *140*, 23-35.
 
