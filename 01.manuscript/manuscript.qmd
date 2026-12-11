@@ -5064,7 +5064,7 @@ Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al.,
 |----|----|----|
 | Landsat 4, 5, 7, 8, and 9 | 1984 to 2024; 16-day record from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone from 18 Oct 2011 to 25 Mar 2013; annual composites absent for 1985, 1988, 2002 and 2012 |
 | MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps | 500 m grid cannot resolve the vegetated class |
-| Field photographs | 2011 to 2014, 244 frames | 219 fall in February to June 2012; 21 carry unusable camera-clock defaults |
+| Ground truth points | 2011 to 2012; 153 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
 | Participatory and interview record | 2011 to March 2014 | Continuous |
 | Climate reanalysis and satellite | 1984 to 2024, 492 monthly steps | Continuous |
 
@@ -14391,7 +14391,7 @@ Kambombe, O., Ngongondo, C., Monjerezi, M., & Eneya, L. (2023). Investigating hu
 
 Kutser, T. (2012). The possibility of using the Landsat image archive for monitoring long time trends in coloured dissolved organic matter concentration in lake waters. *Remote Sensing of Environment*, *123*, 334-338.
 
-Lacaux, J. P., Tourre, Y. M., Vignolles, C., Ndione, J. A., & Lafaye, M. (2007). Classification of ponds from high-spatial resolution remote sensing: Application to Rift Valley Fever epidemics in Senegal. *Remote Sensing of Environment*, *106*(1), 66-80.
+Lacaux, J. P., Tourre, Y. M., Vignolles, C., Ndione, J. A., & Lafaye, M. (2007). Classification of ponds from high-spatial resolution remote sensing: Application to Rift Valley Fever epidemics in Senegal. *Remote Sensing of Environment*, *106*(1), 66-74.
 
 Lateef, L. O., Costa, H., & Cabral, P. (2025). Improved integrated framework for flooded crop damage and recovery assessment: A multi-source earth observation and participatory mapping in Hadejia, Nigeria. *Journal of Environmental Management*, *384*, 125542.
 
