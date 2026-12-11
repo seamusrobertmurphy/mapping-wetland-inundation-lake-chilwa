@@ -138,7 +138,7 @@ library(reticulate); library(rgee)
 # prompt to restart R; then re-run ee_Authenticate() and ee_Initialize().
 rgee::ee_install()
 rgee::ee_Authenticate()
-rgee::ee_Initialize(user = "seamusrobertmurphy", drive = TRUE, project = "manuscripts-december")
+rgee::ee_Initialize(user = "seamusrobertmurphy", drive = TRUE, project = "manuscripts-personal")
 
 # --- OPTIONAL: Service Account Key for non-interactive / web renders + GCS ---
 # Guide: https://r-spatial.github.io/rgee/articles/rgee05.html
@@ -220,7 +220,7 @@ ee_py <- Sys.getenv("EARTHENGINE_PYTHON",unset = Sys.getenv("RETICULATE_PYTHON",
 Sys.setenv(RETICULATE_PYTHON = ee_py)
 reticulate::use_python(ee_py, required = TRUE)
 library(rgee)
-rgee::ee_Initialize(user = "seamusrobertmurphy", drive = FALSE, project = "manuscripts-december")
+rgee::ee_Initialize(user = "seamusrobertmurphy", drive = FALSE, project = "manuscripts-personal")
 # gcs = TRUE also works once a Service Account Key is configured (see above).
 # `ee` and rgee helpers (ee_as_sf, sf_as_ee, ee_extract, Map$addLayer) available.
 
@@ -496,7 +496,7 @@ ee_py <- Sys.getenv("EARTHENGINE_PYTHON", unset = Sys.getenv("RETICULATE_PYTHON"
 Sys.setenv(RETICULATE_PYTHON = ee_py)
 reticulate::use_python(ee_py, required = TRUE)
 ee_Initialize(user = "seamusrobertmurphy", drive = FALSE,
-              project = "manuscripts-december", quiet = TRUE)
+              project = "manuscripts-personal", quiet = TRUE)
 
 basin <- st_read(here::here("03.outputs", "JSON", "chilwa_basin.geojson"), quiet = TRUE)
 aoi   <- sf_as_ee(st_geometry(basin))
@@ -1729,7 +1729,7 @@ if (Sys.getenv("PROJ_DATA") == "") {
 suppressPackageStartupMessages({library(rgee); library(sf); library(terra)})
 ee_py <- Sys.getenv("EARTHENGINE_PYTHON", unset = Sys.getenv("RETICULATE_PYTHON"))
 Sys.setenv(RETICULATE_PYTHON = ee_py); reticulate::use_python(ee_py, required = TRUE)
-ee_Initialize(user="seamusrobertmurphy", drive=FALSE, project="manuscripts-december", quiet=TRUE)
+ee_Initialize(user="seamusrobertmurphy", drive=FALSE, project="manuscripts-personal", quiet=TRUE)
 
 basin <- st_read(here::here("03.outputs/JSON/chilwa_basin.geojson"), quiet = TRUE)
 bb <- as.numeric(st_bbox(basin)); pad <- 0.05
@@ -2085,7 +2085,7 @@ WBT = os.path.expanduser("~/.local/share/R/whitebox/WBT/whitebox_tools")
 
 # 1. SRTM at 1 arc-second over the basin and 40 km beyond it, in 0.5 degree tiles.
 if not os.path.exists(LL):
-    ee.Initialize(project="manuscripts-december")
+    ee.Initialize(project="manuscripts-personal")
     # SRTM 1 arc-second elevation, https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003.
     # No inputs manifest row exists for it.
     srtm = ee.Image("USGS/SRTMGL1_003").select("elevation")
@@ -2135,7 +2135,7 @@ lake = rasterio.open(LAKE).read(1) == 1
 # 3b. Lake Chiuta: open water in at least a quarter of clear Landsat 8 views,
 #     April 2013 to December 2024, the largest such body north of 14.95 degrees S.
 if not os.path.exists(CHIUTA):
-    ee.Initialize(project="manuscripts-december")
+    ee.Initialize(project="manuscripts-personal")
     box = ee.Geometry.Rectangle([35.6, -15.0, 36.1, -14.5])
     def mndwi(i):
         ok = i.select("QA_PIXEL").bitwiseAnd(0b11010).eq(0)
@@ -3642,7 +3642,7 @@ import zipfile
 import ee
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "TIF", "RGB_photo_dates")
@@ -3833,7 +3833,7 @@ import ee
 import geopandas as gpd
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "TIF", "pansharpened_15m")
@@ -3989,7 +3989,7 @@ import os
 import ee
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "TIF", "RGB_highres")
@@ -4156,7 +4156,7 @@ import zipfile
 import ee
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "TIF", "RGB_highres")
@@ -4360,7 +4360,7 @@ import zipfile
 import ee
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "TIF", "ground_truth_aid")
@@ -4569,7 +4569,7 @@ import zipfile
 import ee
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "TIF", "basemap")
@@ -4890,7 +4890,7 @@ import zipfile
 import ee
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "TIF", "basemap")
@@ -5010,7 +5010,7 @@ suppressMessages({library(rgee); library(sf); library(jsonlite)})
 ee_py <- Sys.getenv("EARTHENGINE_PYTHON", unset = Sys.getenv("RETICULATE_PYTHON"))
 Sys.setenv(RETICULATE_PYTHON = ee_py); reticulate::use_python(ee_py, required = TRUE)
 ee_Initialize(user = "seamusrobertmurphy", drive = FALSE,
-              project = "manuscripts-december", quiet = TRUE)
+              project = "manuscripts-personal", quiet = TRUE)
 
 basin <- st_read(here::here("03.outputs","JSON","chilwa_basin.geojson"), quiet = TRUE)
 bb    <- as.numeric(st_bbox(basin))
@@ -5135,7 +5135,7 @@ All 12 features differed by class (Kruskal-Wallis test, *H*(3) = 81.2 to 138.0, 
 
 # ------------------------- CONFIG (edit here) --------------------------------
 cfg <- list(
-  ee_project   = Sys.getenv("EE_PROJECT", unset = "manuscripts-december"),
+  ee_project   = Sys.getenv("EE_PROJECT", unset = "manuscripts-personal"),
   python       = Sys.getenv("RETICULATE_PYTHON", unset = ""),  # "" = let reticulate choose
   lon          = 35.55,     # point inside Lake Chilwa (lon)
   lat          = -15.35,    # point inside Lake Chilwa (lat)
@@ -5451,7 +5451,7 @@ import os
 
 import ee
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 import json
@@ -5555,7 +5555,7 @@ if __name__ == "__main__":
 
 import ee, json
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 aoi = ee.FeatureCollection(
     json.load(open("/Volumes/PortableSSD/Github/mapping-wetland-inundation-lake-chilwa/03.outputs/JSON/chilwa_basin.geojson"))
@@ -5605,7 +5605,7 @@ import json
 import os
 import ee
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 ROOT = os.path.dirname(os.getcwd())
 
 with open(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")) as fh:
@@ -5696,7 +5696,7 @@ def near_date(centre, days, label):
 
 import ee, json, urllib.request, os
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 OUT = "/Volumes/PortableSSD/Github/mapping-wetland-inundation-lake-chilwa/02.inputs/L7_2012_RGB"
 os.makedirs(OUT, exist_ok=True)
@@ -5775,7 +5775,7 @@ import os
 
 import ee
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 BASIN = os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")
@@ -5875,7 +5875,7 @@ import os
 
 import ee
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "CSV")
@@ -6170,7 +6170,7 @@ import time
 
 import ee
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "CSV", "harmonic_open_water_annual.csv")
@@ -6733,7 +6733,7 @@ for (nm in names(ref_years)) {
 
 # ------------------------- CONFIG --------------------------------------------
 cfg <- list(
-  ee_project = Sys.getenv("EE_PROJECT", unset = "manuscripts-december"),
+  ee_project = Sys.getenv("EE_PROJECT", unset = "manuscripts-personal"),
   scheme     = "SCHEME_3",          # "SCHEME_3" or "SCHEME_4"
   ref_start  = "2020-06-01",         # reference composite window (dry season)
   ref_end    = "2020-10-31",
@@ -7174,7 +7174,7 @@ import ee
 
 H = harmonic_open_water_series  # from chunk harmonic-open-water-series
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = H.ROOT
 AOI = H.AOI
@@ -7241,7 +7241,7 @@ def window_for(year):
     raise SystemExit(f"{year} is not in the open-water series yet; run that first")
 
 
-ASSETS = "projects/manuscripts-december/assets/chilwa"
+ASSETS = "projects/manuscripts-personal/assets/chilwa"
 
 
 def batch_stats(stats, name, retries=3):
@@ -7415,7 +7415,7 @@ S = sma_harmonic_flooded_veg  # from chunk sma-harmonic-flooded-veg
 
 COMPOSITE_DAYS = 45   # Landsat looks either side of the mosaic date
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = H.ROOT
 OUT = os.path.join(ROOT, "03.outputs", "CSV", "palsar_flooded_vegetation.csv")
@@ -7771,7 +7771,7 @@ extract_spec_df <- function(ref_all, training, ee, scale = 30L) {
   df
 }
 # Example (uncomment in the notebook, after Methods objects exist):
-# ee <- reticulate::import("ee"); ee$Initialize(project = Sys.getenv("EE_PROJECT","manuscripts-december"))
+# ee <- reticulate::import("ee"); ee$Initialize(project = Sys.getenv("EE_PROJECT","manuscripts-personal"))
 # spec_df <- extract_spec_df(ref_all, training, ee)
 # write.csv(spec_df, "03.outputs/training_spectra.csv", row.names = FALSE)
 #
@@ -8611,7 +8611,7 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
   region <- ee$Geometry$Rectangle(as.list(unname(as.vector(box)[c(1, 3, 2, 4)])), "EPSG:32736", FALSE)
   gamma <- 0.6
   months <- 1:9
-  asset <- "projects/manuscripts-december/assets/chilwa/histarfm_inputs_2012"
+  asset <- "projects/manuscripts-personal/assets/chilwa/histarfm_inputs_2012"
   dir.create("03.outputs/TIF/histarfm_2012", showWarnings = FALSE)
   # Clear surface reflectance with the bright-value screen of Moreno-Martinez et al. (2020); their NDVI screen is left out because open water lies below it
   ls_prep <- function(img) {
@@ -9083,7 +9083,7 @@ import time
 
 import ee
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "CSV", "optical_water_16day.csv")
@@ -9322,7 +9322,7 @@ import time
 import ee
 import geopandas as gpd
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "03.outputs", "CSV", "avhrr_index_16day.csv")
@@ -11911,7 +11911,7 @@ import ee
 import geopandas as gpd
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 OUT = os.path.join(ROOT, "02.inputs", "CUBE", "chilwa_multisource_30m")
@@ -12654,7 +12654,7 @@ import zipfile
 import ee
 import requests
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())  # chunks run in 01.manuscript
 OUT_TIF = os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012")
@@ -12867,7 +12867,7 @@ def export(image, name, scale=30, tiles=2):
     import subprocess
     import time
 
-    asset = f"projects/manuscripts-december/assets/chilwa/{name.replace('-', '_')}"
+    asset = f"projects/manuscripts-personal/assets/chilwa/{name.replace('-', '_')}"
     try:
         ee.data.deleteAsset(asset)
     except ee.EEException:
@@ -13859,7 +13859,7 @@ import rasterio
 import requests
 import ee
 
-ee.Initialize(project="manuscripts-december")
+ee.Initialize(project="manuscripts-personal")
 
 ROOT = os.path.dirname(os.getcwd())
 SCRATCH = os.path.join(ROOT, "03.outputs", "TIF", "wofs_2012")
