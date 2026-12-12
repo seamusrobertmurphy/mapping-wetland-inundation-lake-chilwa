@@ -14492,8 +14492,8 @@ Every fitted step was tested on observations it had not used (Table 3). The Land
 *Table 3. Held-out validation of each fitted step.*\
 *RMSE, root mean square error; MODIS, Moderate Resolution Imaging Spectroradiometer; HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
-| Step | Held-out test | n | Unit | Held-out RMSE | Fitted RMSE | RMSE ratio | Theil's U bias |
-|:-----------------|:---------------------------|---------:|:-------------|--------:|--------:|-------:|--------:|
+| Step | Held-out test | n | Unit | RMSE cross-validation | RMSE full model | RMSE ratio | Theil's U bias |
+|:----------------|:------------------------|---------:|:-------------|------------:|------------:|-------:|--------:|
 | Landsat fill | Clear dates under real cloud masks | 3,760 | km² | 24.4 |  |  | 0.009 |
 | Landsat fill | Clear view by another satellite within 8 days | 93 | km² | 26.1 |  |  | 0.068 |
 | MODIS calibration | One step left out | 226 | km² | 34.6 | 34.1 | 1.017 | 0.000 |
