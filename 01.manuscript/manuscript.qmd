@@ -21,7 +21,7 @@ abstract: >
   fisheries governance and contributes to conflict during lake recessions. This study
   addressed the limitation by integrating multi-sensor spatiotemporal
   time-series fusion with participatory mapping from migrant fishers to
-  reconstruct Lake Chilwa's inundation dynamics (1984–2024). Landsat and
+  reconstruct Lake Chilwa's inundation dynamics (1984–2025). Landsat and
   MODIS observations were assimilated by Kalman filtering into a 16-day
   open-water record. The Highly Scalable Temporal Adaptive Reflectance
   Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data
@@ -32,7 +32,7 @@ abstract: >
   producer's accuracy of 100% for flooded vegetation. The Modified
   Normalised Difference Water Index, which maps water where it exceeds zero,
   reached a producer's accuracy of only 17% for that class. Open water
-  averaged 1,153 km² over 41 years but fell to 48 km² in November 2018,
+  averaged 1,161 km² over 42 years but fell to 89 km² in November 2018,
   the lowest extent observed in the record and concealed by annual means.
   Open-water extent underestimated total inundated area by a mean of 44% in
   annual spectral mixture analysis (1984–2024) and by 23%–32% in the six
@@ -113,7 +113,7 @@ The water of a shallow wetland spreads and recedes within a single season, and m
 
 Remote sensing provides the spatial data, yet it records neither how local resource users adapt nor who controls access to fluctuating resources (Yiran et al., 2012; Sulieman and Ahmed, 2013; Demichelis et al., 2023). Local knowledge enters remote sensing in two ways, as an independent check on a classification and as the variable the model predicts. In Hadejia, northern Nigeria, Lateef et al. (2025) checked satellite maps of crop recovery after floods against participatory mapping. Of the farmers who reported total crop loss, 91% had no recovery in the satellite assessment. In the Lower Omo Valley of Ethiopia, Hodbod et al. (2019) mapped ecosystem services with communities and extended those maps across the landscape with satellite imagery. Across a transboundary southern African landscape, Woodward et al. (2021) derived resource-use intensity classes from participatory-mapped resource areas, and Landsat spectra added little. Water beneath the densest emergent vegetation is hidden from optical and radar sensors alike (Ozesmi and Bauer, 2002; Slagter et al., 2020). At Lake Chilwa, fishers work through that vegetation each recession, so participatory mapping among them offered a low-cost source of reference data.
 
-This study combined multi-sensor remote sensing with 18 months of ethnographic fieldwork, between 2011 and March 2014, across three districts to map inundation in the Lake Chilwa basin. Lake Chilwa was treated as a socio-hydrological system, in which the lake and its fishing society change each other through two-way feedback (Blair and Buytaert, 2016; Xia et al., 2022). The study recorded one direction of that feedback, the movement of fishers as the lake rose and fell. The basin boundary was fixed, so the study measured open water and flooded vegetation as quantities that varied inside it (Pekel et al., 2016; Halabisky et al., 2016). To resolve change within each year, a 16-day record of open water for 1984 to 2024 joined Landsat and MODIS with a Kalman filter. To resolve change between years, spectral mixture analysis of every clear Landsat scene gave annual fractions of open water and flooded vegetation (Halabisky et al., 2016). For 2012, a random forest classified open water, flooded vegetation, dry vegetation, and bare soil on six dates. The random forest was trained and validated on reference points collected by participatory mapping among migrant fishers between 2011 and 2012. The 2012 maps were drawn on Landsat 7 images whose missing pixels were reconstructed with HISTARFM (Moreno-Martínez et al., 2020). The study tested one hypothesis.
+This study combined multi-sensor remote sensing with 18 months of ethnographic fieldwork, between 2011 and March 2014, across three districts to map inundation in the Lake Chilwa basin. Lake Chilwa was treated as a socio-hydrological system, in which the lake and its fishing society change each other through two-way feedback (Blair and Buytaert, 2016; Xia et al., 2022). The study recorded one direction of that feedback, the movement of fishers as the lake rose and fell. The basin boundary was fixed, so the study measured open water and flooded vegetation as quantities that varied inside it (Pekel et al., 2016; Halabisky et al., 2016). To resolve change within each year, a 16-day record of open water for 1984 to 2025 joined Landsat and MODIS with a Kalman filter. To resolve change between years, spectral mixture analysis of every clear Landsat scene gave annual fractions of open water and flooded vegetation (Halabisky et al., 2016). For 2012, a random forest classified open water, flooded vegetation, dry vegetation, and bare soil on six dates. The random forest was trained and validated on reference points collected by participatory mapping among migrant fishers between 2011 and 2012. The 2012 maps were drawn on Landsat 7 images whose missing pixels were reconstructed with HISTARFM (Moreno-Martínez et al., 2020). The study tested one hypothesis.
 
 **H1.** Water index thresholds omitted inundation beneath emergent vegetation, so open-water extent underestimated total inundated area.
 
@@ -5055,22 +5055,30 @@ cat("bounds.json written\n")
 
 ### 2.3 Data Cube Preparation
 
-Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1). Three products were built from it, a 16-day open-water record (Section 2.5), an annual record of cover fractions (Section 2.4), and class maps for six 2012 image dates (Section 2.4).
+Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1). The Landsat scenes of the lake used in the 16-day record were read from Microsoft Planetary Computer. Three products were built, a 16-day open-water record (Section 2.5), an annual record of cover fractions (Section 2.4), and class maps for six 2012 image dates (Section 2.4).
 
 *Table 1. Temporal coverage of each data stream.*\
 *MODIS, Moderate Resolution Imaging Spectroradiometer.*
 
 | Data stream | Coverage | Gaps |
 |----|----|----|
-| Landsat 4, 5, 7, 8, and 9 | 1984 to 2024; 16-day record from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone from 18 Oct 2011 to 25 Mar 2013; annual composites absent for 1985, 1988, 2002 and 2012 |
+| Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; 16-day record from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone from 18 Oct 2011 to 25 Mar 2013; annual composites absent for 1985, 1988, 2002 and 2012 |
 | MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps | 500 m grid cannot resolve the vegetated class |
 | Ground truth points | 2011 to 2012; 153 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
 | Participatory and interview record | 2011 to March 2014 | Continuous |
 | Climate reanalysis and satellite | 1984 to 2024, 492 monthly steps | Continuous |
 
-Landsat Collection 2 Level-2 surface reflectance from the Thematic Mapper, the Enhanced Thematic Mapper Plus, and the Operational Land Imager was treated as one series. Bands were matched to one set of blue, green, red, near-infrared, and two shortwave-infrared bands. Digital numbers (DN) were scaled to reflectance as DN × 0.0000275 − 0.2. Cloud, dilated cloud, cirrus, and cloud shadow were masked from the QA_PIXEL band, saturated pixels from QA_RADSAT, and scenes over 30% cloud were excluded. The record opened in 1984, because Multispectral Scanner scenes carried no shortwave-infrared band.
+Landsat scenes came from Collection 2 Level-2, taken by the Thematic Mapper (TM), the Enhanced Thematic Mapper Plus (ETM+), and the Operational Land Imager (OLI). Tier 1 held scenes that were precision and terrain corrected and radiometrically inter-calibrated across the Landsat sensors, with image-to-image georegistration within 12 m radial root mean square error (U.S. Geological Survey, n.d.). Tier 2 scenes met the same radiometric standard but not the Tier 1 geometry specification. The causes included "less accurate orbital information (specific to older Landsat sensors), significant cloud cover, insufficient ground control, or other factors" (U.S. Geological Survey, n.d.). TM and ETM+ surface reflectance came from the Landsat Ecosystem Disturbance Adaptive Processing System (LEDAPS) version 3.4.0 (Masek et al., 2006). LEDAPS applied the 6S radiative transfer model to top-of-atmosphere reflectance, with water vapour, ozone, geopotential height, aerosol optical thickness, and elevation as inputs (Vermote et al., 1997). OLI surface reflectance came from the Land Surface Reflectance Code (LaSRC) version 1.5.0, which used its own radiative transfer algorithm (Vermote et al., 2016). Cloud, cloud shadow, and snow were flagged in the QA_PIXEL band by CFMask version 3.3.1, the C version of Fmask 3.3 (Zhu and Woodcock, 2012; Zhu et al., 2015). Digital numbers (DN) were scaled to reflectance as DN × 0.0000275 − 0.2. Pixels flagged as dilated cloud, cirrus, cloud, or cloud shadow were masked in every product. Saturated pixels flagged in the QA_RADSAT band were also masked from the annual composites, and scenes over 30% cloud were left out of them. TM and ETM+ bands 1 to 5 and 7, and OLI bands 2 to 7, were matched to one set of blue, green, red, near-infrared, and two shortwave-infrared bands. The record opened in 1984, because Multispectral Scanner scenes carried no shortwave-infrared band.
 
-Landsat 5 stopped imaging the basin on 18 October 2011, and Landsat 8 began on 25 March 2013. Landsat 7 alone covered the 17 months between, which included the 2012 fieldwork. Its scan-line corrector had failed in May 2003, so every later scene had strips of missing data that widened toward the image edge. The strips moved between passes, and the 41 scenes of 2012 together left none of the basin unobserved. Landsat 7 coverage was measured from observed pixels, because cloud metadata did not record the strips. MODIS 8-day 500 m surface reflectance composites (MOD09A1) carried the green and shortwave-infrared bands that MNDWI required, without a break from February 2000.
+Landsat 5 stopped imaging the basin on 18 October 2011, and Landsat 8 began on 25 March 2013. Landsat 7 alone covered the 17 months between, which included the 2012 fieldwork. Its scan-line corrector had failed in May 2003, so every later scene had strips of missing data that widened toward the image edge. The strips moved between passes, and the 41 scenes of 2012 together left none of the basin unobserved. Landsat 7 coverage was measured from observed pixels, because cloud metadata did not record the strips.
+
+MODIS 8-day 500 m surface reflectance composites came from Collection 6.1, from Terra (MOD09A1) from February 2000 and Aqua (MYD09A1) from 2002. The MODIS correction took scattering and absorption terms from precomputed look-up tables, and retrieved aerosol optical thickness in a first pass for use in a second (Vermote et al., 2002). Each composite kept, for every pixel, the observation of the 8 days with the highest quality score and the lowest view angle. The score was lower for cloud, cloud shadow, aerosol, snow, view angles of 60° or more, and solar zenith angles of 85° or more (Roger et al., 2020). Reflectance was scaled by 0.0001. Pixels whose State QA cloud state was other than clear, or that carried the cloud shadow flag, were masked. Bands 3, 4, 1, 2, 6, and 7 were matched to the Landsat bands. The HISTARFM rebuild (@eq-histarfm) used Terra alone and also masked its internal cloud flag. It resampled MODIS from the 500 m sinusoidal grid to the 30 m Landsat grid in Universal Transverse Mercator zone 36 South by nearest neighbour.
+
+For the 16-day record, every Landsat scene of Worldwide Reference System path 167, rows 70 and 71, with scene cloud of 80% or less was read, Tier 2 included. The 1,697 scenes fell on 925 dates from 1984 to 2025, and 133 of them were Tier 2. Tier 2 was included because it held the only scenes of 71 dates, among them 22 October 1995. Each was cut to a lake zone of 3,974 km², the lake outline buffered by 15 km within the derived basin. Scenes were resampled to the 30 m grid by nearest neighbour. Tier 2 scenes were registered to the mean MNDWI of all Tier 1 scenes by masked normalised cross-correlation (Padfield, 2012), at 60 m and then at 30 m. A scene was moved where the move raised its Pearson correlation with that mean by 0.02 or more. It was dropped where the correlation stayed below 0.6, or where cloud hid almost all of the zone. Of the 133 Tier 2 scenes, 63 were moved, by a median of 3.5 km and up to 32.8 km, 41 were left in place, and 29 were dropped. None of 79 Tier 1 control scenes met the rule for a move.
+
+Water was taken as MNDWI above zero (Xu, 2006). Cloud, cloud shadow, and the Landsat 7 strips hid part of the zone on most dates. A hidden pixel took the state of the same pixel on the nearest earlier and nearest later dates that saw it, within 48 days, where the two agreed. Elsewhere, the pixel was water where its occurrence, the share of all other dates on which it was seen wet, reached a threshold α. This followed Zhao and Gao (2018, Section 2.2), who assumed that "if all uncontaminated pixels with the same water occurrence value of α are classified as water, then all contaminated pixels that have water occurrence values greater than or equal to α should also be covered by water". They set α from the occurrence histogram of the seen water with a weighting factor of 0.17. Here, α was the occurrence that best separated the seen water of each date from its seen land.
+
+The fill was tested in two ways. In 3,760 trials, each of 94 Tier 1 dates with at least 98% of the zone seen was hidden under the real masks of 40 partly seen dates. Filled open water differed from the water seen on the clear date by a root mean square error (RMSE) of 24.4 km², with a median absolute error of 0.4%. On 93 partly seen dates with a clear Tier 1 view by another Landsat satellite within 8 days, the RMSE was 26.1 km² and the median error 1.0%. Scaling the water seen up to the whole zone gave an RMSE of 284.8 km² on the same 93 dates.
 
 A 30 m MNDWI surface for the fieldwork dates came from a harmonic model with a level, a linear drift, and annual and half-yearly terms, fitted to each pixel. It used 243 Landsat 5, 7, and 8 scenes from 1 June 2010 to 1 June 2014. Every pixel had at least 12 clear observations, and the median pixel had 48. Predicting withheld dates gave a mean absolute error in MNDWI of 0.056 to 0.073, against 0.058 on the fitted observations.
 
@@ -6462,6 +6470,330 @@ if __name__ == "__main__":
 
 
 harmonic_open_water_series = freeze_namespace()
+```
+
+```{python landsat-archive-lake}
+#| eval: false
+#| echo: false
+
+"""
+Every Landsat Collection 2 Level-2 scene of WRS-2 path 167, rows 070 and 071,
+with scene cloud up to 80%, Tier 1 and Tier 2, 1984 to 2025, cut to the lake
+zone and reduced to MNDWI.
+
+The lake zone is the lake outline buffered by 15 km and clipped to the derived
+basin. Each scene is resampled by nearest neighbour onto one 30 m grid in UTM
+zone 36 South. Pixels flagged in QA_PIXEL as dilated cloud, cirrus, cloud,
+cloud shadow or snow (bits 1 to 5) are masked, as is fill. Reflectance is
+DN x 0.0000275 - 0.2. MNDWI is stored x 100 as int8, -128 where masked.
+
+Writes 03.outputs/CSV/landsat_scenes_lake.csv, one row per scene, and one file
+per scene under 02.inputs/DATA/landsat_pc_lake_zone/stack/. Existing files are
+kept, so a rerun fetches only what is missing.
+"""
+import csv, json, os, time, threading, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import numpy as np, rasterio, geopandas as gpd
+from rasterio.warp import reproject, Resampling
+from rasterio.transform import from_origin
+
+ROOT = os.path.dirname(os.getcwd())
+STACK = os.path.join(ROOT, "02.inputs", "DATA", "landsat_pc_lake_zone", "stack")
+SCENES = os.path.join(ROOT, "03.outputs", "CSV", "landsat_scenes_lake.csv")
+os.makedirs(STACK, exist_ok=True)
+os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF",
+                  GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
+
+# Lake outline cut from HydroLAKES version 1.0,
+# https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip. No inputs manifest row exists for it.
+lake = gpd.read_file(os.path.join(ROOT, "02.inputs", "SHP", "lakes_site.shp")).to_crs(32736)
+basin = gpd.read_file(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")).to_crs(32736)
+zone = lake.buffer(15000).union_all().intersection(basin.union_all())
+x0, y0, x1, y1 = [round(v / 30) * 30 for v in zone.bounds]
+W, H = int((x1 - x0) / 30), int((y1 - y0) / 30)
+TF = from_origin(x0, y1, 30, 30)
+json.dump({"x0": x0, "y1": y1, "W": W, "H": H}, open(os.path.join(STACK, "grid.json"), "w"))
+
+# Landsat Collection 2 Level-2 on Microsoft Planetary Computer,
+# https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2. No inputs manifest row exists for it.
+STAC = "https://planetarycomputer.microsoft.com/api/stac/v1"
+TOKEN = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
+
+if not os.path.exists(SCENES):
+    body = {"collections": ["landsat-c2-l2"], "bbox": [35.553, -15.511, 35.855, -15.049],
+            "datetime": "1982-01-01T00:00:00Z/2025-12-31T23:59:59Z", "limit": 1000,
+            "query": {"eo:cloud_cover": {"lte": 80}}}
+    url, items = f"{STAC}/search", []
+    while True:
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
+        page = json.load(urllib.request.urlopen(req, timeout=180)); items += page["features"]
+        nxt = [l for l in page.get("links", []) if l.get("rel") == "next"]
+        if not nxt: break
+        body, url = nxt[0].get("body", body), nxt[0]["href"]
+    rows = sorted(({"id": f["id"], "date": f["properties"]["datetime"][:10], "platform": f["properties"]["platform"],
+                    "row": f["properties"]["landsat:wrs_row"], "tier": f["properties"]["landsat:collection_category"],
+                    "cloud": f["properties"]["eo:cloud_cover"]}
+                   for f in items if f["properties"].get("landsat:wrs_path") == "167"), key=lambda r: r["id"])
+    with open(SCENES, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+scenes = list(csv.DictReader(open(SCENES)))
+
+lock, tok = threading.Lock(), {"t": None, "at": 0.0}
+def token():
+    with lock:
+        if time.time() - tok["at"] > 600:
+            tok["t"] = json.load(urllib.request.urlopen(TOKEN, timeout=60))["token"]; tok["at"] = time.time()
+        return tok["t"]
+
+def band(href):
+    arr = np.zeros((H, W), dtype=np.float32)
+    with rasterio.open(href) as src:
+        reproject(rasterio.band(src, 1), arr, dst_transform=TF, dst_crs="EPSG:32736",
+                  resampling=Resampling.nearest, src_nodata=0, dst_nodata=0)
+    return arr
+
+def fetch(sid):
+    out = os.path.join(STACK, f"{sid}.npz")
+    if os.path.exists(out): return sid, "kept"
+    for attempt in range(3):
+        try:
+            item = json.load(urllib.request.urlopen(f"{STAC}/collections/landsat-c2-l2/items/{sid}", timeout=120))
+            g, s, q = (band(item["assets"][b]["href"] + "?" + token()) for b in ("green", "swir16", "qa_pixel"))
+            qa = q.astype(np.int64)
+            masked = (qa <= 1) | (((qa >> 1) & 31) != 0) | (g == 0) | (s == 0)
+            gr, sw = g * 0.0000275 - 0.2, s * 0.0000275 - 0.2
+            m = np.clip((gr - sw) / np.where(np.abs(gr + sw) < 1e-6, 1e-6, gr + sw), -1, 1)
+            mm = np.round(m * 100).astype(np.int8); mm[masked] = -128
+            np.savez_compressed(out, m=mm); return sid, "fetched"
+        except Exception as e:
+            err = e; time.sleep(10 * (attempt + 1))
+    return sid, f"failed: {err}"
+
+with ThreadPoolExecutor(max_workers=10) as ex:
+    status = dict(f.result() for f in as_completed([ex.submit(fetch, s["id"]) for s in scenes]))
+print(f"{len(scenes)} scenes listed, {sum(v != 'kept' and not v.startswith('failed') for v in status.values())} fetched, "
+      f"{sum(v.startswith('failed') for v in status.values())} failed:", [k for k, v in status.items() if v.startswith("failed")])
+```
+
+```{python landsat-register-tier2}
+#| eval: false
+#| echo: false
+
+"""
+Registration of Tier 2 scenes to Tier 1.
+
+Tier 1 scenes are registered to within 12 m radial RMSE, but Tier 2 scenes over
+the lake were found misplaced by up to 21.6 km. The reference is the mean MNDWI
+of all Tier 1 scenes, whose hills and fields hold still. Each Tier 2 scene, and
+80 Tier 1 scenes drawn at random as controls, is matched to it by masked
+normalised cross-correlation (Padfield, 2012) at 60 m, and the shift is refined
+at 30 m by the Pearson r of the overlap.
+
+Writes 03.outputs/CSV/landsat_tier2_registration.csv, one row per scene, with
+the shift in pixels and r before and after it.
+"""
+import csv, json, os
+import numpy as np
+from skimage.registration import phase_cross_correlation
+
+ROOT = os.path.dirname(os.getcwd())
+DATA = os.path.join(ROOT, "02.inputs", "DATA", "landsat_pc_lake_zone")
+STACK = os.path.join(DATA, "stack")
+OUT = os.path.join(ROOT, "03.outputs", "CSV", "landsat_tier2_registration.csv")
+
+if not os.path.exists(OUT):
+    g = json.load(open(os.path.join(STACK, "grid.json"))); H, W = g["H"], g["W"]
+    scenes = {r["id"]: r for r in csv.DictReader(open(os.path.join(ROOT, "03.outputs", "CSV", "landsat_scenes_lake.csv")))}
+    have = [i for i in sorted(scenes) if os.path.exists(os.path.join(STACK, f"{i}.npz"))]
+    t1 = [i for i in have if scenes[i]["tier"] == "T1"]; t2 = [i for i in have if scenes[i]["tier"] == "T2"]
+    load = lambda i: np.load(os.path.join(STACK, f"{i}.npz"))["m"]
+
+    ref_path = os.path.join(DATA, "ref_mean_mndwi.npz")
+    if not os.path.exists(ref_path):
+        s = np.zeros((H, W), np.int64); n = np.zeros((H, W), np.int32)
+        for i in t1:
+            m = load(i); v = m != -128; s[v] += m[v]; n += v
+        np.savez_compressed(ref_path, mean=(s / np.maximum(n, 1)).astype(np.float32), n=n)
+    r = np.load(ref_path); ref, refm = r["mean"], r["n"] >= 20
+
+    F, Hc, Wc = 2, (H // 2) * 2, (W // 2) * 2
+    def coarse(a, mask):
+        a, mask = a[:Hc, :Wc], mask[:Hc, :Wc]
+        s = np.where(mask, a, 0).reshape(Hc // F, F, Wc // F, F).sum((1, 3))
+        n = mask.reshape(Hc // F, F, Wc // F, F).sum((1, 3))
+        return s / np.maximum(n, 1), n == F * F
+    rc, rcm = coarse(ref, refm)
+
+    def corr(a, am, dy, dx):
+        sh = np.roll(np.roll(a, dy, 0), dx, 1); shm = np.roll(np.roll(am, dy, 0), dx, 1)
+        o = shm & refm
+        return float(np.corrcoef(sh[o], ref[o])[0, 1]) if o.sum() > 1000 else np.nan
+
+    rng = np.random.default_rng(1)
+    todo = [("T2", i) for i in t2] + [("T1", i) for i in rng.choice(t1, 80, replace=False)]
+    rows = []
+    for tier, i in todo:
+        m = load(i); am = m != -128
+        if am.mean() < 0.02: continue
+        a = np.where(am, m / 100.0, 0).astype(np.float32)
+        ac, acm = coarse(a, am)
+        sh = phase_cross_correlation(rc, ac, reference_mask=rcm, moving_mask=acm)
+        sh = sh[0] if isinstance(sh, tuple) else sh
+        cy, cx = int(round(sh[0])) * F, int(round(sh[1])) * F
+        best = (-2.0, 0, 0)
+        for dy in range(cy - 2, cy + 3):
+            for dx in range(cx - 2, cx + 3):
+                c = corr(a, am, dy, dx)
+                if c == c and c > best[0]: best = (c, dy, dx)
+        rows.append({"id": i, "date": scenes[i]["date"], "row": scenes[i]["row"], "tier": tier, "seen": round(float(am.mean()), 3),
+                     "dy_px": best[1], "dx_px": best[2], "r_shifted": round(best[0], 4), "r_unshifted": round(corr(a, am, 0, 0), 4)})
+    with open(OUT, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    print(f"registered {len(rows)} scenes")
+```
+
+```{python landsat-fill-hidden}
+#| eval: false
+#| echo: false
+
+"""
+Open water on every Landsat date, with pixels hidden by cloud, shadow or the
+Landsat 7 strips filled.
+
+Scenes of one date are merged over the lake zone, Tier 1 first. A Tier 2 scene
+is moved by its measured shift when the shift raises r by 0.02 or more, and is
+dropped when its best r stays below 0.6 or when it was too hidden to register. Water is MNDWI above 0.
+
+A hidden pixel takes the state of the same pixel on the nearest earlier and the
+nearest later date that saw it, within 48 days, when the two agree. Otherwise
+it is water when its occurrence, the share of all other dates that saw it wet,
+reaches the threshold that best separates the seen water of that date from its
+seen land (after Zhao and Gao, 2018).
+
+Two checks. Masked trials hide each Tier 1 date at least 98% seen under the
+real masks of 40 partly seen dates, and compare the filled area with what was
+there. Real pairs compare each partly seen date with a Tier 1 date at least 98%
+seen by another satellite within 8 days, filling without that date.
+
+Writes 03.outputs/CSV/landsat_water_filled.csv, landsat_fill_trials.csv and
+landsat_fill_pairs.csv.
+"""
+import csv, json, os, collections, datetime as dt
+import numpy as np, geopandas as gpd
+from rasterio.features import geometry_mask
+from rasterio.transform import from_origin
+
+ROOT = os.path.dirname(os.getcwd())
+CSVD = os.path.join(ROOT, "03.outputs", "CSV")
+DATA = os.path.join(ROOT, "02.inputs", "DATA", "landsat_pc_lake_zone")
+STACK = os.path.join(DATA, "stack")
+OUT = {k: os.path.join(CSVD, f"landsat_{k}.csv") for k in ("water_filled", "fill_trials", "fill_pairs")}
+GAP, PX = 48, 0.0009
+
+if not all(os.path.exists(p) for p in OUT.values()):
+    g = json.load(open(os.path.join(STACK, "grid.json"))); H, W = g["H"], g["W"]
+    # Lake outline cut from HydroLAKES version 1.0,
+    # https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip. No inputs manifest row exists for it.
+    lake = gpd.read_file(os.path.join(ROOT, "02.inputs", "SHP", "lakes_site.shp")).to_crs(32736)
+    basin = gpd.read_file(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")).to_crs(32736)
+    zone = lake.buffer(15000).union_all().intersection(basin.union_all())
+    zi = np.flatnonzero(~geometry_mask([zone], (H, W), from_origin(g["x0"], g["y1"], 30, 30)))
+
+    scenes = {r["id"]: r for r in csv.DictReader(open(os.path.join(CSVD, "landsat_scenes_lake.csv")))}
+    reg = {r["id"]: r for r in csv.DictReader(open(os.path.join(CSVD, "landsat_tier2_registration.csv"))) if r["tier"] == "T2"}
+    bydate = collections.defaultdict(list)
+    for i in sorted(scenes):
+        if os.path.exists(os.path.join(STACK, f"{i}.npz")): bydate[scenes[i]["date"]].append(i)
+    dates = sorted(bydate)
+
+    stack_path = os.path.join(DATA, "stack_zone_reg.npz")
+    if os.path.exists(stack_path):
+        M = np.load(stack_path)["M"]
+    else:
+        M = np.full((len(dates), zi.size), -128, np.int8)
+        for k, d in enumerate(dates):
+            for i in sorted(bydate[d], key=lambda i: (scenes[i]["tier"], i)):
+                m = np.load(os.path.join(STACK, f"{i}.npz"))["m"]
+                if scenes[i]["tier"] == "T2":
+                    r = reg.get(i)
+                    if r is None or max(float(r["r_shifted"]), float(r["r_unshifted"])) < 0.6: continue
+                    if float(r["r_shifted"]) >= float(r["r_unshifted"]) + 0.02:
+                        dy, dx = int(r["dy_px"]), int(r["dx_px"])
+                        m = np.roll(np.roll(m, dy, 0), dx, 1)
+                        if dy > 0: m[:dy] = -128
+                        if dy < 0: m[dy:] = -128
+                        if dx > 0: m[:, :dx] = -128
+                        if dx < 0: m[:, dx:] = -128
+                mv = m.ravel()[zi]; take = (M[k] == -128) & (mv != -128); M[k][take] = mv[take]
+        np.savez_compressed(stack_path, M=M)
+
+    valid = M != -128; water = valid & (M > 0); seen = valid.mean(1)
+    day = np.array([dt.date.fromisoformat(d).toordinal() for d in dates])
+    tier2 = {d for d in dates if any(scenes[i]["tier"] == "T2" for i in bydate[d])}
+    strips = {d for d in dates if any(scenes[i]["platform"] == "landsat-7" for i in bydate[d]) and d >= "2003-05-31"}
+    Vsum, Wsum = valid.sum(0).astype(np.int32), water.sum(0).astype(np.int32)
+    hist = lambda o: np.bincount(np.clip(np.round(o * 100).astype(int), 0, 100), minlength=101)
+
+    def neighbours(t, skip=()):
+        out = []
+        for order in (range(t - 1, -1, -1), range(t + 1, len(dates))):
+            st = np.full(zi.size, -1, np.int8)
+            for k in order:
+                if abs(day[k] - day[t]) > GAP: break
+                if k in skip: continue
+                new = (st == -1) & valid[k]; st[new] = water[k][new]
+            out.append(st)
+        return out
+
+    def filled(obs, wat, occ, prev, nxt):
+        hid = ~obs
+        if wat.any():
+            hw, hl = hist(occ[wat]), hist(occ[obs & ~wat])
+            err = np.concatenate([[0], np.cumsum(hw)[:-1]]) + (hl.sum() - np.concatenate([[0], np.cumsum(hl)[:-1]]))
+            ks = np.flatnonzero(err == err.min()); thr = ks[len(ks) // 2] / 100.0
+        else:
+            thr = 1.01
+        agree = (prev >= 0) & (prev == nxt)
+        return (wat.sum() + np.sum(hid & np.where(agree, prev == 1, occ >= thr))) * PX
+
+    def occurrence(*drop):
+        v = Vsum - sum(valid[k] for k in drop); w = Wsum - sum(water[k] for k in drop)
+        return np.where(v > 0, w / np.maximum(v, 1), 0.0)
+
+    rows = []
+    for k, d in enumerate(dates):
+        rows.append({"date": d, "platforms": " ".join(sorted({scenes[i]["platform"] for i in bydate[d]})),
+                     "tiers": " ".join(sorted({scenes[i]["tier"] for i in bydate[d]})), "seen": round(float(seen[k]), 4),
+                     "water_seen_km2": round(water[k].sum() * PX, 1),
+                     "water_km2": round(float(filled(valid[k], water[k], occurrence(k), *neighbours(k))), 1)})
+    with open(OUT["water_filled"], "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+
+    truth = [k for k in range(len(dates)) if seen[k] >= 0.98 and dates[k] not in tier2]
+    masks = [k for k in range(len(dates)) if 0.10 <= seen[k] <= 0.92]
+    rng = np.random.default_rng(2026); trials = []
+    for t in truth:
+        occ, (prev, nxt) = occurrence(t), neighbours(t)
+        for mk in rng.choice(masks, size=min(40, len(masks)), replace=False):
+            obs = valid[t] & valid[mk]
+            trials.append({"truth_date": dates[t], "mask_date": dates[mk], "mask": "strips" if dates[mk] in strips else "cloud",
+                           "seen": round(float(obs.mean()), 4), "true_km2": round(water[t].sum() * PX, 1),
+                           "filled_km2": round(float(filled(obs, water[t] & obs, occ, prev, nxt)), 1)})
+    with open(OUT["fill_trials"], "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(trials[0])); w.writeheader(); w.writerows(trials)
+
+    pairs = []
+    for i, r in enumerate(rows):
+        if not 0.10 <= r["seen"] < 0.95: continue
+        cand = [j for j in range(len(dates)) if seen[j] >= 0.98 and dates[j] not in tier2 and 0 < abs(day[j] - day[i]) <= 8]
+        if not cand: continue
+        j = min(cand, key=lambda j: abs(day[j] - day[i]))
+        pairs.append({"date": dates[i], "clear_date": dates[j], "seen": r["seen"], "clear_km2": rows[j]["water_seen_km2"],
+                      "scaled_km2": round(water[i].sum() * PX / max(seen[i], 1e-6), 1),
+                      "filled_km2": round(float(filled(valid[i], water[i], occurrence(i, j), *neighbours(i, skip={j}))), 1)})
+    with open(OUT["fill_pairs"], "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(pairs[0])); w.writeheader(); w.writerows(pairs)
+    print(f"{len(rows)} dates, {len(trials)} masked trials, {len(pairs)} real pairs")
 ```
 
 ### 2.4 Classification and Validation
@@ -8773,15 +9105,8 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
   points_sum <- scored |> dplyr::group_by(pixel) |> dplyr::summarise(points = dplyr::n(), correct = sum(predicted == class), .groups = "drop") |>
     dplyr::bind_rows(dplyr::summarise(scored, pixel = "all with an estimate", points = dplyr::n(), correct = sum(predicted == class))) |>
     dplyr::mutate(accuracy = correct / points, lo95 = mapply(function(x, n) stats::binom.test(x, n)$conf.int[1], correct, points), hi95 = mapply(function(x, n) stats::binom.test(x, n)$conf.int[2], correct, points))
-  # The sixteen-day record of Section 2.3 at the step nearest each date, against the class map of the fused image
-  rec <- readr::read_csv("03.outputs/CSV/chilwa_inundation_16day.csv", show_col_types = FALSE)
-  record_tbl <- dplyr::bind_rows(lapply(dates, function(d) {
-    s <- rec[which.min(abs(rec$date - as.Date(d))), ]
-    a <- dplyr::filter(areas_tbl, date == d)
-    data.frame(date = d, record_step = as.character(s$date), record_open_water_km2 = s$open_water_km2, record_lo95 = s$open_water_lo95, record_hi95 = s$open_water_hi95, class_map_open_water_km2 = a$area_km2[1], class_map_flooded_vegetation_km2 = a$area_km2[2])
-  }))
   wb <- openxlsx::createWorkbook()
-  sheets <- list(R = data.frame(band = bands, R = R, sd = sqrt(R), degrees_of_freedom = ss$df), holdout = holdout, areas = areas_tbl, points = points_sum, point_detail = points_tbl, record = record_tbl)
+  sheets <- list(R = data.frame(band = bands, R = R, sd = sqrt(R), degrees_of_freedom = ss$df), holdout = holdout, areas = areas_tbl, points = points_sum, point_detail = points_tbl)
   for (n in names(sheets)) { openxlsx::addWorksheet(wb, n); openxlsx::writeData(wb, n, sheets[[n]]) }
   openxlsx::saveWorkbook(wb, "03.outputs/TABLES/histarfm_2012.xlsx", overwrite = TRUE)
   cols <- c("#2563eb", "#10b981", "#334155", "#94a3b8")
@@ -8979,15 +9304,17 @@ write.csv(sma_df, here::here("03.outputs", "sma_annual_fractions.csv"), row.name
 
 ### 2.5 Sixteen-Day Record
 
-Open water was reported at 16-day steps, the Landsat revisit interval, from 1 January 1984 to 16 December 2024. Of the 936 steps, 567 had a direct observation and 369 were estimated by the model alone. The interval was chosen because the lake changed by a median of 144 km² within a single year, which an annual composite averages away. That change was the spread between the 10th and 90th percentiles, across 25 years with clear observations in both seasons.
+Open water within the lake zone was reported at 16-day steps, the Landsat revisit interval, from 1 January 1984 to 19 December 2025. Of the 959 steps, 694 had a direct observation and 265 were estimated by the model alone. The interval was chosen because the lake changed by a median of 144 km² within a single year, which an annual composite averages away. That change was the spread between the 10th and 90th percentiles, across 25 years with clear observations in both seasons.
 
-Landsat and MODIS water area were combined on the design of HISTARFM, which joined a regression of Landsat on MODIS with a Kalman filter (Moreno-Martínez et al., 2020). The design was applied to basin water area, not pixel reflectance, because HISTARFM removed "pixels with negative values of Normalized Difference Vegetation Index (NDVI) (lower than -0.1)" (Moreno-Martínez et al., 2020, p. 4). Open water commonly lay below that value. Landsat 4, 5, 7, 8, and 9 supplied water area at 30 m from 1984, and MODIS at 500 m from February 2000. Water was taken as MNDWI above zero in both. At 500 m, water beneath the *Typha* could not be detected, so the record measured open water only. Viewing angle strongly influenced flood extent estimated from MODIS, particularly for smaller flood events (Ticehurst et al., 2014). MODIS was therefore calibrated to Landsat on 248 steps observed by both, giving *r* = 0.982 and a residual standard deviation of 65.2 km².
+Landsat and MODIS water area were combined on the design of HISTARFM, which joined a regression of Landsat on MODIS with a Kalman filter (Moreno-Martínez et al., 2020). The design was applied to water area, not pixel reflectance, because HISTARFM removed "pixels with negative values of Normalized Difference Vegetation Index (NDVI) (lower than -0.1)" (Moreno-Martínez et al., 2020, p. 4). Open water commonly lay below that value. Landsat 4, 5, 7, 8, and 9 supplied water area at 30 m from 1984 to 2025, and MODIS at 500 m from February 2000 to 2024. Water was taken as MNDWI above zero in both. At 500 m, water beneath the *Typha* could not be detected, so the record measured open water only. Viewing angle strongly influenced flood extent estimated from MODIS, particularly for smaller flood events (Ticehurst et al., 2014). MODIS water area over the basin was therefore calibrated to Landsat water area over the lake zone. On the 226 steps of which both saw at least 80%, the calibration gave *r* = 0.995 and a residual standard deviation of 34.1 km².
 
-A view entered the record only where at least 80% of the lake was clear. Scaling a partial view to the whole lake assumed water was spread evenly between the seen and unseen parts. Cloud sat over the wet centre and the Landsat 7 strips widened toward the swath edge, so that assumption failed. Against near-complete MODIS views on the same steps, a Landsat view of 30% of the lake was out by -659 km² and one of 50% by +439 km². At 80%, the error fell to +110 km², and at 90% to +62 km².
+A Landsat date entered the record where at least 10% of the lake zone was seen, with its hidden pixels filled (Section 2.3). Its error variance was the square of 40 km², the error of a clear view, plus the square of the fill RMSE at its share seen, from the masked trials. A MODIS view entered only where at least 80% of the basin was clear, and its variance grew as the clear share fell.
 
-The model followed open-water area as a local linear trend with an annual sine and cosine pair (Durbin and Koopman, 2012). Each observation entered with a variance that grew as the clear share of the lake fell. Where both satellites observed a step, their areas were averaged by inverse variance. A Rauch-Tung-Striebel backward pass let each estimate use later observations as well as earlier ones (Rauch et al., 1965), as Sedano et al. (2014) did for Landsat and MODIS vegetation indices. Maximum likelihood set the standard deviation of each step in the level at 36.5 km² and a factor of 0.377 on the observation variances. Martínez-Ferrer et al. (2022) had rescaled HISTARFM uncertainties against observed error in the same way.
+The model followed open-water area as a local linear trend with an annual sine and cosine pair (Durbin and Koopman, 2012). Where both satellites observed a step, their areas were averaged by inverse variance. A Rauch-Tung-Striebel backward pass let each estimate use later observations as well as earlier ones (Rauch et al., 1965), as Sedano et al. (2014) did for Landsat and MODIS vegetation indices. Maximum likelihood set the standard deviation of each step in the level at 35.0 km² and a factor of 1.298 on the observation variances. Martínez-Ferrer et al. (2022) had rescaled HISTARFM uncertainties against observed error in the same way.
 
-The Landsat 7 strips did not bias the water measurement, but scaling a partial view up to the whole lake did. On 71 steps, Landsat 7 and Landsat 8 both saw more than half the lake. On those steps, Landsat 7 recorded 141 km² more water on average (paired *t*-test, *t*(70) = 5.23, *p* < 0.001). The 80% rule removed the bias but left Landsat 7 with 5 of the 33 steps between October 2011 and March 2013, the first on 5 May 2012. Of the 33 steps, 31 had an observation, 24 from MODIS alone, and 2 were estimated by the model. For the 22 February 2012 step, the record gave 1,086 [1,029 ± 1,142] km² of open water, the brackets holding the 95% credible interval.
+Under Landsat 7 strip masks, the fill RMSE was 21.1 km². Between October 2011 and March 2013, Landsat 7 observed 17 of the 33 steps, the first on 30 January 2012, and MODIS alone observed 15. For the step of 15 February 2012, nearest the 20 and 22 February image dates, the record gave 1,089 [1,041 ± 1,138] km² of open water. The brackets held the 95% credible interval.
+
+From 1995 to 2025, ten runs of three or more steps had no observation. The two longest, of four steps, ran from 30 October 1995 to 1 January 1996 and from 19 June to 21 August 1999. A gap test showed that the record could not rebuild a low that no image saw. It removed every view from 23 October to 9 January in each year that had views of at least 90% of the zone there. Rebuilt from Landsat alone, the 35 removed views were missed by an RMSE of 176.4 km² and a bias of 78.6 km², and 77% fell inside the 95% interval. In 2018, the rebuilt record gave 584 km² for the step of 14 November, when Landsat saw 2 km².
 
 ```{r cube-observations}
 #| output: false
@@ -9000,36 +9327,51 @@ The Landsat 7 strips did not bias the water measurement, but scaling a partial v
 # Constants. Each is a measurement rather than a preference, and the origin of
 # every value is given beside it.
 
+csv_dir    <- here::here("03.outputs", "CSV")
 grid_start <- as.Date("1984-01-01")   # the first Landsat scene over the basin
-grid_end   <- as.Date("2024-12-31")
+grid_end   <- as.Date("2025-12-31")
 grid_step  <- 16                      # the Landsat repeat interval, in days
-basin_km2  <- as.numeric(sum(sf::st_area(sf::st_transform(
-  sf::read_sf(here::here("03.outputs", "JSON", "chilwa_basin.geojson")), 32736)))) / 1e6  # the self-derived basin, Section 2.2.2
-min_clear  <- 0.80                    # below this the scale-up error reaches
-                                      # hundreds of km2, see Section 2.3.1
+min_clear  <- 0.80                    # MODIS windows below this are left out
+min_seen   <- 0.10                    # Landsat dates with less of the lake zone seen are left out
 landsat_sd <- 40                      # km2, retrieval error of a clear look
-partial_k  <- 0.55                    # how fast variance grows with cloud
+partial_k  <- 0.55                    # how fast MODIS variance grows with cloud
 
 step_dates <- seq(grid_start, grid_end, by = grid_step)
+step_of    <- function(d) as.integer(d - grid_start) %/% grid_step
 
-# One row per sixteen-day window per instrument family, holding the water area
-# seen and the share of the lake clear enough to see it.
+# The error of a filled Landsat date grows as less of the lake is seen. It is
+# taken from the masked trials of chunk landsat-fill-hidden, as the root mean
+# square error of the filled area in bins of the share seen.
 
-observations <- read_csv(
-  here::here("03.outputs", "CSV", "optical_water_16day.csv"),
-  show_col_types = FALSE
-) |>
-  filter(clear_fraction >= min_clear) |>
-  transmute(
-    date   = as.Date(date),
-    family = sensor_family,
-    area   = water_km2 / clear_fraction,
-    clear  = clear_fraction
-  )
+fill_error <- read_csv(file.path(csv_dir, "landsat_fill_trials.csv"), show_col_types = FALSE) |>
+  mutate(bin = cut(seen, c(0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.01), right = FALSE)) |>
+  group_by(bin) |>
+  filter(n() >= 20) |>
+  summarise(seen = mean(seen), rmse = sqrt(mean((filled_km2 - true_km2)^2)), .groups = "drop")
+fill_sd <- function(s) approx(fill_error$seen, fill_error$rmse, xout = s, rule = 2)$y
 
-observations |>
+# One Landsat value per sixteen-day window, the inverse-variance mean of the
+# filled dates that fall in it.
+
+landsat <- read_csv(file.path(csv_dir, "landsat_water_filled.csv"), show_col_types = FALSE) |>
+  filter(seen >= min_seen) |>
+  mutate(step = step_of(as.Date(date)), var = landsat_sd^2 + fill_sd(seen)^2) |>
+  filter(step >= 0, step < length(step_dates)) |>
+  group_by(step) |>
+  summarise(area = sum(water_km2 / var) / sum(1 / var), var = 1 / sum(1 / var),
+            clear = max(seen), .groups = "drop") |>
+  mutate(family = "landsat")
+
+# MODIS water area per window, scaled up from its clear share.
+
+modis <- read_csv(file.path(csv_dir, "optical_water_16day.csv"), show_col_types = FALSE) |>
+  filter(sensor_family == "modis", clear_fraction >= min_clear) |>
+  transmute(step = step_of(as.Date(date)), area = water_km2 / clear_fraction,
+            clear = clear_fraction, family = "modis")
+
+bind_rows(landsat, modis) |>
   count(family, name = "windows") |>
-  knitr::kable(caption = "Windows passing the eighty per cent clear-cover floor.")
+  knitr::kable(caption = "Sixteen-day windows entering the record, by instrument.")
 ```
 
 ```{python extract-optical-water-16day}
@@ -9461,13 +9803,12 @@ if __name__ == "__main__":
 #| message: false
 #| comment: NA
 
-# Landsat resolves the reed fringe at thirty metres and is the reference. The
-# coarse stream is regressed onto it using only windows both instruments saw
-# well, so the calibration is not itself contaminated by partial views.
+# Landsat is the reference. MODIS is regressed onto it on the windows both
+# instruments saw at least 80% of.
 
-paired <- observations |>
-  pivot_wider(id_cols = date, names_from = family, values_from = area) |>
-  drop_na(landsat, modis)
+paired <- inner_join(
+  filter(landsat, clear >= min_clear) |> select(step, landsat = area),
+  select(modis, step, modis = area), by = "step")
 
 calibration <- lm(landsat ~ modis, data = paired)
 modis_sd    <- sd(residuals(calibration))
@@ -9482,7 +9823,7 @@ tibble(
                round(coef(calibration)[2], 3)),
   units    = c("count", "correlation", "km2", "km2", "ratio")
 ) |>
-  knitr::kable(caption = "Calibration of the coarse stream onto the Landsat reference.")
+  knitr::kable(caption = "Calibration of MODIS onto the Landsat reference.")
 ```
 
 ```{r cube-fusion}
@@ -9493,45 +9834,22 @@ tibble(
 #| message: false
 #| comment: NA
 
-# Windows seen by both instruments are combined by inverse variance, so the
-# sharper look pulls harder. Windows seen by neither stay missing, and the
-# filter carries the state across them with a widening interval.
-
-observation_variance <- function(area, clear, base_sd) {
-  base_sd^2 + (partial_k * (1 - clear) / pmax(clear, min_clear) * area)^2
-}
-
-series <- observations |>
-  mutate(
-    area = if_else(
-      family == "modis",
-      coef(calibration)[1] + coef(calibration)[2] * area,
-      area
-    ),
-    var = observation_variance(
-      area, clear,
-      if_else(family == "modis", modis_sd, landsat_sd)
-    )
-  ) |>
-  group_by(date) |>
-  summarise(
-    y       = sum(area / var) / sum(1 / var),
-    r       = 1 / sum(1 / var),
-    sensors = paste(sort(unique(family)), collapse = " + "),
-    .groups = "drop"
-  ) |>
-  right_join(tibble(date = step_dates), by = "date") |>
-  arrange(date)
-
-# The state is a level advancing by a drifting slope, plus an annual cycle so
-# the flood pulse enters as signal rather than as noise. The slope carries
-# momentum: a lake that fell last fortnight is draining and likely to fall
-# again, and a model without one treats that persistence as surprise. Its
-# column in the design row is zero because it moves the level rather than
-# entering the observation directly.
+series <- bind_rows(
+  select(landsat, step, family, area, var),
+  modis |>
+    mutate(area = coef(calibration)[1] + coef(calibration)[2] * area,
+           var  = modis_sd^2 + (partial_k * (1 - clear) / pmax(clear, min_clear) * area)^2) |>
+    select(step, family, area, var)
+) |>
+  group_by(step) |>
+  summarise(y = sum(area / var) / sum(1 / var), r = 1 / sum(1 / var),
+            sensors = paste(sort(unique(family)), collapse = " + "), .groups = "drop") |>
+  right_join(tibble(step = seq_along(step_dates) - 1L), by = "step") |>
+  arrange(step) |>
+  mutate(date = step_dates[step + 1])
 
 design_row <- function(d) {
-  frac <- as.numeric(format(d, "%j")) / 365.25
+  frac <- (as.numeric(format(d, "%j")) - 1) / 365.25
   c(1, 0, cos(2 * pi * frac), sin(2 * pi * frac))
 }
 
@@ -9543,10 +9861,60 @@ transition <- matrix(
   nrow = 4, byrow = TRUE
 )
 
+process_noise <- function(q) diag(c(q, q * 0.05, q * 0.25, q * 0.25))
+
+# Gaussian log-likelihood of the one-step-ahead innovations, for the level step
+# variance q and a scale on the stated observation variances.
+
+log_likelihood <- function(q, r_scale, y, r, H) {
+  Q <- process_noise(q)
+  x <- c(0, 0, 0, 0)
+  P <- diag(1e6, 4)
+  ll <- 0
+  started <- FALSE
+  for (t in seq_along(y)) {
+    x <- transition %*% x
+    P <- transition %*% P %*% t(transition) + Q
+    if (!is.na(y[t])) {
+      h <- H[t, ]
+      f <- as.numeric(h %*% P %*% h) + r[t] * r_scale
+      v <- y[t] - as.numeric(h %*% x)
+      if (started) ll <- ll - 0.5 * (log(2 * pi * f) + v^2 / f)
+      started <- TRUE
+      k <- (P %*% h) / f
+      x <- x + k * v
+      P <- P - k %*% (h %*% P)
+    }
+  }
+  ll
+}
+
+# A coarse grid, then three local refinements, fit both quantities.
+
+fit_noise <- function(y, r, H) {
+  best <- c(ll = -Inf, q = 400, s = 1)
+  for (lq in seq(log(4), log(300^2), length.out = 22)) {
+    for (ls in seq(log(0.15), log(3), length.out = 14)) {
+      v <- log_likelihood(exp(lq), exp(ls), y, r, H)
+      if (v > best["ll"]) best <- c(ll = v, q = exp(lq), s = exp(ls))
+    }
+  }
+  for (i in 1:3) {
+    bq <- best["q"]; bs <- best["s"]
+    for (q in seq(max(bq - 0.35 * bq, 1), bq + 0.35 * bq, length.out = 9)) {
+      for (s in seq(max(bs - 0.35 * bs, 0.05), bs + 0.35 * bs, length.out = 9)) {
+        v <- log_likelihood(q, s, y, r, H)
+        if (v > best["ll"]) best <- c(ll = v, q = q, s = s)
+      }
+    }
+  }
+  best
+}
+
 kalman_smooth <- function(y, r, H, q, r_scale) {
   n  <- length(y)
   Tm <- transition
-  Q  <- diag(c(q, q * 0.05, q * 0.25, q * 0.25))
+  Q  <- process_noise(q)
   r  <- r * r_scale
 
   xf <- matrix(0, n, 4)
@@ -9574,8 +9942,7 @@ kalman_smooth <- function(y, r, H, q, r_scale) {
     Pf[t, , ] <- P
   }
 
-  # The backward pass lets later observations sharpen earlier ones, which is
-  # what makes the thin years before 2000 usable at all.
+  # The backward pass lets later observations sharpen earlier ones.
 
   xs <- xf
   Ps <- Pf
@@ -9591,23 +9958,22 @@ kalman_smooth <- function(y, r, H, q, r_scale) {
   )
 }
 
-# The level step size and the scale on the stated observation variance, fitted by maximum likelihood.
-
-H   <- t(sapply(series$date, design_row))
-fit <- kalman_smooth(series$y, series$r, H, q = 36.5^2, r_scale = 0.377)
+H     <- t(sapply(series$date, design_row))
+noise <- fit_noise(series$y, series$r, H)
+fit   <- kalman_smooth(series$y, series$r, H, q = noise[["q"]], r_scale = noise[["s"]])
 
 record <- series |>
   select(date, sensors) |>
   bind_cols(fit) |>
   mutate(
-    open_water = round(mean, 1),
+    open_water = round(pmax(mean, 0), 1),
     lower      = round(pmax(mean - 1.96 * sd, 0), 1),
     upper      = round(mean + 1.96 * sd, 1),
     source     = if_else(is.na(series$y), "carried by the model", "observed"),
     era        = case_when(
       date <  as.Date("2000-01-01") ~ "1984-1999",
       date <  as.Date("2015-01-01") ~ "2000-2014",
-      TRUE                          ~ "2015-2024"
+      TRUE                          ~ "2015-2025"
     )
   ) |>
   select(date, era, open_water, lower, upper, source, sensors)
@@ -9623,12 +9989,53 @@ record |>
     interval  = round(mean(upper - lower)),
     .groups   = "drop"
   ) |>
-  knitr::kable(
-    caption = paste("The sixteen-day record by era. The interval column is the",
-                    "mean width of the ninety-five per cent credible interval,",
-                    "which states rather than conceals how much of each era is",
-                    "measured.")
-  )
+  knitr::kable(caption = "The sixteen-day record by era, with the mean width of the 95% credible interval.")
+```
+
+```{r record-gap-test}
+#| output: false
+#| eval: true
+#| echo: false
+#| warning: false
+#| message: false
+#| comment: NA
+
+# Each year from 1984 to 2024 that had Landsat views of at least 90% of the
+# lake zone between 23 October and 9 January had every observation in that
+# stretch removed. The record was rebuilt from Landsat alone, with the noise
+# fitted once on the full Landsat series, and compared with the views removed.
+
+gap_file <- file.path(csv_dir, "record_gap_test.csv")
+if (!file.exists(gap_file)) {
+  landsat_only <- tibble(step = seq_along(step_dates) - 1L) |>
+    left_join(select(landsat, step, y = area, r = var, clear), by = "step")
+  noise_landsat <- fit_noise(landsat_only$y, landsat_only$r, H)
+  gap_test <- map_dfr(1984:2024, function(yr) {
+    stretch <- which(step_dates >= as.Date(sprintf("%d-10-23", yr)) &
+                     step_dates <= as.Date(sprintf("%d-01-09", yr + 1)))
+    removed <- stretch[!is.na(landsat_only$y[stretch]) & landsat_only$clear[stretch] >= 0.90]
+    if (length(removed) == 0) return(NULL)
+    y <- landsat_only$y
+    y[stretch] <- NA
+    rebuilt <- kalman_smooth(y, landsat_only$r, H, q = noise_landsat[["q"]], r_scale = noise_landsat[["s"]])
+    tibble(year = yr, date = step_dates[removed], seen_km2 = landsat_only$y[removed],
+           rebuilt_km2 = rebuilt$mean[removed], rebuilt_sd = rebuilt$sd[removed])
+  })
+  write_csv(gap_test, gap_file)
+}
+
+# Runs of three or more steps, 48 days, with no observation, from 1995.
+
+runs_file <- file.path(csv_dir, "record_unobserved_runs.csv")
+if (!file.exists(runs_file)) {
+  runs <- rle(is.na(series$y))
+  last <- cumsum(runs$lengths)
+  first <- last - runs$lengths + 1
+  tibble(first_step = series$date[first], last_step = series$date[last], steps = runs$lengths) |>
+    filter(runs$values, steps >= 3, first_step >= as.Date("1995-01-01")) |>
+    mutate(last_day = last_step + grid_step - 1) |>
+    write_csv(runs_file)
+}
 ```
 
 ```{python build-inundation-16day}
@@ -14006,7 +14413,7 @@ if __name__ == "__main__":
 
 ## Results
 
-The results covered the Lake Chilwa basin from 1984 to 2024, and in detail six image dates in 2012. Section 3.1 reported the 16-day record of open water and Section 3.2 fisher movement. Section 3.3 reported the annual mixture record, Section 3.4 the water index threshold, and Section 3.5 the 2012 class maps.
+The results covered the Lake Chilwa basin from 1984 to 2025, and in detail six image dates in 2012. Section 3.1 reported the 16-day record of open water and Section 3.2 fisher movement. Section 3.3 reported the annual mixture record, Section 3.4 the water index threshold, and Section 3.5 the 2012 class maps.
 
 ### 3.1 Sixteen-Day Record
 
@@ -14040,7 +14447,7 @@ tibble(
                "95% CI of mean open water, lower bound",
                "95% CI of mean open water, upper bound",
                "mean width of the 95% credible interval, 1984 to 1999",
-               "mean width of the 95% credible interval, 2015 to 2024",
+               "mean width of the 95% credible interval, 2015 to 2025",
                "driest sixteen-day step",
                "wettest sixteen-day step",
                "deepest seasonal minimum, and its year",
@@ -14054,7 +14461,7 @@ tibble(
     round(mean(record$open_water) - qt(0.975, nrow(record) - 1) * sd(record$open_water) / sqrt(nrow(record))),
     round(mean(record$open_water) + qt(0.975, nrow(record) - 1) * sd(record$open_water) / sqrt(nrow(record))),
     round(mean((record$upper - record$lower)[record$era == "1984-1999"])),
-    round(mean((record$upper - record$lower)[record$era == "2015-2024"])),
+    round(mean((record$upper - record$lower)[record$era == "2015-2025"])),
     round(min(record$open_water)),
     round(max(record$open_water)),
     paste0(round(min(annual$min_km2)), " (",
@@ -14067,7 +14474,7 @@ tibble(
   knitr::kable(caption = "The record in summary. Areas are square kilometres.")
 ```
 
-Between 1 January 1984 and 16 December 2024, open water averaged 1,153 [1,137 ± 1,169] km² (*SD* = 247; Figure 3). It ranged from 48 km² on 14 November 2018 to 1,982 km² on 18 April 2023. The 2018 seasonal minimum was the lowest extent observed in the record, against 894 km² in 2012, the fieldwork year. Direct Landsat observation recorded 33 km² on 29 October 2018 and 7 km² on 14 November, each from six scenes with at least 99% of the basin clear. The record stayed above both, at 91 km² and 48 km², because the smoother weighed each observation against the steps around it. Averaged over the year, the record gave 601 km² for 2018, which concealed the seasonal minimum. The 95% credible interval of open water averaged 857 km² wide before 2000, when Landsat was the only sensor, and 96 km² wide from 2015.
+Between 1 January 1984 and 19 December 2025, open water averaged 1,161 [1,145 ± 1,176] km² (*SD* = 244; Figure 3). It ranged from 89 km² on 14 November 2018 to 1,954 km² on 4 May 2023. The 2018 seasonal minimum was the lowest extent observed in the record, against 894 km² in 2012, the fieldwork year. Landsat saw 4 km² of open water on 6 November 2018 and 1 km² on 22 November, each with at least 99% of the lake zone seen. The record stayed above both, at 89 km². MODIS, calibrated with an intercept of 65 km², read 93 km² for that step, and the smoother weighed each step against those around it. Averaged over the year, the record gave 619 km² for 2018, which concealed the seasonal minimum. In 1995, the filled Landsat views gave 358 km² on 6 October and 331 km² on 22 October. Landsat Collection 2 held no Level-2 image of the lake in November 1995, and its images of 9 and 25 December were 98% to 100% cloud. The next view, on 10 January 1996, gave 512 km². The 95% credible interval of open water averaged 334 km² wide before 2000, when Landsat was the only sensor, and 91 km² wide from 2015.
 
 ```{r record-figure}
 #| eval: true
@@ -14080,7 +14487,7 @@ Between 1 January 1984 and 16 December 2024, open water averaged 1,153 [1,137 ±
 
 era_shading <- tibble(
   xmin = as.Date(c("1984-01-01", "2015-01-01")),
-  xmax = as.Date(c("2000-01-01", "2025-01-01"))
+  xmax = as.Date(c("2000-01-01", "2026-01-01"))
 )
 
 ggplot(record, aes(date, open_water)) +
@@ -14101,7 +14508,7 @@ ggplot(record, aes(date, open_water)) +
   )
 ```
 
-*Figure 3. Lake Chilwa open water at 16-day steps, 1984 to 2024.*\
+*Figure 3. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
 *Band, 95% credible interval.*
 
 ```{r record-write}
@@ -14128,7 +14535,7 @@ cat(sprintf("wrote %d steps to 03.outputs/CSV/chilwa_inundation_16day_manuscript
 
 During the 2011 to 2014 fieldwork, fishers moved between the lake and their home villages at several time scales (Murphy, 2014). Daily migrants fished inshore grounds and returned the same day. Seasonal migrants spent weeks to months on *zimbowera* inside the reeds and returned home to clear and plant fields from January to April. Fishers from Machinga district travelled south each year to the deeper grounds off Zomba and Phalombe, because the shallow northern waters dried first. Other migrants settled on the lakeshore for years after a refill and left the basin during major recessions (Allison and Mvula, 2002; Murphy, 2014).
 
-Key informants described the 1995 to 1996 refill as a recolonisation of fishing camps from south to north. The record, with four observed steps in 1996, rose from 555 km² on 2 January to 1,065 km² on 10 June that year. The 2012 dry season reversed the order of the refill, and the northern camps were abandoned first. In the record, open water fell from 1,123 km² on 5 May 2012 to 894 km² on 13 November, a loss of 229 km². Along the northern shore from Mtengo Mtengo to Ntila, open water retreated up to 15 km from the settlements in the drier months. Fishers there left their boats and farmed until the rains returned (Murphy, 2014).
+Key informants described the 1995 to 1996 refill as a recolonisation of fishing camps from south to north. The record, with 15 observed steps in 1996, rose from 574 km² on 2 January to 1,157 km² on 23 April that year. The 2012 dry season reversed the order of the refill, and the northern camps were abandoned first. In the record, open water fell from 1,108 km² on 5 May 2012 to 894 km² on 29 November, a loss of 214 km². Along the northern shore from Mtengo Mtengo to Ntila, open water retreated up to 15 km from the settlements in the drier months. Fishers there left their boats and farmed until the rains returned (Murphy, 2014).
 
 ### 3.3 Vegetated Water
 
@@ -14165,8 +14572,9 @@ if (!file.exists("03.outputs/CSV/sma_harmonic_summary.csv")) {
 #| eval: true
 #| output: false
 if (!file.exists("03.outputs/CSV/sma_vs_16day_annual.csv")) {
-  rec <- readr::read_csv("03.outputs/CSV/chilwa_inundation_16day.csv", show_col_types = FALSE) |>
-    dplyr::summarise(record_km2 = mean(open_water_km2), .by = year)
+  rec <- readr::read_csv("03.outputs/CSV/chilwa_inundation_16day_manuscript.csv", show_col_types = FALSE) |>
+    dplyr::mutate(year = as.integer(format(date, "%Y"))) |>
+    dplyr::summarise(record_km2 = mean(open_water), .by = year)
   mix <- readr::read_csv("03.outputs/CSV/sma_harmonic_fractions.csv", show_col_types = FALSE) |>
     dplyr::select(year, mixture_km2 = open_km2)
   cmp <- dplyr::inner_join(mix, rec, by = "year") |>
@@ -14177,7 +14585,7 @@ if (!file.exists("03.outputs/CSV/sma_vs_16day_annual.csv")) {
 }
 ```
 
-Across the 41 years from 1984 to 2024, the spectral mixture record gave a mean open-water fraction of 0.146 [0.139 ± 0.152] (*SD* = 0.020; Figure 4). That fraction was 1,356 km² of the 9,321 km² basin, highest in 2024, at 0.215, and lowest in 1996, at 0.109. The mixture record summed sub-pixel water fractions across the basin, whereas the 16-day record counted pixels with MNDWI above zero. Annual open water in the two records was closely correlated (Pearson, *r*(39) = 0.901 [0.820 ± 0.946], *p* < 0.001, *N* = 41). The mixture record was higher by 203 km² on average, with the largest differences in 1984, at 473 km², and 2018, at 433 km².
+Across the 41 years from 1984 to 2024, the spectral mixture record gave a mean open-water fraction of 0.146 [0.139 ± 0.152] (*SD* = 0.020; Figure 4). That fraction was 1,356 km² of the 9,321 km² basin, highest in 2024, at 0.215, and lowest in 1996, at 0.109. The mixture record summed sub-pixel water fractions across the basin, whereas the 16-day record counted pixels with MNDWI above zero. Annual open water in the two records was closely correlated (Pearson, *r*(39) = 0.901 [0.820 ± 0.946], *p* < 0.001, *N* = 41). The mixture record was higher by 209 km² on average, with the largest differences in 2018, at 415 km², and 1995, at 349 km².
 
 Flooded vegetation averaged 0.114 [0.108 ± 0.120] of the basin (*SD* = 0.018), or 1,063 km², 44% of the combined footprint of open water and flooded vegetation. Its share ranged from 30% in 2024 to 56% in 2019, and it exceeded open water in 7 of the 41 years, among them 1995 and 2018. Open water and flooded vegetation were negatively correlated (Pearson, *r*(39) = -0.38, *p* = 0.014). The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.08 against 0.14.
 
@@ -14244,19 +14652,43 @@ Under the area design, overall accuracy was highest with all three input groups 
 | Filled images, observed pixels |     68 |   89.7 | \[79.9 ± 95.8\] |       |             |
 | Filled images, filled pixels   |     85 |   76.5 | \[66.0 ± 85.0\] |       |             |
 
-On the filled images, open water covered 1,057 km² on 26 September to 1,109 km² on 19 April (Table 5; Figure 5). Flooded vegetation covered 314 km² on 26 September to 501 km² on 22 February, 23% to 32% of the combined water footprint. Map open water fell inside the interval of the 16-day record on five dates and 29 km² above its upper bound on 26 September. On 26 September, the land around the lake read 1,247 km² of bare soil and 49 km² of dry vegetation, against 181 km² and 898 km² on 22 February.
+```{r histarfm-vs-record}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: false
+#| message: false
+
+# The sixteen-day record of Section 2.5 at the step nearest each 2012 image
+# date, against the class map areas written by chunk chilwa-histarfm.
+if (!file.exists("03.outputs/CSV/histarfm_2012_vs_record.csv")) {
+  rec <- readr::read_csv("03.outputs/CSV/chilwa_inundation_16day_manuscript.csv", show_col_types = FALSE)
+  areas <- openxlsx::read.xlsx("03.outputs/TABLES/histarfm_2012.xlsx", "areas")
+  cmp <- dplyr::bind_rows(lapply(unique(areas$date), function(d) {
+    s <- rec[which.min(abs(rec$date - as.Date(d))), ]
+    a <- dplyr::filter(areas, date == d)
+    data.frame(date = d, record_step = as.character(s$date), record_open_water_km2 = s$open_water,
+               record_lo95 = s$lower, record_hi95 = s$upper,
+               class_map_open_water_km2 = a$area_km2[a$class == "open water"],
+               class_map_flooded_vegetation_km2 = a$area_km2[a$class == "flooded vegetation"])
+  }))
+  readr::write_csv(cmp, "03.outputs/CSV/histarfm_2012_vs_record.csv")
+}
+```
+
+On the filled images, open water covered 1,057 km² on 26 September to 1,109 km² on 19 April (Table 5; Figure 5). Flooded vegetation covered 314 km² on 26 September to 501 km² on 22 February, 23% to 32% of the combined water footprint. Map open water fell inside the interval of the 16-day record on five dates and 32 km² above its upper bound on 26 September. On 26 September, the land around the lake read 1,247 km² of bare soil and 49 km² of dry vegetation, against 181 km² and 898 km² on 22 February.
 
 *Table 5. 2012 class map areas against the 16-day record.*\
 *OW, open water; FV, flooded vegetation; CI, credible interval.*
 
 | Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |
 |:---|---:|---:|---:|---:|:---|
-| 20 February | 1,090 | 492 | 31 | 1,086 | \[1,029 ± 1,142\] |
-| 22 February | 1,087 | 501 | 32 | 1,086 | \[1,029 ± 1,142\] |
-| 29 March | 1,090 | 441 | 29 | 1,109 | \[1,053 ± 1,165\] |
-| 19 April | 1,109 | 400 | 27 | 1,120 | \[1,064 ± 1,176\] |
-| 20 May | 1,091 | 395 | 27 | 1,112 | \[1,061 ± 1,163\] |
-| 26 September | 1,057 | 314 | 23 | 973 | \[918 ± 1,028\] |
+| 20 February | 1,090 | 492 | 31 | 1,089 | \[1,041 ± 1,138\] |
+| 22 February | 1,087 | 501 | 32 | 1,089 | \[1,041 ± 1,138\] |
+| 29 March | 1,090 | 441 | 29 | 1,096 | \[1,045 ± 1,147\] |
+| 19 April | 1,109 | 400 | 27 | 1,106 | \[1,061 ± 1,152\] |
+| 20 May | 1,091 | 395 | 27 | 1,101 | \[1,056 ± 1,145\] |
+| 26 September | 1,057 | 314 | 23 | 979 | \[934 ± 1,024\] |
 
 The class maps agreed with 126 of the 153 training points, 82.4% \[75.4 ± 88.0\]. Agreement was 89.7% at the 68 points that Landsat observed in their month and 76.5% at the 85 points that HISTARFM filled (Fisher's exact test, *p* = 0.035). Open water agreed at 39 of 40 points and dry vegetation at 36 of 37. Flooded vegetation agreed at 28 of 41, with 10 read as open water, and bare soil at 23 of 35, with 9 read as dry vegetation.
 
@@ -14273,7 +14705,7 @@ The discussion drew on four decades of the basin record and on 2012, the one yea
 
 H1 was supported for MNDWI, the index tested, because a threshold of zero omitted 34 of the 41 flooded vegetation points. Flooded vegetation made up 23% to 32% of the water footprint in the 2012 maps, so open-water extent alone underestimated total inundated area. From 1984 to 2024, flooded vegetation averaged 44% of the combined water footprint in the mixture record. It exceeded open water in 7 of 41 years, with shares of 53% in the recession years 1995 and 2018 and 56% in 2019. The mixture record covered the 9,321 km² basin and the class maps a 2,667 km² box around the lake, so the two shares measured different areas. These shares were smaller than those reported from other African floodplains. Hardy et al. (2019) attributed 70% of mapped water extent on the Barotse Floodplain to vegetated water. Oakes et al. (2023) found that inundated vegetation made up a mean 80% of wet-season inundation there and in the Upper Rupununi. Both mapped from Sentinel-1 time series, which detect water beneath sparse emergent vegetation, whereas the Chilwa shares came from optical imagery. At Lake Chad, Leblanc et al. (2011) reported a similar share, writing that "in June 1999, the water covered by aquatic vegetation represented 75% of the total inundated area" (p. 96).
 
-Both Chilwa measures probably understated the vegetated share. The class maps read 10 of the 41 flooded vegetation points as open water. Optical sensors also record the leaves of the densest reeds and not the water beneath them (Ozesmi and Bauer, 2002; Adam et al., 2010), so part of the flooded vegetation could have been mapped as dry vegetation. The mixture record also gave more open water than the 16-day record, by 203 km² on average and 433 km² in 2018. The 44% and the 23% to 32% were therefore probably lower bounds on the vegetated share.
+Both Chilwa measures probably understated the vegetated share. The class maps read 10 of the 41 flooded vegetation points as open water. Optical sensors also record the leaves of the densest reeds and not the water beneath them (Ozesmi and Bauer, 2002; Adam et al., 2010), so part of the flooded vegetation could have been mapped as dry vegetation. The mixture record also gave more open water than the 16-day record, by 209 km² on average and 415 km² in 2018. The 44% and the 23% to 32% were therefore probably lower bounds on the vegetated share.
 
 Between years, flooded vegetation partly made up for the loss of open water. The two were negatively correlated (Pearson, *r*(39) = -0.38, *p* = 0.014), and the combined footprint varied less than open water alone. Part of this negative correlation followed from the constraint that the four fractions summed to one. A record of open water alone therefore overstated the variability of the wetland.
 
@@ -14293,11 +14725,11 @@ The stated uncertainty of HISTARFM was too small by a factor of 1.07 to 2.87, mo
 
 ### 4.4 Recession Record
 
-Within the 1984 to 2024 record, the 2012 fieldwork year saw a moderate drawdown. Wilson (2014) listed 2012 to 2013 among the major recessions, yet open water fell no lower than 894 km² on 13 November 2012 and 929 km² on 2 December 2013. Both minima exceeded the 48 km² of November 2018, the lowest extent observed in the record, by more than 840 km². Njaya et al. (2011) described 1995 as "the most recent drought in 1995 in which the lake dried up completely" (p. 18). Only 2 of the 22 steps of 1995 carried an observation, so the record could not compare that recession with 2018. An annual mean of 601 km² for 2018 concealed its minimum, which was the case for reporting at 16-day steps. The annual mixture record served a different purpose, measuring the balance between open water and flooded vegetation from year to year.
+Within the 1984 to 2025 record, the 2012 fieldwork year saw a moderate drawdown. Wilson (2014) listed 2012 to 2013 among the major recessions, yet open water fell no lower than 894 km² on 29 November 2012 and 962 km² on 18 December 2013. Both minima exceeded the 89 km² of November 2018, the lowest extent observed in the record, by more than 800 km². Njaya et al. (2011) described 1995 as "the most recent drought in 1995 in which the lake dried up completely" (p. 18). The filled Landsat views put open water at 331 km² on 22 October 1995, and no Landsat image saw the lake again until 10 January 1996. The 1995 minimum was therefore 331 km² or lower, and the gap test showed that the record could not rebuild it (Section 2.5). An annual mean of 619 km² for 2018 concealed its minimum, which was the case for reporting at 16-day steps. The annual mixture record served a different purpose, measuring the balance between open water and flooded vegetation from year to year.
 
 ### 4.5 Fisher Movement
 
-The 2012 fieldwork recorded fishers leaving the northern camps first as the water receded (Murphy, 2014), while open water in the record fell by 229 km² from May to November. No series of camp occupancy was compiled, so the offset between fisher movement and the satellite record was not measured. Socio-hydrology treats such movement as part of the system. Srinivasan et al. (2017) argued that the goal of prediction "is not scenarios that present a snapshot of the world at some future date, but rather projection of alternative, plausible and co-evolving trajectories of the socio-hydrological system" (p. 338).
+The 2012 fieldwork recorded fishers leaving the northern camps first as the water receded (Murphy, 2014), while open water in the record fell by 214 km² from May to November. No series of camp occupancy was compiled, so the offset between fisher movement and the satellite record was not measured. Socio-hydrology treats such movement as part of the system. Srinivasan et al. (2017) argued that the goal of prediction "is not scenarios that present a snapshot of the world at some future date, but rather projection of alternative, plausible and co-evolving trajectories of the socio-hydrological system" (p. 338).
 
 ### 4.6 Remaining Measurements
 
@@ -14305,7 +14737,7 @@ Three measurements would resolve what these results left open. Labels read from 
 
 ## Conclusions
 
-This study mapped open water and flooded vegetation in the Lake Chilwa basin from 1984 to 2024, and in detail for the 2012 fieldwork year. The lowest extent observed in the record was 48 km², in November 2018, against a seasonal minimum of 894 km² in 2012. An annual mean of 601 km² for 2018 concealed that minimum, so recessions were identified at 16-day steps and not from annual composites.
+This study mapped open water and flooded vegetation in the Lake Chilwa basin from 1984 to 2024, and in detail for the 2012 fieldwork year. The lowest extent observed in the record was 89 km², in November 2018, against a seasonal minimum of 894 km² in 2012. An annual mean of 619 km² for 2018 concealed that minimum, so recessions were identified at 16-day steps and not from annual composites.
 
 The hypothesis was supported, because a water index threshold omitted 34 of the 41 flooded vegetation points and open-water extent underestimated total inundated area. Flooded vegetation was a large share of the water footprint but not the majority of it in an average year. It averaged 44% of the combined footprint from 1984 to 2024 and 23% to 32% on the six 2012 dates. Both values were probably lower bounds, because the class maps read part of the flooded vegetation as open water. The combined footprint varied less between years than open water alone, so a record of open water overstated the variability of the wetland.
 
@@ -14411,6 +14843,8 @@ Mahdianpari, M., Salehi, B., Mohammadimanesh, F., Homayouni, S., & Gill, E. (201
 
 Martínez-Ferrer, L., Moreno-Martínez, Á., Campos-Taberner, M., García-Haro, F. J., Muñoz-Marí, J., Running, S. W., Kimball, J., Clinton, N., & Camps-Valls, G. (2022). Quantifying uncertainty in high resolution biophysical variable retrieval with machine learning. *Remote Sensing of Environment*, *280*, 113199.
 
+Masek, J. G., Vermote, E. F., Saleous, N. E., Wolfe, R., Hall, F. G., Huemmrich, K. F., Gao, F., Kutler, J., & Lim, T.-K. (2006). A Landsat surface reflectance dataset for North America, 1990-2000. *IEEE Geoscience and Remote Sensing Letters*, *3*(1), 68-72.
+
 Matthews, M. W. (2011). A current review of empirical procedures of remote sensing in inland and near-coastal transitional waters. *International Journal of Remote Sensing*, *32*(21), 6855-6899.
 
 McFeeters, S. K. (1996). The use of the normalized difference water index (NDWI) in the delineation of open water features. *International Journal of Remote Sensing*, *17*(7), 1425-1432.
@@ -14443,6 +14877,8 @@ Ogashawara, I., Mishra, D. R., & Gitelson, A. A. (2017). Remote Sensing of Inlan
 
 Ozesmi, S. L., & Bauer, M. E. (2002). Satellite remote sensing of wetlands. *Wetlands Ecology and Management*, *10*(5), 381-402.
 
+Padfield, D. (2012). Masked object registration in the Fourier domain. *IEEE Transactions on Image Processing*, *21*(5), 2706-2718.
+
 Palmer, S. C. J., Kutser, T., & Hunter, P. D. (2015). Remote sensing of inland waters: Challenges, progress and future directions. *Remote Sensing of Environment*, *157*, 1-8.
 
 Pekel, J.-F., Cottam, A., Gorelick, N., & Belward, A. S. (2016). High-resolution mapping of global surface water and its long-term changes. *Nature*, *540*(7633), 418-422.
@@ -14460,6 +14896,8 @@ Rebelo, L. M., McCartney, M. P., & Finlayson, C. M. (2010). Wetlands of Sub-Saha
 Rebelo, L.-M., Finlayson, C. M., & Nagabhatla, N. (2009). Remote sensing and GIS for wetland inventory, mapping and change analysis. *Journal of Environmental Management*, *90*(7), 2144-2153.
 
 Rebelo, L.-M., Senay, G. B., & McCartney, M. P. (2012). Flood Pulsing in the Sudd Wetland: Analysis of Seasonal Variations in Inundation and Evaporation in South Sudan. *Earth Interactions*, *16*(1), 1-19.
+
+Roger, J. C., Ray, J. P., & Vermote, E. F. (2020). *MODIS surface reflectance user's guide, Collection 6* (Version 1.5). MODIS Land Surface Reflectance Science Computing Facility.
 
 Rousseeuw, P. J., & van Zomeren, B. C. (1990). Unmasking multivariate outliers and leverage points. *Journal of the American Statistical Association*, *85*(411), 633-639.
 
@@ -14485,6 +14923,14 @@ Tsyganskaya, V., Martinis, S., Marzahn, P., & Ludwig, R. (2018). SAR-based detec
 
 Wang, J., Song, C., Reager, J. T., Yao, F., Famiglietti, J. S., Sheng, Y., MacDonald, G. M., Brun, F., Schmied, H. M., Marston, R. A., & Wada, Y. (2018). Recent global decline in endorheic basin water storages. *Nature Geoscience*, *11*(12), 926-932.
 
+U.S. Geological Survey. (n.d.). *Landsat Collection 2 Level-1 data*. Retrieved December 11, 2026, from https://www.usgs.gov/landsat-missions/landsat-collection-2-level-1-data
+
+Vermote, E. F., El Saleous, N. Z., & Justice, C. O. (2002). Atmospheric correction of MODIS data in the visible to middle infrared: First results. *Remote Sensing of Environment*, *83*(1-2), 97-111.
+
+Vermote, E., Justice, C., Claverie, M., & Franch, B. (2016). Preliminary analysis of the performance of the Landsat 8/OLI land surface reflectance product. *Remote Sensing of Environment*, *185*, 46-56.
+
+Vermote, E. F., Tanré, D., Deuzé, J. L., Herman, M., & Morcrette, J.-J. (1997). Second simulation of the satellite signal in the solar spectrum, 6S: An overview. *IEEE Transactions on Geoscience and Remote Sensing*, *35*(3), 675-686.
+
 Whyte, A., Ferentinos, K. P., & Petropoulos, G. P. (2018). A new synergistic approach for monitoring wetlands using Sentinels-1 and 2 data with object-based machine learning algorithms. *Environmental Modelling and Software*, *104*, 40-54.
 
 Wilson, J. (2014). The history of the level of Lake Chilwa. *The Society of Malawi Journal*, *67*(2), 41-45.
@@ -14503,4 +14949,10 @@ Yiran, G. A. B., Kusimi, J. M., & Kufogbe, S. K. (2012). A synthesis of remote s
 
 Yuan, S., Liang, X., Lin, T., Chen, S., Liu, R., Wang, J., Zhang, H., & Gong, P. (2026). A Comprehensive Review of Remote Sensing in Wetland Classification and Mapping: Current progress and future. *IEEE Geoscience and Remote Sensing Magazine*, *14*(3), 10-41.
 
+Zhao, G., & Gao, H. (2018). Automatic correction of contaminated images for assessment of reservoir surface area dynamics. *Geophysical Research Letters*, *45*(12), 6092-6099.
+
 Zhu, X., Chen, J., Gao, F., Chen, X., & Masek, J. G. (2010). An enhanced spatial and temporal adaptive reflectance fusion model for complex heterogeneous regions. *Remote Sensing of Environment*, *114*(11), 2610-2623.
+
+Zhu, Z., Wang, S., & Woodcock, C. E. (2015). Improvement and expansion of the Fmask algorithm: Cloud, cloud shadow, and snow detection for Landsats 4-7, 8, and Sentinel 2 images. *Remote Sensing of Environment*, *159*, 269-277.
+
+Zhu, Z., & Woodcock, C. E. (2012). Object-based cloud and cloud shadow detection in Landsat imagery. *Remote Sensing of Environment*, *118*, 83-94.
