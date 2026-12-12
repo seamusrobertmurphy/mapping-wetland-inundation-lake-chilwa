@@ -48,13 +48,25 @@ keywords:
   - Lake Chilwa
 
 date: today
+filters:
+  - ../04.references/landscape-letter.lua
+
 format:
   docx:
     prefer-html: true
     reference-doc: ../04.references/style-formal.docx
+    tbl-colwidths: false
     highlight-style: pygments
     latex_engine: xelatex
     df-print: kable
+
+  pdf:
+    include-in-header:
+      text: |
+        \usepackage{etoolbox}
+        \makeatletter
+        \AtBeginEnvironment{longtable}{\fontsize{10pt}{11.38pt}\selectfont\renewcommand{\arraystretch}{1.75}\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\def\@minipagerestore{\leavevmode\rule{0pt}{13.94pt}}}
+        \makeatother
 
   html:
     page-layout: full
@@ -5057,16 +5069,20 @@ cat("bounds.json written\n")
 
 Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1). The Landsat scenes of the lake used in the 16-day record were read from Microsoft Planetary Computer. Three products were built, a 16-day open-water record (Section 2.5), an annual record of cover fractions (Section 2.4), and class maps for six 2012 image dates (Section 2.4).
 
+::: {.landscape}
+
 *Table 1. Temporal coverage of each data stream.*\
 *MODIS, Moderate Resolution Imaging Spectroradiometer.*
 
 | Data stream | Coverage | Gaps |
-|----|----|----|
+|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; 16-day record from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone from 18 Oct 2011 to 25 Mar 2013; annual composites absent for 1985, 1988, 2002 and 2012 |
 | MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps | 500 m grid cannot resolve the vegetated class |
 | Ground truth points | 2011 to 2012; 153 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
 | Participatory and interview record | 2011 to March 2014 | Continuous |
 | Climate reanalysis and satellite | 1984 to 2024, 492 monthly steps | Continuous |
+
+:::
 
 Landsat scenes came from Collection 2 Level-2, taken by the Thematic Mapper (TM), the Enhanced Thematic Mapper Plus (ETM+), and the Operational Land Imager (OLI). Tier 1 held precision and terrain corrected scenes whose radial root mean square error (RMSE) against ground control was 12 m or less (Crawford et al., 2023). Tier 2 held the rest, among them scenes for which "no ground control is available to derive RMSE statistics and their geolocation is expected to be lower than for Tier 1" (Crawford et al., 2023, p. 4). Landsat 4, 5, 7, and 9 were cross-calibrated to the Landsat 8 OLI, the absolute radiometric reference (Crawford et al., 2023). TM and ETM+ surface reflectance came from the Landsat Ecosystem Disturbance Adaptive Processing System (LEDAPS) version 3.4.0 (Masek et al., 2006). LEDAPS applied the 6S radiative transfer model to top-of-atmosphere reflectance, with water vapour, ozone, geopotential height, aerosol optical thickness, and elevation as inputs (Vermote et al., 1997). OLI surface reflectance came from the Land Surface Reflectance Code (LaSRC) version 1.5.0, which used its own radiative transfer algorithm (Vermote et al., 2016). Cloud and cloud shadow were flagged in the QA_PIXEL band by CFMask version 3.3.1, the C version of Fmask 3.3 (Zhu and Woodcock, 2012; Zhu et al., 2015). Digital numbers (DN) were scaled to reflectance as DN × 0.0000275 − 0.2. Pixels flagged as dilated cloud, cirrus, cloud, or cloud shadow were masked in every product. Saturated pixels flagged in the QA_RADSAT band were also masked from the annual composites, and scenes over 30% cloud were left out of them. TM and ETM+ bands 1 to 5 and 7, and OLI bands 2 to 7, were matched to one set of blue, green, red, near-infrared, and two shortwave-infrared bands. The record opened in 1984, because Multispectral Scanner scenes carried no shortwave-infrared band.
 
@@ -6802,7 +6818,7 @@ Five water indices were computed from the Landsat bands, for each scene and as a
 *NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
 
 | Index | Formula | Source |
-|:---|:---|:---|
+|:-------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------|
 | NDWI | (Green - NIR) / (Green + NIR) | McFeeters (1996) |
 | MNDWI | (Green - SWIR1) / (Green + SWIR1) | Xu (2006) |
 | AWEIsh | Blue + 2.5 x Green - 1.5 x (NIR + SWIR1) - 0.25 x SWIR2 | Feyisa et al. (2014) |
@@ -14489,11 +14505,13 @@ if (!file.exists(val_file)) {
 
 Every fitted step was tested on observations it had not used (Table 3). The Landsat fill missed the water seen on clear dates by an RMSE of 24.4 km² under real cloud masks. Against a clear view by another satellite, it missed by 26.1 km². Scaling the water seen up to the whole zone instead gave 284.8 km². The MODIS calibration kept its error when each step was left out, at an RMSE ratio of 1.017. With the late dry-season views removed, the rebuilt record missed them by an RMSE of 176.4 km² and a mean of 78.6 km² too high. That error was 6.737 times the error with those views kept, and 77% of the views fell inside the 95% interval. In 2018, the rebuilt record gave 584 km² for the step of 14 November, when Landsat saw 2 km². HISTARFM predicted withheld Landsat reflectance with an RMSE of 0.0215, but its stated uncertainty was too small by a factor of 1.07 to 2.87, most of all in February. The record and the random forest were the two steps whose RMSE ratio exceeded 1.1.
 
-*Table 3. Held-out validation of each fitted step.*\
-*RMSE, root mean square error; MODIS, Moderate Resolution Imaging Spectroradiometer; HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
+::: {.landscape}
 
-| Step | Held-out test | n | Unit | RMSE cross-validation | RMSE full model | RMSE ratio | Theil's U bias |
-|:----------------|:------------------------|---------:|:-------------|------------:|------------:|-------:|--------:|
+*Table 3. Held-out validation of each fitted step.*\
+*RMSE, root mean square error; cross-v., cross-validation; MODIS, Moderate Resolution Imaging Spectroradiometer; HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
+
+| Step | Held-out test | n | Unit | RMSE cross-v. | RMSE full model | RMSE ratio | Theil's U bias |
+|:-----------------------------------------|:---------------------------------------------------------------------------------------|--------------------:|:-------------------------|------------------:|-----------------------:|----------------:|------------------:|
 | Landsat fill | Clear dates under real cloud masks | 3,760 | km² | 24.4 |  |  | 0.009 |
 | Landsat fill | Clear view by another satellite within 8 days | 93 | km² | 26.1 |  |  | 0.068 |
 | MODIS calibration | One step left out | 226 | km² | 34.6 | 34.1 | 1.017 | 0.000 |
@@ -14501,6 +14519,8 @@ Every fitted step was tested on observations it had not used (Table 3). The Land
 | HISTARFM | Monthly Landsat view withheld | 7,914,986 | reflectance | 0.0215 |  |  | 0.005 |
 | Random forest | Each area left out | 153 | probability | 0.130 | 0.087 | 1.490 | 0.014 |
 | Random forest | Each date left out | 153 | probability | 0.096 | 0.073 | 1.312 | 0.001 |
+
+:::
 
 ### 3.1 Sixteen-Day Record
 
@@ -14603,6 +14623,8 @@ tibble(
 
 Between 1 January 1984 and 19 December 2025, open water averaged 1,161 [1,094 ± 1,228] km² (*SD* = 244; Figure 3). It ranged from 89 km² on 14 November 2018 to 1,954 km² on 4 May 2023. Within a year, open water ranged by a median of 146 km² between its lowest and highest steps, from 29 km² in 2002 to 866 km² in 2023. The yearly low fell between October and January in 36 of the 42 years, and the yearly high between February and April in 26. By calendar month, mean open water was lowest in October, at 1,098 km², and highest in April, at 1,215 km² (Table 4). The 2018 seasonal minimum was the lowest extent observed in the record, against 894 km² in 2012, the fieldwork year. Landsat saw 4 km² of open water on 6 November 2018 and 1 km² on 22 November, each with at least 99% of the lake zone seen. The record stayed above both, at 89 km². MODIS, calibrated with an intercept of 65 km², read 93 km² for that step, and the smoother weighed each step against those around it. Averaged over the year, the record gave 619 km² for 2018, which concealed the seasonal minimum. In 1995, the filled Landsat views gave 358 km² on 6 October and 331 km² on 22 October. Landsat Collection 2 held no Level-2 image of the lake in November 1995, and its images of 9 and 25 December were 98% to 100% cloud. The next view, on 10 January 1996, gave 512 km². The 95% credible interval of open water averaged 334 km² wide before 2000, when Landsat was the only sensor, and 91 km² wide from 2015.
 
+::: {.landscape tbl-colwidths="false"}
+
 *Table 4. Open water by calendar month, 1984 to 2025.*\
 *SD, standard deviation.*
 
@@ -14620,6 +14642,8 @@ Between 1 January 1984 and 19 December 2025, open water averaged 1,161 [1,094 ±
 | October | 80 | 1,098.0 | 1,112.1 | 285.5 | 119.2 | 2018 | 1,868.0 | 2023 |
 | November | 79 | 1,102.7 | 1,103.6 | 297.1 | 88.8 | 2018 | 1,884.5 | 2023 |
 | December | 81 | 1,107.6 | 1,125.9 | 255.9 | 438.6 | 1995 | 1,881.4 | 2023 |
+
+:::
 
 ```{r record-figure}
 #| eval: true
@@ -14789,11 +14813,13 @@ A water index threshold was tested on the 153 training points of 2012 (Section 2
 
 With each area left out in turn, overall accuracy was highest with all three input groups and with the bands and fractions, at 98.0% \[94.4 ± 99.6\] (Table 5). The bands with the indices gave 96.7%, the bands alone 94.8%, the indices with the fractions 93.5%, the indices alone 91.5%, and the fractions alone 70.6%. The random forest trained on MNDWI alone gave the lowest accuracy, 68.0% \[60.0 ± 75.3\]. Its producer's accuracy for flooded vegetation was 82.9%, against 17.1% for the MNDWI threshold of zero. The RMSE ratio exceeded 1.1 for seven of the eight input sets, from 1.101 for MNDWI alone to 1.692 for the bands with the indices. Only the fractions alone stayed under it, at 1.098.
 
+::: {.landscape}
+
 *Table 5. Random forest accuracy by input set, each area left out in turn.*\
 *OA, overall accuracy; CI, confidence interval; $\kappa$, Cohen's kappa; FV, flooded vegetation; PA, producer's accuracy; UA, user's accuracy; RMSE, root mean square error of the class probabilities.*
 
 | Input set | Inputs | OA (%) | 95% CI | $\kappa$ | FV PA (%) | FV UA (%) | RMSE | RMSE ratio | Theil's U bias |
-|:-----------------------|-----:|-----:|:-------------------|-----:|------:|------:|------:|------:|------:|
+|:------------------------------------------------------|----------------:|-----------:|:-------------------------|-----------:|---------------:|---------------:|----------------:|----------------:|------------------:|
 | Bands + indices + fractions | 11 | 98.0 | \[94.4 ± 99.6\] | 0.97 | 100.0 | 97.6 | 0.130 | 1.490 | 0.014 |
 | Bands + fractions | 8 | 98.0 | \[94.4 ± 99.6\] | 0.97 | 97.6 | 97.6 | 0.140 | 1.511 | 0.013 |
 | Bands + indices | 9 | 96.7 | \[92.5 ± 98.9\] | 0.96 | 100.0 | 93.2 | 0.132 | 1.692 | 0.019 |
@@ -14803,7 +14829,11 @@ With each area left out in turn, overall accuracy was highest with all three inp
 | Fractions | 2 | 70.6 | \[62.7 ± 77.7\] | 0.61 | 92.7 | 79.2 | 0.320 | 1.098 | 0.007 |
 | MNDWI alone | 1 | 68.0 | \[60.0 ± 75.3\] | 0.57 | 82.9 | 75.6 | 0.352 | 1.101 | 0.008 |
 
+:::
+
 The indices repeated one another (Table 6). The Normalised Difference Pond Index (NDPI) was the negative of MNDWI (*r* = -1.00), and WRI correlated with MNDWI at *r* = 0.82. NDWI and MNDWI agreed weakly (*r* = 0.42), and AWEIsh correlated more closely with NDWI (*r* = 0.74) than with MNDWI (*r* = 0.55).
+
+::: {tbl-colwidths="false"}
 
 *Table 6. Correlation among the water indices, 1984 to 2024.*\
 *r, Pearson correlation of basin-mean annual values.*
@@ -14816,17 +14846,21 @@ The indices repeated one another (Table 6). The Normalised Difference Pond Index
 | WRI    |  0.71 |  0.82 |   0.64 |  1.00 | -0.82 |
 | NDPI   | -0.42 | -1.00 |  -0.55 | -0.82 |  1.00 |
 
+:::
+
 ### 3.5 2012 Class Maps
 
 The random forest agreed with 98.0% \[94.4 ± 99.6\] of the 153 points when each area was left out in turn, with $\kappa$ = 0.97 (Table 7). Leaving out each date in turn gave 98.7% \[95.4 ± 99.8\], with $\kappa$ = 0.98. By area, accuracy ranged from 94.9% in area 1 to 100% in areas 2 and 4 and the north. When 26 September, the one late dry-season date, was left out, 23 of its 25 points were classified correctly. Tuning set the number of inputs tried at each split to 2. The RMSE ratio of the class probabilities was 1.490 by area and 1.312 by date, both above the 1.1 threshold for overfitting (Table 3).
 
 With each area left out, two dry vegetation points were read as bare soil and one bare soil point as flooded vegetation (Table 7). No open water or flooded vegetation point was misread. Producer's accuracy was 100% for open water, 100% for flooded vegetation, 94.6% for dry vegetation, and 97.1% for bare soil. User's accuracy was 100% for open water, 97.6% for flooded vegetation, 100% for dry vegetation, and 94.4% for bare soil. Red reflectance and AWEIsh ranked first and second by mean decrease in accuracy, and the two fractions ranked eighth and ninth of the 11 inputs.
 
+::: {.landscape}
+
 *Table 7. Confusion matrices of the random forest at the 153 training points.*\
 *Rows, reference class; columns, mapped class; PA, producer's accuracy; UA, user's accuracy.*
 
 | Left out | Reference | Open water | Flooded vegetation | Dry vegetation | Bare soil | PA (%) |
-|:----------|:--------------------|--------:|----------:|----------:|--------:|------:|
+|:----------------------|:---------------------------------------|--------------:|-----------------------:|-----------------------:|-------------:|-------------:|
 | Each area | Open water | 40 | 0 | 0 | 0 | 100.0 |
 |  | Flooded vegetation | 0 | 41 | 0 | 0 | 100.0 |
 |  | Dry vegetation | 0 | 0 | 35 | 2 | 94.6 |
@@ -14837,6 +14871,8 @@ With each area left out, two dry vegetation points were read as bare soil and on
 |  | Dry vegetation | 0 | 0 | 36 | 1 | 97.3 |
 |  | Bare soil | 0 | 0 | 0 | 35 | 100.0 |
 |  | UA (%) | 100.0 | 100.0 | 97.3 | 97.2 |  |
+
+:::
 
 ```{r histarfm-vs-record}
 #| eval: true
@@ -14868,7 +14904,7 @@ On the filled images, open water covered 1,057 km² on 26 September to 1,109 km�
 *OW, open water; FV, flooded vegetation; CI, credible interval.*
 
 | Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |
-|:---|---:|---:|---:|---:|:---|
+|:----------------------------|------------------:|------------------:|-------------------:|-------------------:|:-----------------------------|
 | 20 February | 1,090 | 492 | 31 | 1,089 | \[1,041 ± 1,138\] |
 | 22 February | 1,087 | 501 | 32 | 1,089 | \[1,041 ± 1,138\] |
 | 29 March | 1,090 | 441 | 29 | 1,096 | \[1,045 ± 1,147\] |
