@@ -5053,7 +5053,7 @@ write_json(list(
 cat("bounds.json written\n")
 ```
 
-### 2.3 Data Cube Preparation
+### 2.3 Time-Series Image Fusion
 
 Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1). The Landsat scenes of the lake used in the 16-day record were read from Microsoft Planetary Computer. Three products were built, a 16-day open-water record (Section 2.5), an annual record of cover fractions (Section 2.4), and class maps for six 2012 image dates (Section 2.4).
 
