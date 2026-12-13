@@ -24,7 +24,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 | Sentinel-1 C-band | 2015 to 2024, monthly composites | 2016 absent; 2014 scenes too few to composite |
 | ALOS PALSAR L-band | 2007 to 2010, 2015 to 2024 | 2011 to 2014 absent between the two missions |
 | Envisat ASAR | 16 Nov 2011 to 15 Mar 2012, 7 usable dates on 2 tracks | Mission ended 8 Apr 2012 |
-| Field photographs | 2011 to 2014, 244 frames | 219 fall in February to June 2012; 21 carry unusable camera-clock defaults |
+| Ground truth points | 2011 to 2012; 153 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
 | Participatory and interview record | September 2012 to March 2014 | Continuous |
 | Climate reanalysis and satellite | 1984 to 2024, 492 monthly steps | Continuous; TerraClimate and SPEI end December 2024 |
 
@@ -54,7 +54,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 ![](03.outputs/PNG/training_points_chilwa_2012_sitemap.png)
 
-*Training points by class and photograph date, Lake Chilwa, 2012. UTM, Universal Transverse Mercator.*
+*Ground truth points by class and image date, Lake Chilwa, 2012. UTM, Universal Transverse Mercator.*
 
 ![](03.outputs/PNG/record-figure.png)
 
