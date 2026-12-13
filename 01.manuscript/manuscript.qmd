@@ -14697,38 +14697,35 @@ ggplot(record, aes(date, open_water)) +
 #| comment: NA
 #| fig-width: 11
 #| fig-height: 5.5
-
 # Open water through each year at 16-day steps. The five years named in the
 # text are drawn in colour and the other 37 in grey. The colours passed a
-# colour-blind separation check, and each named line carries its year.
+# colour-blind separation check.
 
 named_years <- c(`1995` = "#257de0", `2002` = "#f47230", `2012` = "#00b894",
                  `2018` = "#f2a600", `2023` = "#ee7fac")
+line_keys <- c(names(named_years), "Other years")
 by_day <- record |>
-  mutate(year = format(date, "%Y"), day = as.integer(format(date, "%j")))
-named <- filter(by_day, year %in% names(named_years))
-ends  <- named |> slice_max(day, n = 1, by = year) |> arrange(open_water)
-for (i in seq_len(nrow(ends))[-1]) {
-  ends$open_water[i] <- max(ends$open_water[i], ends$open_water[i - 1] + 90)
-}
+  mutate(year = format(date, "%Y"),
+         day  = as.integer(format(date, "%j")),
+         key  = factor(if_else(year %in% names(named_years), year, "Other years"), levels = line_keys),
+         year = factor(year, levels = c(setdiff(sort(unique(year)), names(named_years)), names(named_years))))
 month_mid <- as.integer(format(as.Date(sprintf("2001-%02d-15", 1:12)), "%j"))
 
-ggplot() +
-  geom_line(data = filter(by_day, !year %in% names(named_years)),
-            aes(day, open_water, group = year), colour = "grey82", linewidth = 0.3) +
-  geom_line(data = named, aes(day, open_water, colour = year), linewidth = 0.9) +
-  geom_text(data = ends, aes(day + 6, open_water, label = year),
-            hjust = 0, size = 3.6, colour = "grey15") +
-  scale_colour_manual(values = named_years, guide = "none") +
-  scale_x_continuous(breaks = month_mid, labels = month.abb, limits = c(1, 395), expand = c(0, 0)) +
-  scale_y_continuous(limits = c(0, 2000), labels = scales::comma) +
+ggplot(by_day, aes(day, open_water, group = year, colour = key, linewidth = key)) +
+  geom_line() +
+  scale_colour_manual(values = c(named_years, `Other years` = "grey78"), breaks = line_keys, name = NULL) +
+  scale_linewidth_manual(values = c(rep(0.9, 5), 0.3), breaks = line_keys, name = NULL) +
+  scale_x_continuous(breaks = month_mid, labels = month.abb, limits = c(1, 366), expand = c(0.01, 0)) +
+  scale_y_continuous(limits = c(0, 2000), breaks = seq(0, 2000, 500), labels = scales::comma) +
+  guides(colour = guide_legend(nrow = 1), linewidth = guide_legend(nrow = 1)) +
   labs(x = NULL, y = expression("open water (km"^2*")")) +
   theme_minimal(base_size = 11) +
-  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank())
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        legend.position = "top", legend.justification = "left",
+        legend.key.width = grid::unit(1.6, "lines"), legend.margin = ggplot2::margin(0, 0, 0, 0))
 ```
 
-*Figure 4. Lake Chilwa open water through each year, 1984 to 2025.*\
-*Named years in colour; other years in grey.*
+*Figure 4. Lake Chilwa open water through each year, 1984 to 2025.*
 
 ```{r record-write}
 #| output: false
