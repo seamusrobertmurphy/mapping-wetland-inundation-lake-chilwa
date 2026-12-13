@@ -1,0 +1,27 @@
+section,quantity,value,unit,date
+2.5,steps in the record,959,count,NA
+2.5,steps with a direct observation,694,count,NA
+2.5,steps estimated by the model alone,265,count,NA
+2.5,median yearly range of open water,152.45000000000005,km2,NA
+2.5,fill trials,3760,count,NA
+2.5,clear dates hidden in the fill trials,94,count,NA
+2.5,cloud masks laid over each clear date,40,count,NA
+2.5,fill RMSE under Landsat 7 strip masks,21.08075559634963,km2,NA
+2.5,steps from Landsat 5 to Landsat 8,33,count,2011-10-18 to 2013-03-25
+2.5,steps Landsat 7 observed in that period,17,count,NA
+2.5,steps MODIS alone observed in that period,15,count,NA
+2.5,first step Landsat 7 observed,NA,date,2012-01-30
+3.1,years in the record,42,count,NA
+3.1,years with the yearly low from October to January,38,count,NA
+3.1,years with the yearly high from February to April,22,count,NA
+3.1,smallest yearly range,44.299999999999955,km2,2002
+3.1,largest yearly range,856.1000000000001,km2,2023
+3.1,Landsat open water,4.2,km2,2018-11-06
+3.1,Landsat share of the lake zone seen,1,fraction,2018-11-06
+3.1,Landsat open water,1.4,km2,2018-11-22
+3.1,Landsat share of the lake zone seen,0.9966,fraction,2018-11-22
+3.1,MODIS calibration intercept,65.3718300820473,km2,NA
+3.1,calibrated MODIS open water,93.01762483705046,km2,2018-11-14
+3.1,filled Landsat open water,358.1,km2,1995-10-06
+3.1,filled Landsat open water,331.4,km2,1995-10-22
+3.1,filled Landsat open water,511.7,km2,1996-01-10

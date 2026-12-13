@@ -14595,6 +14595,94 @@ if (!all(file.exists(c(month_file, year_file, boot_file)))) {
 }
 ```
 
+```{r record-text-numbers}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: false
+#| message: false
+
+# Every number the text of Sections 2.5 and 3.1 quotes that no other chunk
+# writes to file, computed from the record and the files of Section 2.5.
+text_file <- here::here("03.outputs", "CSV", "record_text_numbers.csv")
+if (!file.exists(text_file)) {
+  rmse    <- function(e) sqrt(mean(e^2))
+  trials  <- read_csv(file.path(csv_dir, "landsat_fill_trials.csv"), show_col_types = FALSE)
+  views   <- read_csv(file.path(csv_dir, "landsat_water_filled.csv"), show_col_types = FALSE)
+  years   <- read_csv(year_file, show_col_types = FALSE)
+  view_of <- function(d, column) views[[column]][views$date == as.Date(d)]
+  l7      <- filter(series, date >= as.Date("2011-10-18"), date <= as.Date("2013-03-25"))
+  strips  <- filter(trials, mask == "strips")
+  low_month  <- as.integer(format(years$lowest_date, "%m"))
+  high_month <- as.integer(format(years$highest_date, "%m"))
+  modis_2018 <- filter(modis, step == step_of(as.Date("2018-11-14")))$area
+  row <- function(section, quantity, value, unit, date = NA_character_)
+    tibble(section = section, quantity = quantity, value = as.numeric(value), unit = unit, date = as.character(date))
+  bind_rows(
+    row("2.5", "steps in the record", nrow(record), "count"),
+    row("2.5", "steps with a direct observation", sum(record$source == "observed"), "count"),
+    row("2.5", "steps estimated by the model alone", sum(record$source != "observed"), "count"),
+    row("2.5", "median yearly range of open water", median(years$range_km2), "km2"),
+    row("2.5", "fill trials", nrow(trials), "count"),
+    row("2.5", "clear dates hidden in the fill trials", n_distinct(trials$truth_date), "count"),
+    row("2.5", "cloud masks laid over each clear date", nrow(trials) / n_distinct(trials$truth_date), "count"),
+    row("2.5", "fill RMSE under Landsat 7 strip masks", rmse(strips$filled_km2 - strips$true_km2), "km2"),
+    row("2.5", "steps from Landsat 5 to Landsat 8", nrow(l7), "count", "2011-10-18 to 2013-03-25"),
+    row("2.5", "steps Landsat 7 observed in that period", sum(grepl("landsat", l7$sensors)), "count"),
+    row("2.5", "steps MODIS alone observed in that period", sum(l7$sensors %in% "modis"), "count"),
+    row("2.5", "first step Landsat 7 observed", NA, "date", min(l7$date[grepl("landsat", l7$sensors)])),
+    row("3.1", "years in the record", nrow(years), "count"),
+    row("3.1", "years with the yearly low from October to January", sum(low_month %in% c(10, 11, 12, 1)), "count"),
+    row("3.1", "years with the yearly high from February to April", sum(high_month %in% 2:4), "count"),
+    row("3.1", "smallest yearly range", min(years$range_km2), "km2", years$year[which.min(years$range_km2)]),
+    row("3.1", "largest yearly range", max(years$range_km2), "km2", years$year[which.max(years$range_km2)]),
+    row("3.1", "Landsat open water", view_of("2018-11-06", "water_km2"), "km2", "2018-11-06"),
+    row("3.1", "Landsat share of the lake zone seen", view_of("2018-11-06", "seen"), "fraction", "2018-11-06"),
+    row("3.1", "Landsat open water", view_of("2018-11-22", "water_km2"), "km2", "2018-11-22"),
+    row("3.1", "Landsat share of the lake zone seen", view_of("2018-11-22", "seen"), "fraction", "2018-11-22"),
+    row("3.1", "MODIS calibration intercept", coef(calibration)[1], "km2"),
+    row("3.1", "calibrated MODIS open water", coef(calibration)[1] + coef(calibration)[2] * modis_2018, "km2", "2018-11-14"),
+    row("3.1", "filled Landsat open water", view_of("1995-10-06", "water_km2"), "km2", "1995-10-06"),
+    row("3.1", "filled Landsat open water", view_of("1995-10-22", "water_km2"), "km2", "1995-10-22"),
+    row("3.1", "filled Landsat open water", view_of("1996-01-10", "water_km2"), "km2", "1996-01-10")
+  ) |>
+    write_csv(text_file)
+}
+```
+
+```{r landsat-usgs-1995}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: false
+#| message: false
+
+# The Landsat 5 scenes of the lake from October 1995 to January 1996, with
+# their tier and scene cloud cover, quoted in Section 3.1.
+# Landsat Collection 2 Level-2 surface reflectance, USGS LandsatLook STAC,
+# https://landsatlook.usgs.gov/stac-server. No inputs manifest row exists for it.
+usgs_file <- here::here("03.outputs", "CSV", "landsat_usgs_scenes_1995.csv")
+if (!file.exists(usgs_file)) {
+  query <- list(
+    collections = list("landsat-c2l2-sr"),
+    datetime    = "1995-10-01T00:00:00Z/1996-01-15T23:59:59Z",
+    query       = list(`landsat:wrs_path` = list(eq = "167"),
+                       `landsat:wrs_row`  = list(`in` = list("070", "071"))),
+    limit       = 50)
+  found <- httr2::request("https://landsatlook.usgs.gov/stac-server/search") |>
+    httr2::req_body_json(query) |>
+    httr2::req_perform() |>
+    httr2::resp_body_json()
+  map_dfr(found$features, function(f) tibble(
+    id        = f$id,
+    date      = as.Date(substr(f$properties$datetime, 1, 10)),
+    tier      = f$properties$`landsat:collection_category`,
+    cloud_pct = f$properties$`eo:cloud_cover`)) |>
+    arrange(date, id) |>
+    write_csv(usgs_file)
+}
+```
+
 ```{r record-headline}
 #| output: false
 #| eval: true
