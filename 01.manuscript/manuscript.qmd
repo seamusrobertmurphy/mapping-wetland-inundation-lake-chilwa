@@ -15361,7 +15361,7 @@ The 2012 fieldwork recorded fishers leaving the northern camps first as the wate
 
 ### 4.6 Remaining Measurements
 
-Three measurements would resolve what these results left open. Labels read from the field photographs at each fisher site would test the flooded-vegetation class inside the reeds. A calibration factor for the HISTARFM uncertainty would let the 2012 water areas carry intervals that match their observed error. A camp-occupancy series for 2011 and 2012 would allow the lead of fisher movement over recession to be measured against the 16-day record.
+Three measurements would resolve what these results left open. Further ground truth points at each fisher site would test the flooded-vegetation class inside the reeds. A calibration factor for the HISTARFM uncertainty would let the 2012 water areas carry intervals that match their observed error. A camp-occupancy series for 2011 and 2012 would allow the lead of fisher movement over recession to be measured against the 16-day record.
 
 ## Conclusions
 
