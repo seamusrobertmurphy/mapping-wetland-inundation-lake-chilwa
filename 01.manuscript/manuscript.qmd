@@ -14884,7 +14884,7 @@ era_shading <- tibble(
   xmax = as.Date(c("2000-01-01", "2026-01-01"))
 )
 
-ggplot(record, aes(date, open_water)) +
+record_plot <- ggplot(record, aes(date, open_water)) +
   geom_rect(
     data = era_shading,
     aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
@@ -14900,6 +14900,12 @@ ggplot(record, aes(date, open_water)) +
     panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank()
   )
+
+# Saved on every render for the repository README, so the image and the
+# record cannot drift apart.
+ggsave(here::here("03.outputs", "PNG", "record-figure.png"), record_plot,
+       width = 11, height = 5, dpi = 200, bg = "white")
+record_plot
 ```
 
 *Figure 3. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
@@ -14927,7 +14933,7 @@ by_day <- record |>
          year = factor(year, levels = c(setdiff(sort(unique(year)), names(named_years)), names(named_years))))
 month_mid <- as.integer(format(as.Date(sprintf("2001-%02d-15", 1:12)), "%j"))
 
-ggplot(by_day, aes(day, open_water, group = year, colour = key, linewidth = key)) +
+year_plot <- ggplot(by_day, aes(day, open_water, group = year, colour = key, linewidth = key)) +
   geom_line() +
   scale_colour_manual(values = c(named_years, `Other years` = "grey78"), breaks = line_keys, name = NULL) +
   scale_linewidth_manual(values = c(rep(0.9, 5), 0.3), breaks = line_keys, name = NULL) +
@@ -14939,6 +14945,11 @@ ggplot(by_day, aes(day, open_water, group = year, colour = key, linewidth = key)
   theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
         legend.position = "top", legend.justification = "left",
         legend.key.width = grid::unit(1.6, "lines"), legend.margin = ggplot2::margin(0, 0, 0, 0))
+
+# Saved on every render for the repository README.
+ggsave(here::here("03.outputs", "PNG", "record-year-lines.png"), year_plot,
+       width = 11, height = 5.5, dpi = 200, bg = "white")
+year_plot
 ```
 
 *Figure 4. Lake Chilwa open water through each year, 1984 to 2025.*
