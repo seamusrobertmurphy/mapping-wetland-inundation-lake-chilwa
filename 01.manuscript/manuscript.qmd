@@ -265,15 +265,13 @@ div.column {
 
 ### 2.1 Study Area
 
-Lake Chilwa lies in southern Malawi on the border with Mozambique, within Zomba, Phalombe, and Machinga districts (Figure 1). Kambombe et al. (2023) gave its transboundary catchment as approximately 8,300 km², and the basin derived from the terrain in this study enclosed 9,321 km². That derived basin was the area of interest for all remote sensing analysis.
+Lake Chilwa lies in southern Malawi on the border with Mozambique, within Zomba, Phalombe, and Machinga districts (Figure 1). The 9,321 km² basin was delineated from the 1 arc-second Shuttle Radar Topography Mission elevation model at 30 m. The elevation model was conditioned by least-cost breaching without filling (Lindsay, 2016), and flow was routed by D-infinity (Tarboton, 1997) to the lake's 2012 open-water extent. Cells sending at least 50% of their flow to the lake formed the basin, and setting that share above 0% or at 99% gave 9,327.0 and 9,314.5 km².
 
 ![](https://raw.githubusercontent.com/seamusrobertmurphy/map-templates/refs/heads/main/assets/outputs/03-locator-map.png){width="100%"}
 
 *Figure 1. Lake Chilwa basin and its location in Malawi.*
 
-The basin was delineated from the 1 arc-second Shuttle Radar Topography Mission elevation model, reprojected to 30 m in Universal Transverse Mercator zone 36 South. Lake Chilwa was taken as the largest connected body of open water in the 2012 harmonic water map (Section 2.3). Closed depressions and flat cells on the basin floor cut the flow paths, so the elevation model was conditioned by least-cost breaching alone, without filling (Lindsay, 2016). Lake Chiuta, separated from Chilwa by a sandbar (Njaya et al., 2011), was held as a second terminal lake so that its catchment was not routed into Chilwa. Flow was routed by the D-infinity method (Tarboton, 1997), and a cell belonged to the basin when at least half of its flow reached Lake Chilwa. The basin area changed by less than 7 km² when that threshold moved to any flow or to 99% of the flow.
-
-Rain falls in one season from November to April, with sporadic winter rains, locally *chiperone*, from May to August (Ngongondo et al., 2011; Nicholson et al., 2014). A basin-mean climate record for 1984 to 2024 took precipitation from CHIRPS (Funk et al., 2015), TerraClimate (Abatzoglou et al., 2018), and ERA5-Land (Muñoz-Sabater et al., 2021), and potential evapotranspiration from TerraClimate (Figure 2). Annual precipitation averaged 1,112 mm against potential evapotranspiration of 1,347 mm, and exceeded it in 7 of the 41 years. Wilson (2014) recorded major recessions in 1900, 1913 to 1916, 1922, 1934, 1943, 1946, 1952, 1960, 1967 to 1968, 1995, and 2012 to 2013. The dry-ups of 2012 and 2015 followed milder droughts than the 1994 to 1995 recession, and annual rainfall below 1,000 mm had become more likely to dry the lake (Kambombe et al., 2021).
+Lake Chilwa has no outflow, and its extent follows a single rainy season from November to April, with occasional winter rains, *chiperone*, from May to August (Ngongondo et al., 2011; Nicholson et al., 2014). From 1984 to 2024, basin-mean precipitation, averaged across CHIRPS (Funk et al., 2015), TerraClimate (Abatzoglou et al., 2018), and ERA5-Land (Muñoz-Sabater et al., 2021), was 1,112 mm a year (Figure 2). TerraClimate potential evapotranspiration was 1,347 mm a year and exceeded precipitation in 34 of the 41 years. Rainfall below 700 mm preceded the 1995 recession, but rainfall of 700 to 1,000 mm preceded those of 2012 and 2015 (Kambombe et al., 2021). Rainfall in that range had not caused complete drying in 1979 to 1980 or 1982 to 1983.
 
 ```{r climate-year-lines}
 #| eval: true
@@ -332,9 +330,11 @@ rain_plot
 
 *Figure 2. Basin-mean monthly precipitation in each year, 1984 to 2024.*
 
-Swamps of *Typha domingensis* Pers. surround the open water (Howard-Williams and Walker, 1974; Howard-Williams and Gaudet, 1985). Fishers call the three commercial species *matemba* (*E. paludinosus*), *makumba* (*O. shiranus*), and *mlamba* (*C. gariepinus*). Seasonal migrants travelled from as far as Machinga district and spent weeks to months on *zimbowera*, floating platforms of piled *Typha* that serve as fishing camps (Murphy, 2014). Camps such as Andere, Chambwalu, and Lingoni held 300 to 1,000 fishers. Seine-net crews of up to 80 fishers worked from large camps under single owners, and gill-net cooperatives of three to four family members shared boats on remote islands (Murphy, 2014). The principal port is Kachulu, on the western shore in Zomba district.
+*Typha domingensis* Pers. swamp, the flooded vegetation of this study, fringes the open water, and earlier estimates placed its extent at 600 to 700 km² (Howard-Williams and Walker, 1974; Jamu et al., 2011). Most of the commercial catch comes from three species, *E. paludinosus* (*matemba*), *O. shiranus* (*makumba*), and *C. gariepinus* (*mlamba*). Some seine fishers move seasonally between Lakes Chilwa, Malombe, and Malawi (Njaya, 2007). On Lake Chilwa, migrant fishers come and go through the year, some with their families, and live in temporary camps (Njaya et al., 2011). Many camps are *zimbowera* (singular *chimbowera*), floating islands of piled *Typha* where seine catches are landed (Njaya, 2007). The fishery is co-managed by the Lake Chilwa Fisheries Association and its Beach Village Committees, which migrant fishers also join (Njaya et al., 2011).
 
-Fisher movement was recorded during the 2011 to 2014 fieldwork from key-informant accounts and participant observation (Section 2.2). These accounts were compared with the 16-day record by date.
+From 2011 to March 2014, 45 key informant interviews and 18 focus group discussions were held during fieldwork based at Kachulu, the principal port, on the western shore. Informants were village leaders, camp chairmen, Beach Village Committee members, fisheries officers, and long-term residents. Focus groups met migrant seine-net fishers, resident gill-net fishers, fish processors, boat owners, and traders separately. Both covered lake history, fishing rules, and seasonal migration. Participatory workshops drew seasonal calendars, resource maps, and historical timelines. Participant observation in the Napali, Andere, Chambwalu, Lingoni, and Manda Manjeza camps recorded daily practice and fisher movement, which was compared with the 16-day record by date (Section 2.5). Differential GPS receivers located 23 camps, landing sites, and processing areas, and the workshops mapped access canals, migration routes, and markets.
+
+The 153 training points were collected by participatory mapping between 2011 and 2012 in six areas of the lake. Each carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. A post-sampling spectral audit by leave-one-out linear discriminant analysis and Mahalanobis distance (Mahalanobis, 1936) flagged points whose predicted class differed from their label, or whose distance exceeded the 97.5% chi-square quantile (Rousseeuw and van Zomeren, 1990). Flagged points were reviewed before training. The points then screened the candidate features and trained and scored the random forest (Section 2.4).
 
 ```{r climate-extract}
 #| eval: false
@@ -2581,16 +2581,6 @@ def build():
 if __name__ == "__main__":
     build()
 ```
-
-### 2.2 Fieldwork
-
-Fieldwork ran from 2011 to March 2014 in lakeshore villages of Zomba, Phalombe, and Machinga districts, inside the Lake Chilwa Ramsar zones. It was based at Kachulu, the busiest port, with extended visits to fishing camps at Napali, Andere, Chambwalu, Lingoni, and Manda Manjeza. The fishery was governed through six Fisheries Associations and 53 Beach Village Committees (Wilson, 2009).
-
-Four qualitative methods were used (Murphy, 2014). Key informant interviews (*n* = 45) were held with village leaders, fishing camp chairmen, Beach Village Committee members, Department of Fisheries officers, and long-term residents. They covered historical lake dynamics, fishing regulations, and seasonal migration. Focus group discussions (*n* = 18) met migrant seine-net fishers, resident gill-net fishers, women fish processors, boat owners, bicycle traders, and *zimbowera* cooperative leaders in separate sessions. Participatory rural appraisals used seasonal calendars, resource mapping, and historical timelines. Participant observation in the fishing camps recorded daily practice and movement through different phases of the lake.
-
-Differential GPS receivers recorded 23 fishing camps, landing sites, and processing areas during field visits. Participatory workshops added the canals through which fishers reach interior fishing grounds, such as the Mapila Canal of 10 to 15 km. They also recorded migration routes from Machinga to Zomba and Phalombe, market locations, and sacred fishing sites on Chisi Island (Kalanda-Sabola et al., 2007).
-
-The training set held 153 points in six areas of the lake where the fieldwork took place, collected by participatory mapping between 2011 and 2012. Each point carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. After sampling, a spectral audit checked the signature of each point against its class, by leave-one-out linear discriminant analysis and by Mahalanobis distance (Mahalanobis, 1936). A point was flagged when its leave-one-out class differed from its label, or when its distance exceeded the 97.5% quantile of the chi-square distribution (Rousseeuw and van Zomeren, 1990). Points the audit flagged were reviewed before training. The points screened the candidate features for separability (Section 2.4) and trained and scored the random forest (Section 2.4).
 
 ```{r photo-metadata}
 #| eval: false
@@ -5122,9 +5112,9 @@ write_json(list(
 cat("bounds.json written\n")
 ```
 
-### 2.3 Time-Series Image Fusion
+### 2.2 Time-Series Image Fusion
 
-Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1). The Landsat scenes of the lake used in the 16-day record were read from Microsoft Planetary Computer. Three products were built, a 16-day open-water record (Section 2.5), an annual record of cover fractions (Section 2.4), and class maps for six 2012 image dates (Section 2.4).
+Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1). The Landsat scenes of the lake used in the 16-day record were read from Microsoft Planetary Computer. Three products were built, a 16-day open-water record (Section 2.5), an annual record of cover fractions (Section 2.3), and class maps for six 2012 image dates (Section 2.4).
 
 ::: {.landscape}
 
@@ -6846,9 +6836,7 @@ if not all(os.path.exists(p) for p in OUT.values()):
     print(f"{len(rows)} dates, {len(trials)} masked trials, {len(pairs)} real pairs")
 ```
 
-### 2.4 Classification and Validation
-
-Classification used a random forest (Breiman, 2001), which assumes no distribution for its inputs and had outperformed traditional classifiers in wetland mapping (Mahdianpari et al., 2017; Amani et al., 2019). The four classes were open water, flooded vegetation, dry vegetation, and bare soil or exposed lakebed. Flooded vegetation was kept as a class throughout. Slagter et al. (2020) reported their accuracies after excluding high-vegetated wetland, and Peng et al. (2022) restricted analysis to the dry season. Accuracy was therefore reported for each class, with flooded vegetation expected to be the weakest (Mahdianpari et al., 2019; Chasmer et al., 2020).
+### 2.3 Spectral Mixture Analysis
 
 Spectral mixture analysis estimated the shares of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A hard classification would assign a pixel of reeds holding water wholly to one class. Following Feng et al. (2015), each pixel's reflectance was modelled as the sum of four endmembers, the pure spectra of the classes, each weighted by its fraction, as
 
@@ -6868,37 +6856,6 @@ Annual fractions followed the sub-pixel design of Halabisky et al. (2016). Every
 ![](../03.outputs/PNG/fig07_sma_endmembers.png){width="100%"}
 
 *Figure 3. Endmember spectra and open-water fraction in 2023 and 2018.*
-
-Five water indices were computed from the Landsat bands, for each scene and as annual median composites (Table 2). Girma et al. (2025) compared three of them, NDWI, MNDWI, and WRI, for mapping surface water in Ethiopia. A threshold of zero on MNDWI, the water rule of the 16-day record, was tested at the training points (Section 3.4).
-
-*Table 2. Water indices computed from Landsat.*\
-*NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
-
-| Index | Formula | Source |
-|:-------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------|
-| NDWI | (Green - NIR) / (Green + NIR) | McFeeters (1996) |
-| MNDWI | (Green - SWIR1) / (Green + SWIR1) | Xu (2006) |
-| AWEIsh | Blue + 2.5 x Green - 1.5 x (NIR + SWIR1) - 0.25 x SWIR2 | Feyisa et al. (2014) |
-| WRI | (Green + Red) / (NIR + SWIR1) | Shen and Li (2010) |
-| NDPI | (SWIR1 - Green) / (SWIR1 + Green) | Lacaux et al. (2007) |
-
-Twelve candidate inputs, the six bands, the five indices, and NDVI, were screened following the three-stage protocol of Murphy et al. (2026). Kruskal-Wallis and Wilcoxon rank-sum tests compared the classes, because Shapiro-Wilk tests showed non-normal features. The Jeffries-Matusita distance measured the separability of class pairs, with 95% intervals from 2,000 bootstrap resamples. Cramér's *V* measured the dependence of class on image date and on area. A principal component analysis and a multinomial LASSO, fitted with glmnet under ten-fold cross-validation, removed redundant features. NDPI was left out of both, because it was the negative of MNDWI. An alpha level of 0.05 was used for all tests, and square brackets give the lower and upper bounds of a 95% interval after its estimate.
-
-All 12 features differed by class (Kruskal-Wallis test, *H*(3) = 81.2 to 138.0, all *p* \< 0.001). Flooded against dry vegetation was the least separable pair, at a Jeffries-Matusita distance of 1.84 \[1.78 ± 1.96\] on a scale from 0 to 2. Class did not depend on date (Cramér's *V* = 0.07, *p* \> 0.99) but did depend on area (*V* = 0.35, *p* \< 0.001). The LASSO kept nine of the 11 features and set NDWI and NDVI to zero.
-
-Each of the 153 training points (Section 2.2) was paired with one of six Landsat 7 images from 2012. They held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four. The random forest used 500 trees and 11 inputs. These were the nine features the LASSO kept and the open-water and flooded-vegetation fractions of the mixture model in @eq-unmix, with endmembers from each date's training points. For a pixel with input vector $\mathbf{x}$, the random forest gave
-
-$$
-\begin{gathered}
-\mathbf{x} = \left(R_{1}, \ldots, R_{6},\ S_{1}, S_{2}, S_{3},\ f_{1}, f_{2}\right),\\
-p_{c}(\mathbf{x}) = \frac{1}{500}\sum_{b=1}^{500} \mathbb{1}\left[h_{b}(\mathbf{x}) = c\right],\\
-H(\mathbf{x}) = -\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mathbf{x}),
-\end{gathered}
-$$ {#eq-rf}
-
-where $\mathbf{x}$ held the pixel's reflectance in the six bands, $R_{1}$ to $R_{6}$, its MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$ (Table 2), and the fractions $f_{1}$ and $f_{2}$. Each tree $h_{b}$ was grown on a bootstrap sample of the training points, with inputs drawn at random at each split. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held and 0 otherwise. The mapped class was the most probable, and the entropy $H(\mathbf{x})$, which was 0 when every tree agreed, measured the uncertainty of each pixel. It was mapped at every pixel of the six 2012 class maps. A value of 0.693, or $\ln 2$, marked an even split between two classes, and 1.386, or $\ln 4$, an even split among four.
-
-The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that held out, in turn, each of five area blocks and each of the six image dates. The blocks were areas 1 to 4 and a northern block that joined areas 5 and 6. Within each fold, endmembers came from the training points alone. Accuracy was reported with an exact binomial 95% confidence interval (CI), Cohen's kappa ($\kappa$), and producer's and user's accuracy for each class (Section 3.5). Following Murphy et al. (2026), overfitting was measured as the RMSE ratio, the RMSE of held-out folds over that of training folds, with a ratio above 1.1 marking overfitting. The RMSE compared each point's class probabilities with its observed class, coded 1 or 0. Training-fold probabilities came from the trees that had not drawn that point, because a random forest reproduces its own training points. Systematic bias was measured as Theil's U bias, the share of the mean square error due to a difference of means, averaged over the four classes. Input groups were compared by adapting the dataset comparison of Amoakoh et al. (2021). The random forest was refitted on every combination of the six bands, the three water indices, and the two fractions, and on MNDWI alone.
 
 ```{r sma-endmembers}
 #| output: false
@@ -8097,6 +8054,41 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
+### 2.4 Random Forest Classification
+
+Classification used a random forest (Breiman, 2001), which assumes no distribution for its inputs and had outperformed traditional classifiers in wetland mapping (Mahdianpari et al., 2017; Amani et al., 2019). The four classes were open water, flooded vegetation, dry vegetation, and bare soil or exposed lakebed. Flooded vegetation was kept as a class throughout. Slagter et al. (2020) reported their accuracies after excluding high-vegetated wetland, and Peng et al. (2022) restricted analysis to the dry season. Accuracy was therefore reported for each class, with flooded vegetation expected to be the weakest (Mahdianpari et al., 2019; Chasmer et al., 2020).
+
+Five water indices were computed from the Landsat bands, for each scene and as annual median composites (Table 2). Girma et al. (2025) compared three of them, NDWI, MNDWI, and WRI, for mapping surface water in Ethiopia. A threshold of zero on MNDWI, the water rule of the 16-day record, was tested at the training points (Section 3.4).
+
+*Table 2. Water indices computed from Landsat.*\
+*NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
+
+| Index | Formula | Source |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------|
+| NDWI | (Green - NIR) / (Green + NIR) | McFeeters (1996) |
+| MNDWI | (Green - SWIR1) / (Green + SWIR1) | Xu (2006) |
+| AWEIsh | Blue + 2.5 x Green - 1.5 x (NIR + SWIR1) - 0.25 x SWIR2 | Feyisa et al. (2014) |
+| WRI | (Green + Red) / (NIR + SWIR1) | Shen and Li (2010) |
+| NDPI | (SWIR1 - Green) / (SWIR1 + Green) | Lacaux et al. (2007) |
+
+Twelve candidate inputs, the six bands, the five indices, and NDVI, were screened following the three-stage protocol of Murphy et al. (2026). Kruskal-Wallis and Wilcoxon rank-sum tests compared the classes, because Shapiro-Wilk tests showed non-normal features. The Jeffries-Matusita distance measured the separability of class pairs, with 95% intervals from 2,000 bootstrap resamples. Cramér's *V* measured the dependence of class on image date and on area. A principal component analysis and a multinomial LASSO, fitted with glmnet under ten-fold cross-validation, removed redundant features. NDPI was left out of both, because it was the negative of MNDWI. An alpha level of 0.05 was used for all tests, and square brackets give the lower and upper bounds of a 95% interval after its estimate.
+
+All 12 features differed by class (Kruskal-Wallis test, *H*(3) = 81.2 to 138.0, all *p* \< 0.001). Flooded against dry vegetation was the least separable pair, at a Jeffries-Matusita distance of 1.84 \[1.78 ± 1.96\] on a scale from 0 to 2. Class did not depend on date (Cramér's *V* = 0.07, *p* \> 0.99) but did depend on area (*V* = 0.35, *p* \< 0.001). The LASSO kept nine of the 11 features and set NDWI and NDVI to zero.
+
+Each of the 153 training points (Section 2.1) was paired with one of six Landsat 7 images from 2012. They held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four. The random forest used 500 trees and 11 inputs. These were the nine features the LASSO kept and the open-water and flooded-vegetation fractions of the mixture model in @eq-unmix, with endmembers from each date's training points. For a pixel with input vector $\mathbf{x}$, the random forest gave
+
+$$
+\begin{gathered}
+\mathbf{x} = \left(R_{1}, \ldots, R_{6},\ S_{1}, S_{2}, S_{3},\ f_{1}, f_{2}\right),\\
+p_{c}(\mathbf{x}) = \frac{1}{500}\sum_{b=1}^{500} \mathbb{1}\left[h_{b}(\mathbf{x}) = c\right],\\
+H(\mathbf{x}) = -\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mathbf{x}),
+\end{gathered}
+$$ {#eq-rf}
+
+where $\mathbf{x}$ held the pixel's reflectance in the six bands, $R_{1}$ to $R_{6}$, its MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$ (Table 2), and the fractions $f_{1}$ and $f_{2}$. Each tree $h_{b}$ was grown on a bootstrap sample of the training points, with inputs drawn at random at each split. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held and 0 otherwise. The mapped class was the most probable, and the entropy $H(\mathbf{x})$, which was 0 when every tree agreed, measured the uncertainty of each pixel. It was mapped at every pixel of the six 2012 class maps. A value of 0.693, or $\ln 2$, marked an even split between two classes, and 1.386, or $\ln 4$, an even split among four.
+
+The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that held out, in turn, each of five area blocks and each of the six image dates. The blocks were areas 1 to 4 and a northern block that joined areas 5 and 6. Within each fold, endmembers came from the training points alone. Accuracy was reported with an exact binomial 95% confidence interval (CI), Cohen's kappa ($\kappa$), and producer's and user's accuracy for each class (Section 3.5). Following Murphy et al. (2026), overfitting was measured as the RMSE ratio, the RMSE of held-out folds over that of training folds, with a ratio above 1.1 marking overfitting. The RMSE compared each point's class probabilities with its observed class, coded 1 or 0. Training-fold probabilities came from the trees that had not drawn that point, because a random forest reproduces its own training points. Systematic bias was measured as Theil's U bias, the share of the mean square error due to a difference of means, averaged over the four classes. Input groups were compared by adapting the dataset comparison of Amoakoh et al. (2021). The random forest was refitted on every combination of the six bands, the three water indices, and the two fractions, and on MNDWI alone.
 
 ```{r feature-extract}
 #| output: false
@@ -15505,19 +15497,15 @@ Hardy, A., Ettritch, G., Cross, D. E., Bunting, P., Liywalii, F., Sakala, J., Si
 
 Hodbod, J., Tebbs, E., Chan, K., & Sharma, S. (2019). Integrating Participatory Methods and Remote Sensing to Enhance Understanding of Ecosystem Service Dynamics Across Scales. *Land*, *8*(9), 132.
 
-Howard-Williams, C., & Gaudet, J. J. (1985). The structure and functioning of African swamps. In P. Denny (Ed.), *The ecology and management of African wetland vegetation* (pp. 153-175). Springer Netherlands.
-
 Howard-Williams, C., & Walker, B. H. (1974). The Vegetation of a Tropical African Lake: Classification and Ordination of the Vegetation of Lake Chilwa (Malawi). *The Journal of Ecology*, *62*(3), 831.
 
 Huang, C., Peng, Y., Lang, M., Yeo, I.-Y., & McCarty, G. (2014). Wetland inundation mapping and change monitoring using Landsat and airborne LiDAR data. *Remote Sensing of Environment*, *141*, 231-242.
 
-Kalanda-Sabola, M. D., Henry, E. M. T., Kayambazinthu, E., & Wilson, J. G. M. (2007). Use of indigenous knowledge and traditional practices in fisheries management: A case of Chisi Island, Lake Chilwa, Zomba. *Malawi Journal of Science and Technology*, *8*(1), 9-29.
+Jamu, D., Banda, M., Njaya, F., & Hecky, R. E. (2011). Challenges to sustainable management of the lakes of Malawi. *Journal of Great Lakes Research*, *37*(Suppl. 1), 3-14.
 
 Kalk, M., McLachlan, A. J., & Howard-Williams, C. (Eds.). (1979). *Lake Chilwa: Studies of change in a tropical ecosystem* (Monographiae Biologicae 35). Junk.
 
 Kambombe, O., Ngongondo, C., Eneya, L., Monjerezi, M., & Boyce, C. (2021). Spatio-temporal analysis of droughts in the Lake Chilwa Basin, Malawi. *Theoretical and Applied Climatology*, *144*(3-4), 1219-1231.
-
-Kambombe, O., Ngongondo, C., Monjerezi, M., & Eneya, L. (2023). Investigating human-induced threat to hydrological regime of Lake Chilwa Basin, Malawi. *Applied Water Science*, *13*(7), 161.
 
 Kutser, T. (2012). The possibility of using the Landsat image archive for monitoring long time trends in coloured dissolved organic matter concentration in lake waters. *Remote Sensing of Environment*, *123*, 334-338.
 
@@ -15568,6 +15556,8 @@ Ngongondo, C., Xu, C.-Y., Gottschalk, L., & Alemaw, B. (2011). Evaluation of spa
 Nicholson, S. E., Klotter, D., & Chavula, G. (2014). A detailed rainfall climatology for Malawi, Southern Africa. *International Journal of Climatology*, *34*(2), 315-325.
 
 Njaya, F. (2001). Review of fisheries and fish biology of Lake Chilwa. In D. Jamu, M. Chapotera, & J. Likongwe (Eds.), *Lake Chilwa state of the environment report*. Chancellor College.
+
+Njaya, F. (2007). Governance challenges of the implementation of fisheries co-management: Experiences from Malawi. *International Journal of the Commons*, *1*(1), 137-153.
 
 Njaya, F., Snyder, K. A., Jamu, D., Wilson, J., Howard-Williams, C., Allison, E. H., & Andrew, N. L. (2011). The natural history and fisheries ecology of Lake Chilwa, southern Malawi. *Journal of Great Lakes Research*, *37*(Suppl. 1), 15-25.
 
@@ -15634,8 +15624,6 @@ Whyte, A., Ferentinos, K. P., & Petropoulos, G. P. (2018). A new synergistic app
 Wilson, J. (2014). The history of the level of Lake Chilwa. *The Society of Malawi Journal*, *67*(2), 41-45.
 
 Wilson, J. G. M. (2007). *The waterfowl of Lake Chilwa and their utilisation by local communities, and conservation measures as required by the Ramsar Convention*. Lake Chilwa Wetland Project.
-
-Wilson, J. G. M. (2009). *Lake Chilwa and Mpoto Lagoon fisheries management plan*. Government of Malawi, Ministry of Agriculture. Unpublished.
 
 Woodward, K. D., Pricope, N. G., Stevens, F. R., Gaughan, A. E., Kolarik, N. E., Drake, M. D., Salerno, J., Cassidy, L., Hartter, J., Bailey, K. M., & Luwaya, H. M. (2021). Modeling Community-Scale Natural Resource Use in a Transboundary Southern African Landscape: Integrating Remote Sensing and Participatory Mapping. *Remote Sensing*, *13*(4), 631.
 
