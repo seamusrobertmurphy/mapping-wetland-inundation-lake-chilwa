@@ -6836,7 +6836,7 @@ if not all(os.path.exists(p) for p in OUT.values()):
 
 ### 2.3 Calibration and Validation
 
-Spectral mixture analysis estimated the share of each class within every 30 m Landsat pixel, so that water beneath reeds was not lost to a single class (Shanmugam et al., 2006; Halabisky et al., 2016). Because it measured water within mixed pixels, spectral mixture analysis mapped surface water in semi-arid wetlands (Halabisky et al., 2016) and open and vegetated water in African wetlands (Hardy et al., 2020). Fractions added to a random forest raised flood mapping accuracy by 2.5% and outperformed NDWI thresholding (Feng et al., 2015). Following Feng et al. (2015), each pixel's reflectance was modelled as the sum of four endmembers, the pure spectra of the classes, each weighted by its share, as
+Spectral mixture analysis estimated the share of each class within every 30 m Landsat pixel, so that water beneath reeds was not lost to a single class (Shanmugam et al., 2006; Halabisky et al., 2016). Spectral mixture analysis mapped surface water in semi-arid wetlands (Halabisky et al., 2016) and open and vegetated water in African wetlands (Hardy et al., 2020), because it measured water within mixed pixels. Fractions added to a random forest raised flood mapping accuracy by 2.5% and outperformed NDWI thresholding (Feng et al., 2015). Following Feng et al. (2015), each pixel's reflectance was modelled as the sum of four endmembers, the pure spectra of the classes, each weighted by its share, as
 
 $$
 \begin{gathered}
