@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Inland wetlands are among Earth's most threatened ecosystems, yet tracking their rapid hydro-ecological shifts remains a persistent remote sensing challenge. Across sub-Saharan Africa, where wetlands sustain rural populations and vital fisheries, optical water indices systematically miss water beneath emergent reeds ("flooded vegetation"). Cloud cover and sensor failures interrupt the optical record, and limited access leaves ground-truth data scarce. In Malawi's Lake Chilwa, a shallow, closed-basin Ramsar site supplying 20% of the national fish catch, this observational limitation undermines fisheries governance and contributes to conflict during lake recessions. This study addressed the limitation by integrating multi-sensor spatiotemporal time-series fusion with participatory mapping from migrant fishers to reconstruct Lake Chilwa's inundation dynamics (1984–2025). Landsat and MODIS observations were assimilated by Kalman filtering into a 16-day open-water record. The Highly Scalable Temporal Adaptive Reflectance Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data gap from sensor failure. A random forest classifier, incorporating spectral mixture analysis and trained on 153 reference points, delineated open water, flooded vegetation, dry vegetation, and bare soil. The classifier achieved an overall accuracy of 98.0% and a producer's accuracy of 100% for flooded vegetation. The Modified Normalised Difference Water Index, which maps water where it exceeds zero, reached a producer's accuracy of only 17% for that class. Open water averaged 1,163 km² over 42 years but fell to 52 km² in November 2018, the lowest extent observed in the record and concealed by annual means. Open-water extent underestimated total inundated area by a mean of 44% in annual spectral mixture analysis (1984–2024) and by 23%–32% in the six 2012 class maps, both probably lower bounds. Wetland monitoring in closed basins should therefore report flooded vegetation alongside open water at sub-annual intervals.
+Inland wetlands are among Earth's most threatened ecosystems, yet tracking their rapid hydro-ecological shifts remains a persistent remote sensing challenge. Across sub-Saharan Africa, where wetlands sustain rural populations and vital fisheries, optical water indices systematically miss water beneath emergent reeds ("flooded vegetation"). Cloud cover and sensor failures interrupt the optical record, and limited access leaves ground-truth data scarce. In Malawi's Lake Chilwa, a shallow, closed-basin Ramsar site supplying 20% of the national fish catch, this observational limitation undermines fisheries governance and contributes to conflict during lake recessions. This study addressed the limitation by integrating multi-sensor spatiotemporal time-series fusion with participatory mapping from migrant fishers to reconstruct Lake Chilwa's inundation dynamics (1984–2025). Landsat and MODIS observations were assimilated by Kalman filtering into an open-water time series at 16-day steps. The Highly Scalable Temporal Adaptive Reflectance Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data gap from sensor failure. A random forest classifier, incorporating spectral mixture analysis and trained on 153 reference points, delineated open water, flooded vegetation, dry vegetation, and bare soil. The classifier achieved an overall accuracy of 98.0% and a producer's accuracy of 100% for flooded vegetation. The Modified Normalised Difference Water Index, which maps water where it exceeds zero, reached a producer's accuracy of only 17% for that class. Open water averaged 1,163 km² over 42 years but fell to 52 km² in November 2018, the lowest extent observed in the record and concealed by annual means. Open-water extent underestimated total inundated area by a mean of 44% in annual spectral mixture analysis (1984–2024) and by 23%–32% in the six 2012 class maps, both probably lower bounds. Wetland monitoring in closed basins should therefore report flooded vegetation alongside open water at sub-annual intervals.
 
 ## Methods
 
@@ -19,11 +19,9 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 | Data stream | Coverage | Gaps |
 | --- | --- | --- |
-| Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; 16-day record from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone from 18 Oct 2011 to 25 Mar 2013; annual composites absent for 1985, 1988, 2002 and 2012 |
+| Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; water index time series from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone in 2012; annual composites absent for 1985, 1988, 2002 and 2012 |
 | MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps | 500 m grid cannot resolve the vegetated class |
 | Ground truth points | 2011 to 2012; 153 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
-| Participatory and interview record | 2011 to March 2014 | Continuous |
-| Climate reanalysis and satellite | 1984 to 2024, 492 monthly steps | Continuous |
 
 ![](03.outputs/PNG/fig07_sma_endmembers.png)
 
@@ -50,7 +48,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 | Landsat fill | Clear dates under real cloud masks | 3,760 | km² | 24.4 |  |  | 0.009 |
 | Landsat fill | Clear view by another satellite within 8 days | 93 | km² | 26.1 |  |  | 0.068 |
 | MODIS calibration | One step left out | 226 | km² | 34.6 | 34.1 | 1.017 | 0.000 |
-| Sixteen-day record | Late dry-season views removed | 35 | km² | 166.2 | 24.6 | 6.769 | 0.233 |
+| Water index time series | Late dry-season views removed | 35 | km² | 166.2 | 24.6 | 6.769 | 0.233 |
 | Harmonic MNDWI fit | Whole date withheld | 3,051,669 | MNDWI | 0.0996 | 0.0853 | 1.167 | 0.000 |
 | HISTARFM | Monthly Landsat view withheld | 7,914,986 | reflectance | 0.0215 |  |  | 0.005 |
 | Random forest | Each area left out | 153 | probability | 0.130 | 0.087 | 1.490 | 0.014 |
@@ -110,7 +108,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 |  | Bare soil | 0 | 0 | 0 | 35 | 100.0 |
 |  | UA (%) | 100.0 | 100.0 | 97.3 | 97.2 |  |
 
-*Table 7. 2012 class map areas against the 16-day record.*\
+*Table 7. 2012 class map areas against the water index time series.*\
 *OW, open water; FV, flooded vegetation; CI, credible interval.*
 
 | Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |

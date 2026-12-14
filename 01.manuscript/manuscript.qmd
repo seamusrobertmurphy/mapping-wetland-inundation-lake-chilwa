@@ -22,8 +22,8 @@ abstract: >
   addressed the limitation by integrating multi-sensor spatiotemporal
   time-series fusion with participatory mapping from migrant fishers to
   reconstruct Lake Chilwa's inundation dynamics (1984–2025). Landsat and
-  MODIS observations were assimilated by Kalman filtering into a 16-day
-  open-water record. The Highly Scalable Temporal Adaptive Reflectance
+  MODIS observations were assimilated by Kalman filtering into an
+  open-water time series at 16-day steps. The Highly Scalable Temporal Adaptive Reflectance
   Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data
   gap from sensor failure. A random forest classifier,
   incorporating spectral mixture analysis and trained on 153 reference
@@ -125,7 +125,7 @@ The water of a shallow wetland spreads and recedes within a single season, and m
 
 Remote sensing provides the spatial data, yet it records neither how local resource users adapt nor who controls access to fluctuating resources (Yiran et al., 2012; Sulieman and Ahmed, 2013; Demichelis et al., 2023). Local knowledge enters remote sensing in two ways, as an independent check on a classification and as the variable the model predicts. In Hadejia, northern Nigeria, Lateef et al. (2025) checked satellite maps of crop recovery after floods against participatory mapping. Of the farmers who reported total crop loss, 91% had no recovery in the satellite assessment. In the Lower Omo Valley of Ethiopia, Hodbod et al. (2019) mapped ecosystem services with communities and extended those maps across the landscape with satellite imagery. Across a transboundary southern African landscape, Woodward et al. (2021) derived resource-use intensity classes from participatory-mapped resource areas, and Landsat spectra added little. Water beneath the densest emergent vegetation is hidden from optical and radar sensors alike (Ozesmi and Bauer, 2002; Slagter et al., 2020). At Lake Chilwa, fishers work through that vegetation each recession, so participatory mapping among them offered a low-cost source of reference data.
 
-This study combined multi-sensor remote sensing with 18 months of ethnographic fieldwork, between 2011 and March 2014, across three districts to map inundation in the Lake Chilwa basin. Lake Chilwa was treated as a socio-hydrological system, in which the lake and its fishing society change each other through two-way feedback (Blair and Buytaert, 2016; Xia et al., 2022). The study recorded one direction of that feedback, the movement of fishers as the lake rose and fell. The basin boundary was fixed, so the study measured open water and flooded vegetation as quantities that varied inside it (Pekel et al., 2016; Halabisky et al., 2016). To resolve change within each year, a 16-day record of open water for 1984 to 2025 joined Landsat and MODIS with a Kalman filter. To resolve change between years, spectral mixture analysis of every clear Landsat scene gave annual fractions of open water and flooded vegetation (Halabisky et al., 2016). For 2012, a random forest classified open water, flooded vegetation, dry vegetation, and bare soil on six dates. The random forest was trained and validated on reference points collected by participatory mapping among migrant fishers between 2011 and 2012. The 2012 maps were drawn on Landsat 7 images whose missing pixels were reconstructed with HISTARFM (Moreno-Martínez et al., 2020). The study tested one hypothesis.
+This study combined multi-sensor remote sensing with 18 months of ethnographic fieldwork, between 2011 and March 2014, across three districts to map inundation in the Lake Chilwa basin. Lake Chilwa was treated as a socio-hydrological system, in which the lake and its fishing society change each other through two-way feedback (Blair and Buytaert, 2016; Xia et al., 2022). The study recorded one direction of that feedback, the movement of fishers as the lake rose and fell. The basin boundary was fixed, so the study measured open water and flooded vegetation as quantities that varied inside it (Pekel et al., 2016; Halabisky et al., 2016). To resolve change within each year, a water index time series of open water at 16-day steps for 1984 to 2025 joined Landsat and MODIS with a Kalman filter. To resolve change between years, spectral mixture analysis of every clear Landsat scene gave annual fractions of open water and flooded vegetation (Halabisky et al., 2016). For 2012, a random forest classified open water, flooded vegetation, dry vegetation, and bare soil on six dates. The random forest was trained and validated on reference points collected by participatory mapping among migrant fishers between 2011 and 2012. The 2012 maps were drawn on Landsat 7 images whose missing pixels were reconstructed with HISTARFM (Moreno-Martínez et al., 2020). The study tested one hypothesis.
 
 **H1.** Water index thresholds omitted inundation beneath emergent vegetation, so open-water extent underestimated total inundated area.
 
@@ -332,9 +332,9 @@ rain_plot
 
 *Typha domingensis* Pers. swamp, the flooded vegetation of this study, fringes the open water, and earlier estimates placed its extent at 600 to 700 km² (Howard-Williams and Walker, 1974; Jamu et al., 2011). Most of the commercial catch comes from three species, *E. paludinosus* (*matemba*), *O. shiranus* (*makumba*), and *C. gariepinus* (*mlamba*). Some seine fishers move seasonally between Lakes Chilwa, Malombe, and Malawi (Njaya, 2007). On Lake Chilwa, migrant fishers come and go through the year, some with their families, and live in temporary camps (Njaya et al., 2011). Many camps are *zimbowera* (singular *chimbowera*), floating islands of piled *Typha* where seine catches are landed (Njaya, 2007). The fishery is co-managed by the Lake Chilwa Fisheries Association and its Beach Village Committees, which migrant fishers also join (Njaya et al., 2011).
 
-From 2011 to March 2014, 45 key informant interviews and 18 focus group discussions were held during fieldwork based at Kachulu, the principal port, on the western shore. Informants were village leaders, camp chairmen, Beach Village Committee members, fisheries officers, and long-term residents. Focus groups met migrant seine-net fishers, resident gill-net fishers, fish processors, boat owners, and traders separately. Both covered lake history, fishing rules, and seasonal migration. Participatory workshops drew seasonal calendars, resource maps, and historical timelines. Participant observation in the Napali, Andere, Chambwalu, Lingoni, and Manda Manjeza camps recorded daily practice and fisher movement, which was compared with the 16-day record by date (Section 2.5). Differential GPS receivers located 23 camps, landing sites, and processing areas, and the workshops mapped access canals, migration routes, and markets.
+From 2011 to March 2014, 45 key informant interviews and 18 focus group discussions were held during fieldwork based at Kachulu, the principal port, on the western shore. Informants were village leaders, camp chairmen, Beach Village Committee members, fisheries officers, and long-term residents. Focus groups met migrant seine-net fishers, resident gill-net fishers, fish processors, boat owners, and traders separately. Both covered lake history, fishing rules, and seasonal migration. Participatory workshops drew seasonal calendars, resource maps, and historical timelines. Participant observation in the Napali, Andere, Chambwalu, Lingoni, and Manda Manjeza camps recorded daily practice and fisher movement. Fisher movement was compared by date with the water index time series (Section 2.3). Differential GPS receivers located 23 camps, landing sites, and processing areas, and the workshops mapped access canals, migration routes, and markets.
 
-The 153 training points were collected by participatory mapping between 2011 and 2012 in six areas of the lake. Each carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. A post-sampling spectral audit by leave-one-out linear discriminant analysis and Mahalanobis distance (Mahalanobis, 1936) flagged points whose predicted class differed from their label, or whose distance exceeded the 97.5% chi-square quantile (Rousseeuw and van Zomeren, 1990). Flagged points were reviewed before training. The points then screened the candidate features and trained and scored the random forest (Section 2.4).
+The 153 training points were collected by participatory mapping between 2011 and 2012 in six areas of the lake. Each carried one of four classes, open water, flooded vegetation, dry vegetation, or bare soil. A post-sampling spectral audit by leave-one-out linear discriminant analysis and Mahalanobis distance (Mahalanobis, 1936) flagged points whose predicted class differed from their label, or whose distance exceeded the 97.5% chi-square quantile (Rousseeuw and van Zomeren, 1990). Flagged points were reviewed before training. The points then screened the candidate features and trained and scored the random forest (Section 2.3).
 
 ```{r climate-extract}
 #| eval: false
@@ -5114,7 +5114,7 @@ cat("bounds.json written\n")
 
 ### 2.2 Time-Series Image Fusion
 
-Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1), and the Landsat scenes of the 16-day record were read from Microsoft Planetary Computer. Three outputs were built, a 16-day open-water record (Section 2.5), an annual record of cover fractions (Section 2.3), and class maps for six 2012 image dates (Section 2.4).
+Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al., 2017) over the derived basin (Table 1). The Landsat scenes of the water index time series were read from Microsoft Planetary Computer. Three outputs were built, an annual record of cover fractions, class maps for six 2012 image dates, and a water index time series of open water (Section 2.3).
 
 ::: {.landscape}
 
@@ -5123,7 +5123,7 @@ Landsat and MODIS imagery was processed in Google Earth Engine (Gorelick et al.,
 
 | Data stream | Coverage | Gaps |
 |--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; 16-day record from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone in 2012; annual composites absent for 1985, 1988, 2002 and 2012 |
+| Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; water index time series from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone in 2012; annual composites absent for 1985, 1988, 2002 and 2012 |
 | MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps | 500 m grid cannot resolve the vegetated class |
 | Ground truth points | 2011 to 2012; 153 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
 
@@ -5137,7 +5137,7 @@ MODIS 8-day 500 m surface reflectance composites came from Collection 6.1, from 
 
 The lake's 2012 open-water extent (Section 2.1) was the largest body with MNDWI above zero on 22 February 2012, read from a harmonic model fitted to each pixel. The model had a level, a linear drift, and annual and half-yearly terms, fitted to 243 Landsat scenes from June 2010 to June 2014. It was tested by withholding each of three whole dates, 30 January, 15 February, and 19 April 2012 (Table 3).
 
-For the 16-day record, every Landsat scene of Worldwide Reference System path 167, rows 70 and 71, with scene cloud of 80% or less was read, Tier 2 included. The 1,697 scenes fell on 925 dates from 1984 to 2025, and 133 of them were Tier 2. Tier 2 was included because it held the only scenes of 71 dates, among them 22 October 1995. Each was cut to a lake zone of 3,974 km², the 2012 open-water extent buffered by 15 km within the derived basin. Scenes were resampled to the 30 m grid by nearest neighbour. Tier 2 scenes were registered to the mean MNDWI of all Tier 1 scenes by masked normalised cross-correlation (Padfield, 2012), at 60 m and then at 30 m. A scene was moved where the move raised its Pearson correlation with that mean by 0.02 or more. It was dropped where the correlation stayed below 0.6, or where cloud hid almost all of the zone. Of the 133 Tier 2 scenes, 63 were moved, by a median of 3.5 km, and 29 were dropped. None of 79 Tier 1 control scenes met the rule for a move.
+For the water index time series, every Landsat scene of Worldwide Reference System path 167, rows 70 and 71, with scene cloud of 80% or less was read. The 1,697 scenes fell on 925 dates from 1984 to 2025, and 133 of them were Tier 2. Tier 2 was included because it held the only scenes of 71 dates, among them 22 October 1995. Each was cut to a lake zone of 3,974 km², the 2012 open-water extent buffered by 15 km within the derived basin. Scenes were resampled to the 30 m grid by nearest neighbour. Tier 2 scenes were registered to the mean MNDWI of all Tier 1 scenes by masked normalised cross-correlation (Padfield, 2012), at 60 m and then at 30 m. A scene was moved where the move raised its Pearson correlation with that mean by 0.02 or more. It was dropped where the correlation stayed below 0.6, or where cloud hid almost all of the zone. Of the 133 Tier 2 scenes, 63 were moved, by a median of 3.5 km, and 29 were dropped. None of 79 Tier 1 control scenes met the rule for a move.
 
 Clear Landsat 7 views within 24 days of each image date left part of a 2,667 km² box around the lake unseen. The unseen area ranged from 145 km² on 26 September to 1,308 km² on 29 March. HISTARFM (Moreno-Martínez et al., 2020) was therefore rebuilt pixel by pixel to give gap-free monthly reflectance in the six bands for January to September 2012. Its screen for negative NDVI was left out, so that open-water pixels were filled. It used MODIS Terra alone, with its internal cloud flag also masked. MODIS was resampled from the 500 m sinusoidal grid to the 30 m Landsat grid in Universal Transverse Mercator zone 36 South by nearest neighbour. Each band of each pixel was estimated for month $t$ as
 
@@ -6834,9 +6834,9 @@ if not all(os.path.exists(p) for p in OUT.values()):
     print(f"{len(rows)} dates, {len(trials)} masked trials, {len(pairs)} real pairs")
 ```
 
-### 2.3 Spectral Mixture Analysis
+### 2.3 Calibration and Validation
 
-Spectral mixture analysis estimated the shares of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A hard classification would assign a pixel of reeds holding water wholly to one class. Following Feng et al. (2015), each pixel's reflectance was modelled as the sum of four endmembers, the pure spectra of the classes, each weighted by its fraction, as
+Two models were calibrated, spectral mixture analysis and a random forest. The random forest was validated by cross-validation, and both were compared with water index methods. Spectral mixture analysis estimated the shares of open water and flooded vegetation within each 30 m pixel (Shanmugam et al., 2006; Huang et al., 2014; Halabisky et al., 2016). A hard classification would assign a pixel of reeds holding water wholly to one class. Following Feng et al. (2015), each pixel's reflectance was modelled as the sum of four endmembers, the pure spectra of the classes, each weighted by its fraction, as
 
 $$
 \begin{gathered}
@@ -6847,13 +6847,62 @@ $$ {#eq-unmix}
 
 where $R_{i}$ was the pixel's reflectance in band $i$, $R_{ik}$ that of endmember $k$, $f_{k}$ its fraction, and $\varepsilon_{i}$ the residual. Endmembers were numbered 1 for open water, 2 for flooded vegetation, 3 for dry vegetation, and 4 for bare soil. No urban class was used, because settlements and *zimbowera* camps were built of *Typha* and bamboo and were smaller than a pixel.
 
-Endmembers were taken from the imagery, because inaccurate endmembers bias every fraction (Yuan et al., 2026). For the annual record, each sensor era had its own dry-season composite and pure-pixel spectra. Each composite used only scenes with less than 30% cloud and also masked saturated pixels flagged in the QA_RADSAT band. They came from 129 open water (purity above 95%), 117 flooded vegetation (above 85%), 69 dry vegetation (above 90%), and 42 bare soil samples (above 85%). A single set from the 2020 Landsat 8 composite raised open water in the Landsat 5 era by approximately 300 km². That removed the 1995 drying that Njaya et al. (2011) recorded. Open water was brightest in the blue and green, at reflectances of 0.063 and 0.072, and fell to 0.007 in the first shortwave-infrared band (Figure 3a). In that band, flooded vegetation reached 0.056 against 0.248 for dry vegetation, and this fourfold contrast separated flooded from unflooded vegetation.
+Endmembers were taken from the imagery, because inaccurate endmembers bias every fraction (Yuan et al., 2026). For the annual record, each sensor era had its own dry-season composite and pure-pixel spectra. Each composite used only scenes with less than 30% cloud and also masked saturated pixels flagged in the QA_RADSAT band. The spectra came from 129 open water (purity above 95%), 117 flooded vegetation (above 85%), 69 dry vegetation (above 90%), and 42 bare soil samples (above 85%). A single set from the 2020 Landsat 8 composite raised open water in the Landsat 5 era by approximately 300 km². That removed the 1995 drying that Njaya et al. (2011) recorded. Open water was brightest in the blue and green, at reflectances of 0.063 and 0.072, and fell to 0.007 in the first shortwave-infrared band (Figure 3a). In that band, flooded vegetation reached 0.056 against 0.248 for dry vegetation, and this fourfold contrast separated flooded from unflooded vegetation.
 
 Annual fractions followed the sub-pixel design of Halabisky et al. (2016). Every clear Landsat scene was unmixed, and a harmonic model with a level, a linear drift, and annual and half-yearly terms was fitted to each pixel's open-water and flooded-vegetation fractions. The fitting window widened from one year by up to six years either side until the fit covered 95% of the basin. Half-yearly terms were dropped where six years were not enough. Fitted fractions were read at 24 dates in each year and summed as fraction times pixel area.
 
 ![](../03.outputs/PNG/fig07_sma_endmembers.png){width="100%"}
 
 *Figure 3. Endmember spectra and open-water fraction in 2023 and 2018.*
+
+Classification used a random forest (Breiman, 2001), which assumes no distribution for its inputs and had outperformed traditional classifiers in wetland mapping (Mahdianpari et al., 2017; Amani et al., 2019). The four classes were open water, flooded vegetation, dry vegetation, and bare soil or exposed lakebed. Flooded vegetation was kept as a class throughout. Slagter et al. (2020) reported their accuracies after excluding high-vegetated wetland, and Peng et al. (2022) restricted analysis to the dry season. Accuracy was therefore reported for each class, with flooded vegetation expected to be the weakest (Mahdianpari et al., 2019; Chasmer et al., 2020).
+
+Five water indices were computed from the Landsat bands, for each scene and as annual median composites (Table 2).
+
+*Table 2. Water indices computed from Landsat.*\
+*NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
+
+| Index | Formula | Source |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------|
+| NDWI | (Green - NIR) / (Green + NIR) | McFeeters (1996) |
+| MNDWI | (Green - SWIR1) / (Green + SWIR1) | Xu (2006) |
+| AWEIsh | Blue + 2.5 x Green - 1.5 x (NIR + SWIR1) - 0.25 x SWIR2 | Feyisa et al. (2014) |
+| WRI | (Green + Red) / (NIR + SWIR1) | Shen and Li (2010) |
+| NDPI | (SWIR1 - Green) / (SWIR1 + Green) | Lacaux et al. (2007) |
+
+Twelve candidate inputs, the six bands, the five indices, and NDVI, were screened following the three-stage protocol of Murphy et al. (2026). Kruskal-Wallis and Wilcoxon rank-sum tests compared the classes, because Shapiro-Wilk tests showed non-normal features. The Jeffries-Matusita distance measured the separability of class pairs, with 95% intervals from 2,000 bootstrap resamples. Cramér's *V* measured the dependence of class on image date and on area. A principal component analysis and a multinomial LASSO, fitted with glmnet under ten-fold cross-validation, removed redundant features. NDPI was left out of both, because it was the negative of MNDWI. An alpha level of 0.05 was used for all tests, and square brackets give the lower and upper bounds of a 95% interval after its estimate.
+
+All 12 features differed by class (Kruskal-Wallis test, *H*(3) = 81.2 to 138.0, all *p* \< 0.001). Flooded against dry vegetation was the least separable pair, at a Jeffries-Matusita distance of 1.84 \[1.78 ± 1.96\] on a scale from 0 to 2. Class did not depend on date (Cramér's *V* = 0.07, *p* \> 0.99) but did depend on area (*V* = 0.35, *p* \< 0.001). The LASSO kept nine of the 11 features and set NDWI and NDVI to zero.
+
+Each of the 153 training points (Section 2.1) was paired with one of six Landsat 7 images from 2012. They held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four. The random forest used 500 trees and 11 inputs. These were the nine features the LASSO kept and the open-water and flooded-vegetation fractions of the mixture model in @eq-unmix, with endmembers from each date's training points. For a pixel with input vector $\mathbf{x}$, the random forest gave
+
+$$
+\begin{gathered}
+\mathbf{x} = \left(R_{1}, \ldots, R_{6},\ S_{1}, S_{2}, S_{3},\ f_{1}, f_{2}\right),\\
+p_{c}(\mathbf{x}) = \frac{1}{500}\sum_{b=1}^{500} \mathbb{1}\left[h_{b}(\mathbf{x}) = c\right],\\
+H(\mathbf{x}) = -\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mathbf{x}),
+\end{gathered}
+$$ {#eq-rf}
+
+where $\mathbf{x}$ held the pixel's reflectance in the six bands, $R_{1}$ to $R_{6}$, its MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$ (Table 2), and the fractions $f_{1}$ and $f_{2}$. Each tree $h_{b}$ was grown on a bootstrap sample of the training points, with inputs drawn at random at each split. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held and 0 otherwise. The mapped class was the most probable, and the entropy $H(\mathbf{x})$, which was 0 when every tree agreed, measured the uncertainty of each pixel. It was mapped at every pixel of the six 2012 class maps. A value of 0.693, or $\ln 2$, marked an even split between two classes, and 1.386, or $\ln 4$, an even split among four.
+
+The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that held out, in turn, each of five area blocks and each of the six image dates. The blocks were areas 1 to 4 and a northern block that joined areas 5 and 6. Within each fold, endmembers came from the training points alone. Accuracy was reported with an exact binomial 95% confidence interval (CI), Cohen's kappa ($\kappa$), and producer's and user's accuracy for each class (Section 3.5). Following Murphy et al. (2026), overfitting was measured as the RMSE ratio, the RMSE of held-out folds over that of training folds, with a ratio above 1.1 marking overfitting. The RMSE compared each point's class probabilities with its observed class, coded 1 or 0. Training-fold probabilities came from the trees that had not drawn that point, because a random forest reproduces its own training points. Systematic bias was measured as Theil's U bias, the share of the mean square error due to a difference of means, averaged over the four classes.
+
+The models were then compared with water index methods. Girma et al. (2025) compared NDWI, MNDWI, and WRI for mapping surface water in Ethiopia. Input groups were compared by adapting the dataset comparison of Amoakoh et al. (2021). The random forest was refitted on every combination of the six bands, the three water indices, and the two fractions, and on MNDWI alone. A threshold of zero on MNDWI was tested at the training points (Section 3.4). The same rule built a water index time series, which was compared with the mixture record (Section 3.3).
+
+This time series reported open water within the lake zone at 16-day steps, the Landsat revisit interval, from 1 January 1984 to 19 December 2025. Of the 959 steps, 694 had a direct observation and 265 were estimated by the model alone. The interval was chosen because open water changed by a median of 152 km² within a year (Section 3.1), which an annual composite averages away.
+
+Landsat and MODIS water area were combined on the design of HISTARFM, which joined a regression of Landsat on MODIS with a Kalman filter (Moreno-Martínez et al., 2020). The design was applied to water area, not pixel reflectance, because HISTARFM removed "pixels with negative values of Normalized Difference Vegetation Index (NDVI) (lower than -0.1)" (Moreno-Martínez et al., 2020, p. 4). Open water commonly lay below that value. Landsat 4, 5, 7, 8, and 9 supplied water area at 30 m from 1984 to 2025, and MODIS at 500 m from February 2000 to 2024. Water was taken as MNDWI above zero in both. At 500 m, water beneath the *Typha* could not be detected, so the time series measured open water only. Viewing angle strongly influenced flood extent estimated from MODIS, particularly for smaller flood events (Ticehurst et al., 2014). MODIS water area over the basin was therefore calibrated to Landsat water area over the lake zone. On the 226 steps of which both saw at least 80%, the calibration gave *r* = 0.995 and a residual standard deviation of 34.1 km². It was cross-validated by leaving out one step at a time.
+
+A Landsat date entered the time series where at least 10% of the lake zone was seen. Cloud, cloud shadow, and the Landsat 7 strips hid part of the zone on most dates. A hidden pixel took the state seen on the nearest earlier and later dates within 48 days, where the two agreed. Elsewhere, it was water where its occurrence, the share of other dates on which it was seen wet, reached a threshold $\alpha$. This followed Zhao and Gao (2018), except that $\alpha$ was set for each date as the occurrence that best separated its seen water from its seen land.
+
+The fill was tested in 3,760 trials, in which 94 Tier 1 dates that saw at least 98% of the zone were each hidden under 40 real cloud masks. It was also tested on 93 partly seen dates with a clear Tier 1 view by another satellite within 8 days. The error variance of a Landsat date was the square of 40 km², the error of a clear view, plus the square of the fill RMSE at its share seen. A MODIS view entered only where at least 80% of the basin was clear, and its variance grew as the clear share fell.
+
+The model followed open-water area as a local linear trend with an annual sine and cosine pair (Durbin and Koopman, 2012). Where both satellites observed a step, their areas were averaged by inverse variance. A Rauch-Tung-Striebel backward pass let each estimate use later observations as well as earlier ones (Rauch et al., 1965), as Sedano et al. (2014) did for Landsat and MODIS vegetation indices. Open water reached its yearly low between October and January in 38 of the 42 years (Section 3.1), and the rains from November then refilled the lake. The level was therefore allowed to change faster from November to February, through a factor on its step variance in those months. The time series was fitted by maximum likelihood with factors of 1, 2, 4, 8, 16, 32, and 64. A factor of 16 gave the lowest Akaike information criterion (AIC), 129.4 below that of a single rate (Akaike, 1974). The standard deviation of each step in the level was then 22.7 km² outside those months and 90.7 km² within them. Maximum likelihood also set a factor of 0.948 on the observation variances. Martínez-Ferrer et al. (2022) had rescaled HISTARFM uncertainties against observed error in the same way.
+
+Under Landsat 7 strip masks, the fill RMSE was 21.1 km². Between October 2011 and March 2013, Landsat 7 observed 17 of the 33 steps, the first on 30 January 2012, and MODIS alone observed 15. For the step of 15 February 2012, nearest the 20 and 22 February image dates, the time series gave 1,091 [1,045 ± 1,136] km² of open water. The brackets held the 95% credible interval. The interval on the mean of the time series came from a moving block bootstrap (Künsch, 1989), which resampled one-year blocks of 23 steps 2,000 times, because neighbouring steps were correlated.
+
+From 1995 to 2025, ten runs of three or more steps had no observation. The two longest, of four steps, ran from 30 October 1995 to 1 January 1996 and from 19 June to 21 August 1999. A gap test asked whether the time series could rebuild a low that no image saw. It removed every view from 23 October to 9 January in each year that had views of at least 90% of the zone there. The time series was then rebuilt from Landsat alone. Its error at the removed views was set against that of the time series built with them kept.
 
 ```{r sma-endmembers}
 #| output: false
@@ -8052,41 +8101,6 @@ def main():
 if __name__ == "__main__":
     main()
 ```
-
-### 2.4 Random Forest Classification
-
-Classification used a random forest (Breiman, 2001), which assumes no distribution for its inputs and had outperformed traditional classifiers in wetland mapping (Mahdianpari et al., 2017; Amani et al., 2019). The four classes were open water, flooded vegetation, dry vegetation, and bare soil or exposed lakebed. Flooded vegetation was kept as a class throughout. Slagter et al. (2020) reported their accuracies after excluding high-vegetated wetland, and Peng et al. (2022) restricted analysis to the dry season. Accuracy was therefore reported for each class, with flooded vegetation expected to be the weakest (Mahdianpari et al., 2019; Chasmer et al., 2020).
-
-Five water indices were computed from the Landsat bands, for each scene and as annual median composites (Table 2). Girma et al. (2025) compared three of them, NDWI, MNDWI, and WRI, for mapping surface water in Ethiopia. A threshold of zero on MNDWI, the water rule of the 16-day record, was tested at the training points (Section 3.4).
-
-*Table 2. Water indices computed from Landsat.*\
-*NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
-
-| Index | Formula | Source |
-|:-------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------|
-| NDWI | (Green - NIR) / (Green + NIR) | McFeeters (1996) |
-| MNDWI | (Green - SWIR1) / (Green + SWIR1) | Xu (2006) |
-| AWEIsh | Blue + 2.5 x Green - 1.5 x (NIR + SWIR1) - 0.25 x SWIR2 | Feyisa et al. (2014) |
-| WRI | (Green + Red) / (NIR + SWIR1) | Shen and Li (2010) |
-| NDPI | (SWIR1 - Green) / (SWIR1 + Green) | Lacaux et al. (2007) |
-
-Twelve candidate inputs, the six bands, the five indices, and NDVI, were screened following the three-stage protocol of Murphy et al. (2026). Kruskal-Wallis and Wilcoxon rank-sum tests compared the classes, because Shapiro-Wilk tests showed non-normal features. The Jeffries-Matusita distance measured the separability of class pairs, with 95% intervals from 2,000 bootstrap resamples. Cramér's *V* measured the dependence of class on image date and on area. A principal component analysis and a multinomial LASSO, fitted with glmnet under ten-fold cross-validation, removed redundant features. NDPI was left out of both, because it was the negative of MNDWI. An alpha level of 0.05 was used for all tests, and square brackets give the lower and upper bounds of a 95% interval after its estimate.
-
-All 12 features differed by class (Kruskal-Wallis test, *H*(3) = 81.2 to 138.0, all *p* \< 0.001). Flooded against dry vegetation was the least separable pair, at a Jeffries-Matusita distance of 1.84 \[1.78 ± 1.96\] on a scale from 0 to 2. Class did not depend on date (Cramér's *V* = 0.07, *p* \> 0.99) but did depend on area (*V* = 0.35, *p* \< 0.001). The LASSO kept nine of the 11 features and set NDWI and NDVI to zero.
-
-Each of the 153 training points (Section 2.1) was paired with one of six Landsat 7 images from 2012. They held 41 flooded vegetation, 40 open water, 37 dry vegetation, and 35 bare soil points. Every class had at least six points on every date, except bare soil on 29 March, which had four. The random forest used 500 trees and 11 inputs. These were the nine features the LASSO kept and the open-water and flooded-vegetation fractions of the mixture model in @eq-unmix, with endmembers from each date's training points. For a pixel with input vector $\mathbf{x}$, the random forest gave
-
-$$
-\begin{gathered}
-\mathbf{x} = \left(R_{1}, \ldots, R_{6},\ S_{1}, S_{2}, S_{3},\ f_{1}, f_{2}\right),\\
-p_{c}(\mathbf{x}) = \frac{1}{500}\sum_{b=1}^{500} \mathbb{1}\left[h_{b}(\mathbf{x}) = c\right],\\
-H(\mathbf{x}) = -\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mathbf{x}),
-\end{gathered}
-$$ {#eq-rf}
-
-where $\mathbf{x}$ held the pixel's reflectance in the six bands, $R_{1}$ to $R_{6}$, its MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$ (Table 2), and the fractions $f_{1}$ and $f_{2}$. Each tree $h_{b}$ was grown on a bootstrap sample of the training points, with inputs drawn at random at each split. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held and 0 otherwise. The mapped class was the most probable, and the entropy $H(\mathbf{x})$, which was 0 when every tree agreed, measured the uncertainty of each pixel. It was mapped at every pixel of the six 2012 class maps. A value of 0.693, or $\ln 2$, marked an even split between two classes, and 1.386, or $\ln 4$, an even split among four.
-
-The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Accuracy was assessed by cross-validation that held out, in turn, each of five area blocks and each of the six image dates. The blocks were areas 1 to 4 and a northern block that joined areas 5 and 6. Within each fold, endmembers came from the training points alone. Accuracy was reported with an exact binomial 95% confidence interval (CI), Cohen's kappa ($\kappa$), and producer's and user's accuracy for each class (Section 3.5). Following Murphy et al. (2026), overfitting was measured as the RMSE ratio, the RMSE of held-out folds over that of training folds, with a ratio above 1.1 marking overfitting. The RMSE compared each point's class probabilities with its observed class, coded 1 or 0. Training-fold probabilities came from the trees that had not drawn that point, because a random forest reproduces its own training points. Systematic bias was measured as Theil's U bias, the share of the mean square error due to a difference of means, averaged over the four classes. Input groups were compared by adapting the dataset comparison of Amoakoh et al. (2021). The random forest was refitted on every combination of the six bands, the three water indices, and the two fractions, and on MNDWI alone.
 
 ```{r feature-extract}
 #| output: false
@@ -9466,22 +9480,6 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_blind.cs
 write.csv(ls_df, here::here("03.outputs", "landsat_annual_indices.csv"), row.names = FALSE)
 write.csv(sma_df, here::here("03.outputs", "sma_annual_fractions.csv"), row.names = FALSE)
 ```
-
-### 2.5 Sixteen-Day Record
-
-Open water within the lake zone was reported at 16-day steps, the Landsat revisit interval, from 1 January 1984 to 19 December 2025. Of the 959 steps, 694 had a direct observation and 265 were estimated by the model alone. The interval was chosen because open water changed by a median of 152 km² within a year (Section 3.1), which an annual composite averages away.
-
-Landsat and MODIS water area were combined on the design of HISTARFM, which joined a regression of Landsat on MODIS with a Kalman filter (Moreno-Martínez et al., 2020). The design was applied to water area, not pixel reflectance, because HISTARFM removed "pixels with negative values of Normalized Difference Vegetation Index (NDVI) (lower than -0.1)" (Moreno-Martínez et al., 2020, p. 4). Open water commonly lay below that value. Landsat 4, 5, 7, 8, and 9 supplied water area at 30 m from 1984 to 2025, and MODIS at 500 m from February 2000 to 2024. Water was taken as MNDWI above zero in both. At 500 m, water beneath the *Typha* could not be detected, so the record measured open water only. Viewing angle strongly influenced flood extent estimated from MODIS, particularly for smaller flood events (Ticehurst et al., 2014). MODIS water area over the basin was therefore calibrated to Landsat water area over the lake zone. On the 226 steps of which both saw at least 80%, the calibration gave *r* = 0.995 and a residual standard deviation of 34.1 km². It was cross-validated by leaving out one step at a time.
-
-A Landsat date entered the record where at least 10% of the lake zone was seen. Cloud, cloud shadow, and the Landsat 7 strips hid part of the zone on most dates. A hidden pixel took the state seen on the nearest earlier and later dates within 48 days, where the two agreed. Elsewhere, it was water where its occurrence, the share of other dates on which it was seen wet, reached a threshold $\alpha$. This followed Zhao and Gao (2018), except that $\alpha$ was set for each date as the occurrence that best separated its seen water from its seen land.
-
-The fill was tested in 3,760 trials, in which 94 Tier 1 dates that saw at least 98% of the zone were each hidden under 40 real cloud masks. It was also tested on 93 partly seen dates with a clear Tier 1 view by another satellite within 8 days. The error variance of a Landsat date was the square of 40 km², the error of a clear view, plus the square of the fill RMSE at its share seen. A MODIS view entered only where at least 80% of the basin was clear, and its variance grew as the clear share fell.
-
-The model followed open-water area as a local linear trend with an annual sine and cosine pair (Durbin and Koopman, 2012). Where both satellites observed a step, their areas were averaged by inverse variance. A Rauch-Tung-Striebel backward pass let each estimate use later observations as well as earlier ones (Rauch et al., 1965), as Sedano et al. (2014) did for Landsat and MODIS vegetation indices. Open water reached its yearly low between October and January in 38 of the 42 years (Section 3.1), and the rains from November then refilled the lake. The level was therefore allowed to change faster from November to February, through a factor on its step variance in those months. The record was fitted by maximum likelihood with factors of 1, 2, 4, 8, 16, 32, and 64. A factor of 16 gave the lowest Akaike information criterion (AIC), 129.4 below that of a single rate (Akaike, 1974). The standard deviation of each step in the level was then 22.7 km² outside those months and 90.7 km² within them. Maximum likelihood also set a factor of 0.948 on the observation variances. Martínez-Ferrer et al. (2022) had rescaled HISTARFM uncertainties against observed error in the same way.
-
-Under Landsat 7 strip masks, the fill RMSE was 21.1 km². Between October 2011 and March 2013, Landsat 7 observed 17 of the 33 steps, the first on 30 January 2012, and MODIS alone observed 15. For the step of 15 February 2012, nearest the 20 and 22 February image dates, the record gave 1,091 [1,045 ± 1,136] km² of open water. The brackets held the 95% credible interval. The interval on the mean of the record came from a moving block bootstrap (Künsch, 1989), which resampled one-year blocks of 23 steps 2,000 times, because neighbouring steps were correlated.
-
-From 1995 to 2025, ten runs of three or more steps had no observation. The two longest, of four steps, ran from 30 October 1995 to 1 January 1996 and from 19 June to 21 August 1999. A gap test asked whether the record could rebuild a low that no image saw. It removed every view from 23 October to 9 January in each year that had views of at least 90% of the zone there. The record was then rebuilt from Landsat alone. Its error at the removed views was set against that of the record built with them kept.
 
 ```{r cube-observations}
 #| output: false
@@ -14654,7 +14652,7 @@ if __name__ == "__main__":
 
 ## Results
 
-The results covered the Lake Chilwa basin from 1984 to 2025, and in detail six image dates in 2012. Section 3.1 reported the 16-day record of open water and Section 3.2 fisher movement. Section 3.3 reported the annual mixture record. Section 3.4 compared the water index threshold with the random forest, and Section 3.5 reported the 2012 class maps.
+The results covered the Lake Chilwa basin from 1984 to 2025, and in detail six image dates in 2012. Section 3.1 reported the water index time series of open water and Section 3.2 fisher movement. Section 3.3 reported the annual mixture record. Section 3.4 compared the water index threshold with the random forest, and Section 3.5 reported the 2012 class maps.
 
 ```{r validation-summary}
 #| eval: true
@@ -14720,7 +14718,7 @@ Every fitted step was tested on observations it had not used (Table 3). The Land
 | Landsat fill | Clear dates under real cloud masks | 3,760 | km² | 24.4 |  |  | 0.009 |
 | Landsat fill | Clear view by another satellite within 8 days | 93 | km² | 26.1 |  |  | 0.068 |
 | MODIS calibration | One step left out | 226 | km² | 34.6 | 34.1 | 1.017 | 0.000 |
-| Sixteen-day record | Late dry-season views removed | 35 | km² | 166.2 | 24.6 | 6.769 | 0.233 |
+| Water index time series | Late dry-season views removed | 35 | km² | 166.2 | 24.6 | 6.769 | 0.233 |
 | Harmonic MNDWI fit | Whole date withheld | 3,051,669 | MNDWI | 0.0996 | 0.0853 | 1.167 | 0.000 |
 | HISTARFM | Monthly Landsat view withheld | 7,914,986 | reflectance | 0.0215 |  |  | 0.005 |
 | Random forest | Each area left out | 153 | probability | 0.130 | 0.087 | 1.490 | 0.014 |
@@ -14728,7 +14726,7 @@ Every fitted step was tested on observations it had not used (Table 3). The Land
 
 :::
 
-### 3.1 Sixteen-Day Record
+### 3.1 Index Time Series
 
 ```{r record-statistics}
 #| eval: true
@@ -15105,7 +15103,7 @@ compare_mixture("03.outputs/CSV/sma_harmonic_fractions.csv", "03.outputs/CSV/sma
 compare_mixture("03.outputs/CSV/sma_open_water_lake_zone.csv", "03.outputs/CSV/sma_zone_vs_16day_annual.csv")
 ```
 
-Across the 41 years from 1984 to 2024, the spectral mixture record gave a mean open-water fraction of 0.146 [0.139 ± 0.152] (*SD* = 0.020; Figure 6). That fraction was 1,356 km² of the 9,321 km² basin, highest in 2024, at 0.215, and lowest in 1996, at 0.109. The mixture record summed sub-pixel water fractions across the basin, whereas the 16-day record counted pixels with MNDWI above zero. Annual open water in the two records was closely correlated (Pearson, *r*(39) = 0.897 [0.814 ± 0.944], *p* < 0.001, *N* = 41). The mixture record was higher by 207.2 [177.2 ± 237.1] km² on average (*t*(40) = 13.986, *p* < 0.001). The difference was largest in 2018, at 413 km², and 1995, at 353 km². Summed over the 3,974 km² lake zone of the 16-day record, the mixture record was higher by only 8.2 [-21.7 ± 38.1] km² (*t*(40) = 0.555, *p* = 0.582). The gap over the basin therefore came from water fractions outside the lake zone. Within the zone, the largest difference was in 2018, at 227 km².
+Across the 41 years from 1984 to 2024, the spectral mixture record gave a mean open-water fraction of 0.146 [0.139 ± 0.152] (*SD* = 0.020; Figure 6). That fraction was 1,356 km² of the 9,321 km² basin, highest in 2024, at 0.215, and lowest in 1996, at 0.109. The mixture record summed sub-pixel water fractions across the basin, whereas the water index time series counted pixels with MNDWI above zero. Annual open water in the two records was closely correlated (Pearson, *r*(39) = 0.897 [0.814 ± 0.944], *p* < 0.001, *N* = 41). The mixture record was higher by 207.2 [177.2 ± 237.1] km² on average (*t*(40) = 13.986, *p* < 0.001). The difference was largest in 2018, at 413 km², and 1995, at 353 km². Summed over the 3,974 km² lake zone of the water index time series, the mixture record was higher by only 8.2 [-21.7 ± 38.1] km² (*t*(40) = 0.555, *p* = 0.582). The gap over the basin therefore came from water fractions outside the lake zone. Within the zone, the largest difference was in 2018, at 227 km².
 
 Flooded vegetation averaged 0.114 [0.108 ± 0.120] of the basin (*SD* = 0.018), or 1,063 km², 44% of the combined footprint of open water and flooded vegetation. Its share ranged from 30% in 2024 to 56% in 2019, and it exceeded open water in 7 of the 41 years, among them 1995 and 2018. Open water and flooded vegetation were negatively correlated (Pearson, *r*(39) = -0.382 [-0.617 ± -0.085], *p* = 0.014, *N* = 41). The combined footprint varied less between years than open water alone, at a coefficient of variation of 0.08 against 0.14.
 
@@ -15138,7 +15136,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_index_threshold.csv
 }
 ```
 
-A water index threshold was tested on the 153 training points of 2012 (Section 2.4). An MNDWI threshold of zero read all 40 open water points as water but only 7 of the 41 flooded vegetation points, 17.1% (Fisher's exact test, *p* \< 0.001). No dry vegetation or bare soil point was read as water.
+A water index threshold was tested on the 153 training points of 2012 (Section 2.3). An MNDWI threshold of zero read all 40 open water points as water but only 7 of the 41 flooded vegetation points, 17.1% (Fisher's exact test, *p* \< 0.001). No dry vegetation or bare soil point was read as water.
 
 With each area left out in turn, overall accuracy was highest with all three input groups and with the bands and fractions, at 98.0% \[94.4 ± 99.6\] (Table 4). The bands with the indices gave 96.7%, the bands alone 94.8%, the indices with the fractions 93.5%, the indices alone 91.5%, and the fractions alone 70.6%. The random forest trained on MNDWI alone gave the lowest accuracy, 68.0% \[60.0 ± 75.3\]. Its producer's accuracy for flooded vegetation was 82.9%, against 17.1% for the MNDWI threshold of zero. The RMSE ratio exceeded 1.1 for seven of the eight input sets, from 1.101 for MNDWI alone to 1.692 for the bands with the indices. Only the fractions alone stayed under it, at 1.098.
 
@@ -15355,9 +15353,9 @@ if (!file.exists(entropy_png)) {
 }
 ```
 
-On the filled images, open water covered 1,057 km² on 26 September to 1,109 km² on 19 April (Table 7; Figure 7). Flooded vegetation covered 314 km² on 26 September to 501 km² on 22 February, 23% to 32% of the combined water footprint. Map open water fell inside the interval of the 16-day record on five dates and 41 km² above its upper bound on 26 September. On 26 September, the land around the lake read 1,247 km² of bare soil and 49 km² of dry vegetation, against 181 km² and 898 km² on 22 February. Land mapped as bare soil on 26 September had a median NDVI of 0.23, the same as at that date's bare soil points, against 0.57 at its dry vegetation points. Landsat observed 93% of that bare soil directly, so it did not come from the fill.
+On the filled images, open water covered 1,057 km² on 26 September to 1,109 km² on 19 April (Table 7; Figure 7). Flooded vegetation covered 314 km² on 26 September to 501 km² on 22 February, 23% to 32% of the combined water footprint. Map open water fell inside the interval of the water index time series on five dates and 41 km² above its upper bound on 26 September. On 26 September, the land around the lake read 1,247 km² of bare soil and 49 km² of dry vegetation, against 181 km² and 898 km² on 22 February. Land mapped as bare soil on 26 September had a median NDVI of 0.23, the same as at that date's bare soil points, against 0.57 at its dry vegetation points. Landsat observed 93% of that bare soil directly, so it did not come from the fill.
 
-*Table 7. 2012 class map areas against the 16-day record.*\
+*Table 7. 2012 class map areas against the water index time series.*\
 *OW, open water; FV, flooded vegetation; CI, credible interval.*
 
 | Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |
@@ -15405,13 +15403,13 @@ The training points stood at sites fishers used, including *zimbowera* camps on 
 
 ### 4.3 Gap Filling
 
-For 2012, HISTARFM filled the missing pixels that had limited the Landsat 7 maps. On 22 February, the composite left 644 km² unseen, and the HISTARFM map left nothing unseen and read 1,087 km² of open water. In March, Landsat 7 saw none of the extent, yet the climatology and MODIS still gave a map. Map open water fell within the interval of the 16-day record on five of six dates. Both outputs drew on Landsat 7 and MODIS, so that agreement showed consistency between two designs and not independent validation.
+For 2012, HISTARFM filled the missing pixels that had limited the Landsat 7 maps. On 22 February, the composite left 644 km² unseen, and the HISTARFM map left nothing unseen and read 1,087 km² of open water. In March, Landsat 7 saw none of the extent, yet the climatology and MODIS still gave a map. Map open water fell within the interval of the water index time series on five of six dates. Both outputs drew on Landsat 7 and MODIS, so that agreement showed consistency between two designs and not independent validation.
 
 The stated uncertainty of HISTARFM was too small by a factor of 1.07 to 2.87, most of all in February. Moreno-Martínez et al. (2020) reported the same direction of error in the contiguous United States, finding "a slight underestimation of the predicted RMSE for the highest values" (p. 7). A calibration factor fitted on the withheld months is required before the uncertainty is carried into a water index or an area. Filled pixels were also classified less accurately than observed ones, at 76.5% against 89.7% (Fisher's exact test, *p* = 0.035). The 26 September map read 1,247 km² of land as bare soil and 49 km² as dry vegetation. Its bare soil matched that date's bare soil points in NDVI, but its flooded and dry vegetation were the least certain pixels of any date (Figure 8).
 
 ### 4.4 Recession Record
 
-Within the 1984 to 2025 record, the 2012 fieldwork year saw a moderate drawdown. Wilson (2014) listed 2012 to 2013 among the major recessions, yet open water fell no lower than 860 km² on 15 December 2012 and 943 km² on 18 December 2013. Both minima exceeded the 52 km² of November 2018, the lowest extent observed in the record, by more than 800 km². Njaya et al. (2011) described 1995 as "the most recent drought in 1995 in which the lake dried up completely" (p. 18). The filled Landsat views put open water at 331 km² on 22 October 1995, and no Landsat image saw the lake again until 10 January 1996. The 1995 minimum was therefore 331 km² or lower, and the gap test showed that the record could not rebuild it (Section 2.5). An annual mean of 621 km² for 2018 concealed its minimum, which was the case for reporting at 16-day steps. The annual mixture record served a different purpose, measuring the balance between open water and flooded vegetation from year to year.
+Within the 1984 to 2025 record, the 2012 fieldwork year saw a moderate drawdown. Wilson (2014) listed 2012 to 2013 among the major recessions, yet open water fell no lower than 860 km² on 15 December 2012 and 943 km² on 18 December 2013. Both minima exceeded the 52 km² of November 2018, the lowest extent observed in the record, by more than 800 km². Njaya et al. (2011) described 1995 as "the most recent drought in 1995 in which the lake dried up completely" (p. 18). The filled Landsat views put open water at 331 km² on 22 October 1995, and no Landsat image saw the lake again until 10 January 1996. The 1995 minimum was therefore 331 km² or lower, and the gap test showed that the record could not rebuild it (Section 2.3). An annual mean of 621 km² for 2018 concealed its minimum, which was the case for reporting at 16-day steps. The annual mixture record served a different purpose, measuring the balance between open water and flooded vegetation from year to year.
 
 ### 4.5 Fisher Movement
 
@@ -15419,7 +15417,7 @@ The 2012 fieldwork recorded fishers leaving the northern camps first as the wate
 
 ### 4.6 Remaining Measurements
 
-Three measurements would resolve what these results left open. Further ground truth points at each fisher site would test the flooded-vegetation class inside the reeds. A calibration factor for the HISTARFM uncertainty would let the 2012 water areas carry intervals that match their observed error. A camp-occupancy series for 2011 and 2012 would allow the lead of fisher movement over recession to be measured against the 16-day record.
+Three measurements would resolve what these results left open. Further ground truth points at each fisher site would test the flooded-vegetation class inside the reeds. A calibration factor for the HISTARFM uncertainty would let the 2012 water areas carry intervals that match their observed error. A camp-occupancy series for 2011 and 2012 would allow the lead of fisher movement over recession to be measured against the water index time series.
 
 ## Conclusions
 
