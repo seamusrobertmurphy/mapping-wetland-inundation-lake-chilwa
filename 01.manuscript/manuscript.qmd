@@ -9283,6 +9283,155 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
 }
 ```
 
+```{r sits-2012-cube}
+#| echo: false
+#| eval: true
+#| output: false
+# The 2012 classification runs in sits (Simoes et al., 2021). The random forest
+# trains on the Landsat 7 composites of the six image dates, from chunk
+# chilwa-class-maps, and maps the HISTARFM monthly images of chunk
+# chilwa-histarfm. Each image is its own one-date cube, because sits gives a pixel
+# one class for its whole timeline and the classes here change between dates.
+library(sits)
+sits_dir <- "03.outputs/TIF/sits_2012"
+dates <- c("2012-02-20", "2012-02-22", "2012-03-29", "2012-04-19", "2012-05-20", "2012-09-26")
+bands <- c("BLUE", "GREEN", "RED", "NIR08", "SWIR16", "SWIR22")
+cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
+types <- c("open water" = "WATER", "flooded vegetation" = "FLOODVEG", "dry vegetation" = "DRYVEG", "bare soil" = "SOIL")
+# Reflectance is written in the integer encoding of Landsat Collection 2 Level-2,
+# reflectance = DN x 0.0000275 - 0.2, so the stock MPC LANDSAT-C2-L2 collection
+# reads it with no user configuration. sits drops reflectance outside 0 to 1, so
+# values just outside are set to the nearest bound.
+encode <- function(src, dir, d) for (i in seq_along(bands)) {
+  f <- file.path(dir, sprintf("L7_LC2L2_CHILWA_%s_%s.tif", bands[i], d))
+  if (file.exists(f)) next
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  r <- terra::clamp(terra::classify(terra::rast(sprintf(src, c("blue", "green", "red", "nir", "swir1", "swir2")[i])), cbind(-9999, NA)), 0, 1)
+  terra::writeRaster(round((r + 0.2) / 0.0000275), f, datatype = "INT2U", NAflag = 0, gdal = "COMPRESS=DEFLATE", overwrite = TRUE)
+}
+# Both sources derive from Landsat 7 ETM+ Collection 2 Tier 1 Level 2 surface reflectance,
+# https://doi.org/10.5066/P9TU80IG ; no inputs manifest row exists for it
+for (d in dates) {
+  encode(paste0("03.outputs/TIF/class_2012/", d, "_%s.tif"), file.path(sits_dir, "landsat7", d), d)
+  encode(paste0("03.outputs/TIF/histarfm_2012/m", substr(d, 6, 7), "_%s.tif"), file.path(sits_dir, "histarfm", d), d)
+}
+# An image's cube with the three water indices (Table 2), and with the mixture
+# shares where endmembers are given. sits reuses files already written.
+date_cube <- function(source, d, em = NULL) {
+  dir <- file.path(sits_dir, "derived", source, d); dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  cube <- sits_cube(source = "MPC", collection = "LANDSAT-C2-L2", data_dir = file.path(sits_dir, source, d),
+                    parse_info = c("X1", "X2", "tile", "band", "date"), bands = bands, progress = FALSE)
+  cube <- sits_apply(cube, MNDWI = (GREEN - SWIR16) / (GREEN + SWIR16), normalized = FALSE, output_dir = dir, progress = FALSE)
+  cube <- sits_apply(cube, WRI = (GREEN + RED) / (NIR08 + SWIR16), normalized = FALSE, output_dir = dir, progress = FALSE)
+  cube <- sits_apply(cube, AWEISH = BLUE + 2.5 * GREEN - 1.5 * (NIR08 + SWIR16) - 0.25 * SWIR22, normalized = FALSE, output_dir = dir, progress = FALSE)
+  if (is.null(em)) cube else sits_mixture_model(cube, endmembers = em, rmse_band = FALSE, output_dir = dir, progress = FALSE)
+}
+# Endmembers are the median spectrum of each class among the training points of
+# a date, or of all dates where the date has none of that class
+endmembers <- function(tr, d) {
+  dplyr::bind_rows(lapply(cl, function(k) {
+    x <- tr[tr$label == k & tr$date == d, ]; if (!nrow(x)) x <- tr[tr$label == k, ]
+    v <- dplyr::bind_rows(lapply(x$time_series, function(t) t[1, bands]))
+    tibble::tibble(TYPE = types[[k]], !!!lapply(v, stats::median))
+  }))
+}
+# The 153 training points, each read from the Landsat 7 composite of its own date
+if (!file.exists("03.outputs/sits_2012_samples.rds")) {
+  pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp")
+  area <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_spectra.csv", show_col_types = FALSE)
+  p <- tibble::tibble(id = pts$id, longitude = terra::geom(pts)[, "x"], latitude = terra::geom(pts)[, "y"],
+                      label = pts$class, date = as.character(pts$date), start_date = as.Date(date), end_date = start_date)
+  samples <- dplyr::bind_rows(lapply(dates, function(d) {
+    x <- sits_get_data(date_cube("landsat7", d), samples = p[p$date == d, ], progress = FALSE)
+    i <- match(paste(round(x$longitude, 6), round(x$latitude, 6)), paste(round(p$longitude, 6), round(p$latitude, 6)))
+    dplyr::mutate(x, id = p$id[i], date = d)
+  }))
+  samples$area <- area$area[match(samples$id, area$id)]
+  samples$block <- ifelse(samples$area %in% 5:6, "north", as.character(samples$area))
+  saveRDS(samples, "03.outputs/sits_2012_samples.rds")
+}
+samples <- readRDS("03.outputs/sits_2012_samples.rds")
+```
+
+```{r sits-2012-accuracy}
+#| echo: false
+#| eval: true
+#| output: false
+# Accuracy of the sits random forest at the 153 training points, by cross-validation
+# that holds out each area block and each image date in turn. Endmembers, and so the
+# mixture shares, come from the training points of each fold alone. The number of
+# inputs tried at each split is tuned by an inner cross-validation of each training
+# set. Overfitting is the RMSE ratio and bias Theil's U bias, after Murphy et al. (2026).
+inputs <- c(bands, "MNDWI", "WRI", "AWEISH", "WATER", "FLOODVEG")
+add_fractions <- function(d, tr) {
+  dplyr::bind_rows(lapply(split(d, d$date), function(x) sits_mixture_model(x, endmembers = endmembers(tr, x$date[1]), rmse_band = FALSE, multicores = 1L, progress = FALSE))) |>
+    sits_select(bands = inputs)
+}
+fit <- function(tr, k) { set.seed(2020); sits_train(tr, sits_rfor(num_trees = 500L, mtry = k)) }
+probs <- function(m, te) dplyr::bind_rows(lapply(sits_classify(te, m, multicores = 1L, progress = FALSE)$predicted, function(x) x[1, c("class", cl)]))
+inner <- function(tr0, key) {
+  dplyr::bind_rows(parallel::mclapply(seq_along(inputs), function(k) {
+    r <- sapply(sort(unique(tr0[[key]])), function(b) {
+      itr <- tr0[tr0[[key]] != b, ]; ite <- tr0[tr0[[key]] == b, ]
+      sum(probs(fit(add_fractions(itr, itr), k), add_fractions(ite, itr))$class == ite$label) })
+    tibble::tibble(mtry = k, inner_accuracy = sum(r) / nrow(tr0))
+  }, mc.cores = 6L))
+}
+# Ties go to the value nearest the default, the square root of the number of inputs
+pick <- function(t) { b <- t[t$inner_accuracy == max(t$inner_accuracy), ]; b[which.min(abs(b$mtry - floor(sqrt(length(inputs))))), ] }
+if (!file.exists("03.outputs/CSV/sits_2012_accuracy_summary.csv")) {
+  s <- sits_select(samples, bands = c(bands, "MNDWI", "WRI", "AWEISH"))
+  run <- function(design, key) {
+    dplyr::bind_rows(lapply(sort(unique(s[[key]])), function(b) {
+      tr0 <- s[s[[key]] != b, ]; te <- s[s[[key]] == b, ]
+      best <- pick(inner(tr0, key)); tr <- add_fractions(tr0, tr0); m <- fit(tr, best$mtry)
+      oob <- environment(m)$model$votes[, cl]; oob <- oob / rowSums(oob)
+      dplyr::bind_rows(
+        tibble::tibble(set = "held-out", design = design, fold = b, id = te$id, label = te$label, mtry = best$mtry, probs(m, add_fractions(te, tr0))),
+        tibble::tibble(set = "training out-of-bag", design = design, fold = b, id = tr$id, label = tr$label, mtry = best$mtry, class = cl[max.col(oob)], tibble::as_tibble(oob)))
+    }))
+  }
+  pred <- dplyr::bind_rows(run("held-out area", "block"), run("held-out date", "date"))
+  readr::write_csv(pred, "03.outputs/CSV/sits_2012_accuracy_predictions.csv")
+  onehot <- function(p) outer(p$label, cl, "==") * 1
+  rmse <- function(p) sqrt(mean((as.matrix(p[, cl]) - onehot(p))^2))
+  theil_bias <- function(p) { P <- as.matrix(p[, cl]); Y <- onehot(p); mean(sapply(seq_along(cl), function(k) (mean(P[, k]) - mean(Y[, k]))^2 / mean((P[, k] - Y[, k])^2))) }
+  dplyr::bind_rows(lapply(split(pred, pred$design), function(p) {
+    te <- p[p$set == "held-out", ]; ob <- p[p$set != "held-out", ]
+    cm <- table(factor(te$label, cl), factor(te$class, cl)); n <- sum(cm); po <- sum(diag(cm)) / n; pe <- sum(rowSums(cm) * colSums(cm)) / n^2
+    ci <- stats::binom.test(sum(diag(cm)), n)$conf.int
+    tibble::tibble(design = p$design[1], points = n, correct = sum(diag(cm)), overall_accuracy = po, ci_low = ci[1], ci_high = ci[2], kappa = (po - pe) / (1 - pe),
+                   !!!stats::setNames(as.list(diag(cm) / rowSums(cm)), paste("producer", cl)), !!!stats::setNames(as.list(diag(cm) / colSums(cm)), paste("user", cl)),
+                   rmse_heldout = rmse(te), rmse_training_oob = rmse(ob), rmse_ratio = rmse(te) / rmse(ob), theil_u_bias = theil_bias(te),
+                   mtry = paste(sort(unique(te$mtry)), collapse = ", "))
+  })) |> readr::write_csv("03.outputs/CSV/sits_2012_accuracy_summary.csv")
+  # The random forest of the maps is tuned the same way, over the area blocks of all 153 points
+  readr::write_csv(inner(s, "block"), "03.outputs/CSV/sits_2012_tuning_all_points.csv")
+}
+```
+
+```{r sits-2012-maps}
+#| echo: false
+#| eval: true
+#| output: false
+# The random forest on all 153 points maps the HISTARFM month of each image date,
+# with that date's endmembers, and sits_uncertainty maps the entropy of its class
+# probabilities, divided by ln 4 so it runs from 0 to 1.
+if (!file.exists("03.outputs/CSV/sits_2012_class_areas.csv")) {
+  train <- add_fractions(sits_select(samples, bands = c(bands, "MNDWI", "WRI", "AWEISH")), samples)
+  rf <- fit(train, pick(readr::read_csv("03.outputs/CSV/sits_2012_tuning_all_points.csv", show_col_types = FALSE))$mtry)
+  areas <- dplyr::bind_rows(lapply(dates, function(d) {
+    dir <- file.path(sits_dir, "maps", d); dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+    probs_cube <- sits_classify(date_cube("histarfm", d, endmembers(samples, d)), ml_model = rf, output_dir = dir, version = "rf", progress = FALSE)
+    class_cube <- sits_label_classification(probs_cube, output_dir = dir, version = "rf", progress = FALSE)
+    sits_uncertainty(probs_cube, type = "entropy", output_dir = dir, version = "rf", progress = FALSE)
+    a <- terra::freq(terra::rast(class_cube$file_info[[1]]$path))
+    tibble::tibble(date = d, class = sits_labels(class_cube)[as.character(a$value)], area_km2 = a$count * 900 / 1e6)
+  }))
+  readr::write_csv(areas, "03.outputs/CSV/sits_2012_class_areas.csv")
+}
+```
+
 ```{r chilwa-candidates-hard}
 #| echo: false
 #| eval: true
