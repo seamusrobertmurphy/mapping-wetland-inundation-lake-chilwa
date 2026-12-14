@@ -10,6 +10,10 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 *Figure 1. Lake Chilwa basin and its location in Malawi.*
 
+![](03.outputs/PNG/climate-year-lines.png)
+
+*Figure 2. Basin-mean monthly precipitation in each year, 1984 to 2024.*
+
 *Table 1. Temporal coverage of each data stream.*\
 *MODIS, Moderate Resolution Imaging Spectroradiometer.*
 
@@ -23,7 +27,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 ![](03.outputs/PNG/fig07_sma_endmembers.png)
 
-*Figure 2. Endmember spectra and open-water fraction in 2023 and 2018.*
+*Figure 3. Endmember spectra and open-water fraction in 2023 and 2018.*
 
 *Table 2. Water indices computed from Landsat.*\
 *NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
@@ -54,16 +58,16 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 ![](03.outputs/PNG/record-figure.png)
 
-*Figure 3. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
+*Figure 4. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
 *Band, 95% credible interval.*
 
 ![](03.outputs/PNG/record-year-lines.png)
 
-*Figure 4. Lake Chilwa open water through each year, 1984 to 2025.*
+*Figure 5. Lake Chilwa open water through each year, 1984 to 2025.*
 
 ![](03.outputs/PNG/fig04_inundation_hydrograph.png)
 
-*Figure 5. Lake Chilwa inundation fractions and Landsat scenes, 1984 to 2024.*
+*Figure 6. Lake Chilwa inundation fractions and Landsat scenes, 1984 to 2024.*
 
 *Table 4. Random forest accuracy by input set, each area left out in turn.*\
 *OA, overall accuracy; CI, confidence interval; κ, Cohen's kappa; FV, flooded vegetation; PA, producer's accuracy; UA, user's accuracy; RMSE, root mean square error of the class probabilities.*
@@ -120,10 +124,10 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 ![](03.outputs/PNG/histarfm_2012_class_maps.png)
 
-*Figure 6. 2012 class maps on the HISTARFM images.*\
+*Figure 7. 2012 class maps on the HISTARFM images.*\
 *HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
 ![](03.outputs/PNG/histarfm_2012_entropy_maps.png)
 
-*Figure 7. Entropy of the 2012 class maps.*\
+*Figure 8. Entropy of the 2012 class maps.*\
 *Entropy, 0 when all 500 trees agreed and 1.39 for an even split among four classes.*
