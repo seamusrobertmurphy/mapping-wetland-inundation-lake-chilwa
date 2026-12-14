@@ -6836,7 +6836,7 @@ if not all(os.path.exists(p) for p in OUT.values()):
 
 ### 2.3 Calibration and Validation
 
-Spectral mixture analysis estimated the share of each class within every 30 m Landsat pixel, so that water beneath reeds was not lost to a single class (Shanmugam et al., 2006; Halabisky et al., 2016). Following Feng et al. (2015), each pixel's reflectance was modelled as the sum of four endmembers, the pure spectra of the classes, each weighted by its share, as
+Spectral mixture analysis estimated the share of each class within every 30 m Landsat pixel, so that water beneath reeds was not lost to a single class (Shanmugam et al., 2006; Halabisky et al., 2016). Because it measured water within mixed pixels, spectral mixture analysis mapped surface water in semi-arid wetlands (Halabisky et al., 2016) and open and vegetated water in African wetlands (Hardy et al., 2020). Fractions added to a random forest raised flood mapping accuracy by 2.5% and outperformed NDWI thresholding (Feng et al., 2015). Following Feng et al. (2015), each pixel's reflectance was modelled as the sum of four endmembers, the pure spectra of the classes, each weighted by its share, as
 
 $$
 \begin{gathered}
@@ -6866,7 +6866,7 @@ A random forest (Breiman, 2001) classified each pixel into the four classes, as 
 | WRI | (Green + Red) / (NIR + SWIR1) | Shen and Li (2010) |
 | NDPI | (SWIR1 - Green) / (SWIR1 + Green) | Lacaux et al. (2007) |
 
-A multinomial LASSO, after Murphy et al. (2026), kept nine of 11 candidate bands and indices, dropping NDWI and NDVI, and NDPI was left out as the negative of MNDWI. For a pixel with input vector $\mathbf{x}$, the random forest gave
+Before training, the Jeffries-Matusita distance tested whether the inputs could separate each pair of classes, from 0 for identical to 2 for separable classes (Bruzzone et al., 1995). A multinomial LASSO, after Murphy et al. (2026), kept nine of 11 candidate bands and indices, dropping NDWI and NDVI, and NDPI was left out as the negative of MNDWI. For a pixel with input vector $\mathbf{x}$, the random forest gave
 
 $$
 \begin{gathered}
@@ -15437,6 +15437,8 @@ Blair, P., & Buytaert, W. (2016). Socio-hydrological modelling: a review asking 
 
 Breiman, L. (2001). Random forests. *Machine Learning*, *45*(1), 5-32.
 
+Bruzzone, L., Roli, F., & Serpico, S. B. (1995). An extension of the Jeffreys-Matusita distance to multiclass cases for feature selection. *IEEE Transactions on Geoscience and Remote Sensing*, *33*(6), 1318-1321.
+
 Chuma, G. B., Mushagalusa, G. N., & Schmitz, S. (2023). Mapping small inland wetlands in the South-Kivu province by integrating optical and SAR data with statistical models for accurate distribution assessment. *Scientific Reports*, *13*(1), 17626.
 
 Convention on Wetlands (COW). (2025). *Global Wetland Outlook 2025: Valuing, conserving, restoring and financing wetlands*. https://doi.org/10.69556/GWO-2025-eng
@@ -15472,6 +15474,8 @@ Gxokwe, S., Dube, T., & Mazvimavi, D. (2020). Multispectral Remote Sensing of We
 Halabisky, M., Moskal, L. M., Gillespie, A., & Hannam, M. (2016). Reconstructing semi-arid wetland surface water dynamics through spectral mixture analysis of a time series of Landsat satellite images (1984-2011). *Remote Sensing of Environment*, *177*, 171-183.
 
 Hardy, A., Ettritch, G., Cross, D. E., Bunting, P., Liywalii, F., Sakala, J., Silumesii, A., Singini, D., Smith, M., Willis, T., & Thomas, C. J. (2019). Automatic detection of open and vegetated water bodies using Sentinel 1 to map African malaria vector mosquito breeding habitats. *Remote Sensing*, *11*(5), 593.
+
+Hardy, A., Oakes, G., & Ettritch, G. (2020). Tropical Wetland (TropWet) Mapping Tool, the automatic detection of open and vegetated waterbodies in Google Earth Engine for tropical wetlands. *Remote Sensing*, *12*(7), 1182.
 
 Hodbod, J., Tebbs, E., Chan, K., & Sharma, S. (2019). Integrating Participatory Methods and Remote Sensing to Enhance Understanding of Ecosystem Service Dynamics Across Scales. *Land*, *8*(9), 132.
 
