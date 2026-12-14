@@ -6878,7 +6878,7 @@ $$ {#eq-rf}
 
 where $\mathbf{x}$ held the six bands, $R_{1}$ to $R_{6}$, the indices MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$, and the shares $f_{1}$ and $f_{2}$. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees $h_{b}$ voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held. The mapped class was the most probable. The entropy $H(\mathbf{x})$ measured each pixel's uncertainty and was mapped in sits, at 0 when every tree agreed, 0.5 at an even split between two classes, and 1 among four.
 
-The random forest grew 500 trees. The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set, holding out each of its remaining areas or dates in turn. Ties went to the value nearest 3, the default for 11 inputs.
+The random forest grew 500 trees. The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Each of its remaining areas or dates was held out in turn. Ties went to the value nearest 3, the default for 11 inputs.
 
 Accuracy was assessed by holding out, in turn, each of five areas and each of the six image dates, with endmembers taken from the remaining points. The five areas were areas 1 to 4 and a northern block that joined areas 5 and 6. Overall accuracy carried an exact binomial 95% confidence interval (CI), with Cohen's kappa ($\kappa$) and producer's and user's accuracy for each class (Section 3.2). Following Murphy et al. (2026), overfitting was measured as the RMSE ratio, the RMSE of held-out folds over that of training folds, with 1.1 as the threshold. The RMSE compared each point's class probabilities with its observed class, coded 1 or 0, and training-fold probabilities came from trees that had not drawn the point. Systematic bias was measured as Theil's U bias, averaged over the four classes. An alpha level of 0.05 was used for all tests, and square brackets after an estimate give the bounds of its 95% interval.
 
@@ -14808,8 +14808,8 @@ if (!file.exists(val_file)) {
   hold   <- openxlsx::read.xlsx(here::here("03.outputs", "TABLES", "histarfm_2012.xlsx"), "holdout")
   hold_mse <- sum(hold$pixels * hold$rmse^2) / sum(hold$pixels)
   hold_me  <- sum(hold$pixels * hold$mean_error) / sum(hold$pixels)
-  rf <- read_csv(file.path(csv_dir, "training_points_chilwa_2012_input_test.csv"), show_col_types = FALSE) |>
-    filter(inputs == "bands + indices + fractions")
+  # Written by chunk sits-2012-accuracy
+  rf <- read_csv(file.path(csv_dir, "sits_2012_accuracy_summary.csv"), show_col_types = FALSE)
   # Written by chunk harmonic-fit-2012, which withheld 30 January, 15 February and 19 April 2012
   harm <- read_csv(file.path(csv_dir, "harmonic_fit_2012_holdout.csv"), show_col_types = FALSE)
   bind_rows(
@@ -14852,8 +14852,8 @@ Every fitted step was tested on observations it had not used (Table 3). The Land
 | Water index time series | Late dry-season views removed | 35 | km² | 166.2 | 24.6 | 6.769 | 0.233 |
 | Harmonic MNDWI fit | Whole date withheld | 3,051,669 | MNDWI | 0.0996 | 0.0853 | 1.167 | 0.000 |
 | HISTARFM | Monthly Landsat view withheld | 7,914,986 | reflectance | 0.0215 |  |  | 0.005 |
-| Random forest | Each area left out | 153 | probability | 0.130 | 0.087 | 1.490 | 0.014 |
-| Random forest | Each date left out | 153 | probability | 0.096 | 0.073 | 1.312 | 0.001 |
+| Random forest | Each area left out | 153 | probability | 0.166 | 0.119 | 1.390 | 0.008 |
+| Random forest | Each date left out | 153 | probability | 0.133 | 0.121 | 1.097 | 0.006 |
 
 :::
 
@@ -14967,9 +14967,9 @@ The combined footprint was largest in 2023, at 3,261 km², and smallest in 1999,
 
 ### 3.2 2012 Class Maps
 
-The random forest agreed with 98.0% \[94.4 ± 99.6\] of the 153 points when each area was left out in turn, with $\kappa$ = 0.97 (Table 4). Leaving out each date in turn gave 98.7% \[95.4 ± 99.8\], with $\kappa$ = 0.98. By area, accuracy ranged from 94.9% in area 1 to 100% in areas 2 and 4 and the north. When 26 September, the one late dry-season date, was left out, 23 of its 25 points were classified correctly. Tuning set the number of inputs tried at each split to 2. The RMSE ratio of the class probabilities was 1.490 by area and 1.312 by date, both above the 1.1 threshold for overfitting (Table 3).
+The random forest agreed with 92.8% \[87.5 ± 96.4\] of the 153 points when each area was left out in turn, with $\kappa$ = 0.90 (Table 4). Leaving out each date in turn gave 97.4% \[93.4 ± 99.3\], with $\kappa$ = 0.97. By area, accuracy ranged from 85.4% in area 3 to 100% in areas 2 and 4. When 26 September, the one late dry-season date, was left out, 24 of its 25 points were classified correctly. Tuning set the number of inputs tried at each split to 2. The RMSE ratio of the class probabilities was 1.390 by area, above the 1.1 threshold for overfitting, and 1.097 by date, below it (Table 3).
 
-With each area left out, two dry vegetation points were read as bare soil and one bare soil point as flooded vegetation (Table 4). No open water or flooded vegetation point was misread. Producer's accuracy was 100% for open water, 100% for flooded vegetation, 94.6% for dry vegetation, and 97.1% for bare soil. User's accuracy was 100% for open water, 97.6% for flooded vegetation, 100% for dry vegetation, and 94.4% for bare soil. Red reflectance and AWEIsh ranked first and second by mean decrease in accuracy, and the two fractions ranked eighth and ninth of the 11 inputs.
+With each area left out, 11 of the 153 points were misread (Table 4). Five bare soil points were read as dry or flooded vegetation, and three dry vegetation points as bare soil or flooded vegetation. Of the 81 water points, one open water point was read as flooded vegetation, one flooded vegetation point as open water, and one as dry vegetation. Producer's accuracy was 97.5% for open water, 95.1% for flooded vegetation, 91.9% for dry vegetation, and 85.7% for bare soil. User's accuracy was 97.5% for open water, 88.6% for flooded vegetation, 91.9% for dry vegetation, and 93.8% for bare soil. AWEIsh and red reflectance ranked first and second by mean decrease in accuracy, and the open-water and flooded-vegetation shares ranked seventh and tenth of the 11 inputs.
 
 ::: {.landscape}
 
@@ -14978,198 +14978,188 @@ With each area left out, two dry vegetation points were read as bare soil and on
 
 | Left out | Reference | Open water | Flooded vegetation | Dry vegetation | Bare soil | PA (%) |
 |:----------------------|:---------------------------------------|--------------:|-----------------------:|-----------------------:|-------------:|-------------:|
-| Each area | Open water | 40 | 0 | 0 | 0 | 100.0 |
-|  | Flooded vegetation | 0 | 41 | 0 | 0 | 100.0 |
-|  | Dry vegetation | 0 | 0 | 35 | 2 | 94.6 |
-|  | Bare soil | 0 | 1 | 0 | 34 | 97.1 |
-|  | UA (%) | 100.0 | 97.6 | 100.0 | 94.4 |  |
-| Each date | Open water | 40 | 0 | 0 | 0 | 100.0 |
-|  | Flooded vegetation | 0 | 40 | 1 | 0 | 97.6 |
+| Each area | Open water | 39 | 1 | 0 | 0 | 97.5 |
+|  | Flooded vegetation | 1 | 39 | 1 | 0 | 95.1 |
+|  | Dry vegetation | 0 | 1 | 34 | 2 | 91.9 |
+|  | Bare soil | 0 | 3 | 2 | 30 | 85.7 |
+|  | UA (%) | 97.5 | 88.6 | 91.9 | 93.8 |  |
+| Each date | Open water | 39 | 1 | 0 | 0 | 97.5 |
+|  | Flooded vegetation | 1 | 39 | 1 | 0 | 95.1 |
 |  | Dry vegetation | 0 | 0 | 36 | 1 | 97.3 |
 |  | Bare soil | 0 | 0 | 0 | 35 | 100.0 |
-|  | UA (%) | 100.0 | 100.0 | 97.3 | 97.2 |  |
+|  | UA (%) | 97.5 | 97.5 | 97.3 | 97.2 |  |
 
 :::
 
-```{r histarfm-vs-record}
-#| eval: true
+```{r sits-2012-confusion}
 #| echo: false
+#| eval: true
 #| output: false
-#| warning: false
-#| message: false
+# Confusion matrices and accuracy by fold, from the cross-validation of chunk
+# sits-2012-accuracy, and the importance of each input to the random forest of the maps
+if (!file.exists("03.outputs/CSV/sits_2012_confusion.csv")) {
+  pred <- readr::read_csv("03.outputs/CSV/sits_2012_accuracy_predictions.csv", show_col_types = FALSE) |> dplyr::filter(set == "held-out")
+  pred |> dplyr::mutate(reference = factor(label, cl), mapped = factor(class, cl)) |>
+    dplyr::count(design, reference, mapped, .drop = FALSE) |> readr::write_csv("03.outputs/CSV/sits_2012_confusion.csv")
+  pred |> dplyr::summarise(points = dplyr::n(), correct = sum(class == label), .by = c(design, fold)) |>
+    readr::write_csv("03.outputs/CSV/sits_2012_fold_accuracy.csv")
+  rf <- fit(add_fractions(sits_select(samples, bands = c(bands, "MNDWI", "WRI", "AWEISH")), samples),
+            pick(readr::read_csv("03.outputs/CSV/sits_2012_tuning_all_points.csv", show_col_types = FALSE))$mtry)
+  imp <- environment(rf)$model$importance
+  tibble::tibble(input = sub("1$", "", rownames(imp)), mean_decrease_accuracy = imp[, "MeanDecreaseAccuracy"]) |>
+    dplyr::arrange(dplyr::desc(mean_decrease_accuracy)) |> readr::write_csv("03.outputs/CSV/sits_2012_importance.csv")
+}
+```
 
-# The sixteen-day record of Section 2.5 at the step nearest each 2012 image
-# date, against the class map areas written by chunk chilwa-histarfm.
-if (!file.exists("03.outputs/CSV/histarfm_2012_vs_record.csv")) {
+```{r histarfm-vs-record}
+#| echo: false
+#| eval: true
+#| output: false
+# The water index time series of Section 2.3 at the step nearest each 2012 image
+# date, against the class map areas of chunk sits-2012-maps
+if (!file.exists("03.outputs/CSV/sits_2012_vs_record.csv")) {
   rec <- readr::read_csv("03.outputs/CSV/chilwa_inundation_16day_manuscript.csv", show_col_types = FALSE)
-  areas <- openxlsx::read.xlsx("03.outputs/TABLES/histarfm_2012.xlsx", "areas")
-  cmp <- dplyr::bind_rows(lapply(unique(areas$date), function(d) {
-    s <- rec[which.min(abs(rec$date - as.Date(d))), ]
-    a <- dplyr::filter(areas, date == d)
-    data.frame(date = d, record_step = as.character(s$date), record_open_water_km2 = s$open_water,
-               record_lo95 = s$lower, record_hi95 = s$upper,
-               class_map_open_water_km2 = a$area_km2[a$class == "open water"],
-               class_map_flooded_vegetation_km2 = a$area_km2[a$class == "flooded vegetation"])
-  }))
-  readr::write_csv(cmp, "03.outputs/CSV/histarfm_2012_vs_record.csv")
+  areas <- readr::read_csv("03.outputs/CSV/sits_2012_class_areas.csv", show_col_types = FALSE)
+  dplyr::bind_rows(lapply(dates, function(d) {
+    s <- rec[which.min(abs(rec$date - as.Date(d))), ]; a <- areas[areas$date == as.Date(d), ]
+    tibble::tibble(date = d, record_step = s$date, record_open_water_km2 = s$open_water, record_lo95 = s$lower, record_hi95 = s$upper,
+                   map_open_water_km2 = a$area_km2[a$class == "open water"], map_flooded_vegetation_km2 = a$area_km2[a$class == "flooded vegetation"],
+                   map_dry_vegetation_km2 = a$area_km2[a$class == "dry vegetation"], map_bare_soil_km2 = a$area_km2[a$class == "bare soil"])
+  })) |> readr::write_csv("03.outputs/CSV/sits_2012_vs_record.csv")
+}
+```
+
+```{r sits-2012-map-points}
+#| echo: false
+#| eval: true
+#| output: false
+# The class maps of chunk sits-2012-maps read at the 153 training points, split by
+# whether Landsat 7 viewed the point's pixel that month or HISTARFM filled it, as
+# recorded by chunk chilwa-histarfm. sits numbers the classes in alphabetical order.
+codes <- sort(cl)
+class_map <- function(d) terra::rast(list.files(file.path(sits_dir, "maps", d), "class_rf\\.tif$", full.names = TRUE))
+if (!file.exists("03.outputs/CSV/sits_2012_map_points.csv")) {
+  pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp")
+  dplyr::bind_rows(lapply(dates, function(d) {
+    p <- terra::project(pts[as.character(pts$date) == d], "EPSG:32736")
+    obs <- terra::classify(terra::rast(sprintf("03.outputs/TIF/histarfm_2012/m%s_observed.tif", substr(d, 6, 7))), cbind(-9999, NA))
+    tibble::tibble(id = p$id, date = d, class = p$class, mapped = codes[terra::extract(class_map(d), p)[, 2]],
+                   pixel = ifelse(terra::extract(obs, p)[, 2] > 0, "observed", "filled"))
+  })) |> readr::write_csv("03.outputs/CSV/sits_2012_map_points.csv")
+}
+```
+
+```{r sits-2012-class-figure}
+#| echo: false
+#| eval: true
+#| output: false
+# Figure 5, the six class maps
+if (!file.exists("03.outputs/PNG/sits_2012_class_maps.png")) {
+  cols <- c("open water" = "#2563eb", "flooded vegetation" = "#10b981", "dry vegetation" = "#334155", "bare soil" = "#94a3b8")
+  png("03.outputs/PNG/sits_2012_class_maps.png", width = 3000, height = 2700, res = 200)
+  par(mfrow = c(2, 3), mar = c(1, 1, 3, 1), oma = c(5, 0, 0, 0))
+  for (d in dates) {
+    terra::plot(class_map(d), col = cols[codes], type = "classes", levels = codes, legend = FALSE, axes = FALSE, mar = NA)
+    title(format(as.Date(d), "%d %B %Y"), cex.main = 2)
+  }
+  par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE); plot.new()
+  legend("bottom", legend = cl, fill = cols[cl], horiz = TRUE, bty = "n", cex = 2.2)
+  dev.off()
 }
 ```
 
 ```{r class-map-ndvi-check}
-#| eval: true
 #| echo: false
+#| eval: true
 #| output: false
-#| warning: false
-#| message: false
-
-# Median NDVI and SWIR1 of each class of the HISTARFM maps and of the training
-# points of each class, on 20 February and 26 September 2012, and the share of
-# each mapped class that Landsat observed rather than HISTARFM filled.
-ndvi_file <- here::here("03.outputs", "CSV", "class_2012_ndvi_check.csv")
-if (!file.exists(ndvi_file)) {
-  class_names <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
-  tif    <- function(d, b) {
-    f <- if (b == "class") paste0(d, "_class.tif") else sprintf("m%s_%s.tif", format(as.Date(d), "%m"), b)
-    terra::classify(terra::rast(here::here("03.outputs", "TIF", "histarfm_2012", f)), cbind(-9999, NA))
-  }
-  points <- sf::st_read(here::here("03.outputs", "SHP", "training_points_chilwa_2012.shp"), quiet = TRUE)
-  areas  <- openxlsx::read.xlsx(here::here("03.outputs", "TABLES", "histarfm_2012.xlsx"), "areas")
-  purrr::map_dfr(c("2012-02-20", "2012-09-26"), function(d) {
-    ndvi <- (tif(d, "nir") - tif(d, "red")) / (tif(d, "nir") + tif(d, "red"))
-    swir <- tif(d, "swir1")
-    px <- tibble(code = terra::values(tif(d, "class"))[, 1], ndvi = terra::values(ndvi)[, 1],
-                 swir1 = terra::values(swir)[, 1]) |>
-      filter(!is.na(code)) |>
-      mutate(class = class_names[code]) |>
-      summarise(ndvi = median(ndvi, na.rm = TRUE), swir1 = median(swir1, na.rm = TRUE), .by = class) |>
-      left_join(filter(areas, date == d) |> transmute(class, area_km2, observed_share = observed_km2 / area_km2), by = "class") |>
-      mutate(source = "mapped pixels")
-    pt <- sf::st_transform(points[as.character(points$date) == d, ], terra::crs(ndvi))
-    pts <- tibble(class = pt$class, ndvi = terra::extract(ndvi, terra::vect(pt))[, 2],
-                  swir1 = terra::extract(swir, terra::vect(pt))[, 2]) |>
-      summarise(n = n(), ndvi = median(ndvi), swir1 = median(swir1), .by = class) |>
-      mutate(source = "training points")
-    bind_rows(px, pts) |> mutate(date = d, .before = 1)
-  }) |>
-    write_csv(ndvi_file)
+# Median NDVI and SWIR1 of each mapped class and of the training points of each
+# class, on 20 February and 26 September 2012, and the share of each mapped class
+# that Landsat observed rather than HISTARFM filled
+if (!file.exists("03.outputs/CSV/sits_2012_ndvi_check.csv")) {
+  pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp")
+  dplyr::bind_rows(lapply(c("2012-02-20", "2012-09-26"), function(d) {
+    r <- terra::classify(terra::rast(sprintf("03.outputs/TIF/histarfm_2012/m%s_%s.tif", substr(d, 6, 7), c("red", "nir", "swir1", "observed"))), cbind(-9999, NA))
+    ndvi <- (r[[2]] - r[[1]]) / (r[[2]] + r[[1]])
+    px <- tibble::tibble(class = codes[terra::values(class_map(d))[, 1]], ndvi = terra::values(ndvi)[, 1],
+                         swir1 = terra::values(r[[3]])[, 1], observed = terra::values(r[[4]])[, 1] > 0) |>
+      dplyr::filter(!is.na(class)) |>
+      dplyr::summarise(n = dplyr::n(), ndvi = median(ndvi, na.rm = TRUE), swir1 = median(swir1, na.rm = TRUE),
+                       observed_share = mean(observed, na.rm = TRUE), .by = class) |>
+      dplyr::mutate(source = "mapped pixels")
+    p <- terra::project(pts[as.character(pts$date) == d], ndvi)
+    pt <- tibble::tibble(class = p$class, ndvi = terra::extract(ndvi, p)[, 2], swir1 = terra::extract(r[[3]], p)[, 2]) |>
+      dplyr::summarise(n = dplyr::n(), ndvi = median(ndvi), swir1 = median(swir1), .by = class) |>
+      dplyr::mutate(source = "training points")
+    dplyr::bind_rows(px, pt) |> dplyr::mutate(date = d, .before = 1)
+  })) |> readr::write_csv("03.outputs/CSV/sits_2012_ndvi_check.csv")
 }
 ```
 
 ```{r class-map-entropy}
-#| eval: true
 #| echo: false
+#| eval: true
 #| output: false
-#| warning: false
-#| message: false
-
-# Entropy of the random forest class probabilities (@eq-rf) at every pixel of
-# the six 2012 HISTARFM maps, from the reported model with each date's
-# endmembers, as in chunk chilwa-histarfm. The maximum, ln 4 = 1.386, is an even
-# split among the four classes, and ln 2 = 0.693 an even split between two.
-entropy_file <- here::here("03.outputs", "CSV", "class_2012_entropy.csv")
-entropy_png  <- here::here("03.outputs", "PNG", "histarfm_2012_entropy_maps.png")
-map_days <- c("2012-02-20", "2012-02-22", "2012-03-29", "2012-04-19", "2012-05-20", "2012-09-26")
-hist_dir <- here::here("03.outputs", "TIF", "histarfm_2012")
-if (!file.exists(entropy_file)) {
-  bands    <- c("blue", "green", "red", "nir", "swir1", "swir2")
-  cl       <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
-  loadNamespace("randomForest")
-  rf <- readRDS(here::here("03.outputs", "training_points_chilwa_2012_class.rds"))
-  em <- read_csv(here::here("03.outputs", "CSV", "training_points_chilwa_2012_endmembers.csv"), show_col_types = FALSE) |>
-    mutate(date = as.character(date))
-  # Fully constrained unmixing, the best of the 15 endmember subsets, as in chunk chilwa-histarfm
-  unmix <- function(X, E) {
-    best <- matrix(NA_real_, nrow(X), 4); err <- rep(Inf, nrow(X)); Xt <- t(X)
-    for (S in 1:15) {
-      k <- which(bitwAnd(S, c(1, 2, 4, 8)) > 0); Es <- E[k, , drop = FALSE]
-      M <- rbind(cbind(Es %*% t(Es), 1), c(rep(1, length(k)), 0))
-      f <- (solve(M) %*% rbind(Es %*% Xt, 1))[seq_along(k), , drop = FALSE]
-      r <- colSums((t(Es) %*% f - Xt)^2)
-      ok <- colSums(f < -1e-9) == 0 & r < err
-      best[ok, ] <- 0; best[ok, k] <- t(pmax(f[, ok, drop = FALSE], 0)); err[ok] <- r[ok]
-    }
-    best
-  }
-  features <- function(X, d) {
-    E  <- as.matrix(filter(em, date == d)[match(cl, filter(em, date == d)$class), bands])
-    fr <- unmix(X, E)
-    data.frame(X, MNDWI = (X[, "green"] - X[, "swir1"]) / (X[, "green"] + X[, "swir1"]),
-               WRI = (X[, "green"] + X[, "red"]) / (X[, "nir"] + X[, "swir1"]),
-               AWEIsh = X[, "blue"] + 2.5 * X[, "green"] - 1.5 * (X[, "nir"] + X[, "swir1"]) - 0.25 * X[, "swir2"],
-               water_frac = fr[, 1], flooded_veg_frac = fr[, 2])
-  }
-  per_pixel <- purrr::map_dfr(map_days, function(d) {
-    r <- terra::classify(terra::rast(file.path(hist_dir, sprintf("m%s_%s.tif", format(as.Date(d), "%m"), bands))), cbind(-9999, NA))
-    names(r) <- bands
-    X <- terra::values(r); keep <- which(stats::complete.cases(X))
-    p <- do.call(rbind, lapply(split(keep, ceiling(seq_along(keep) / 2e5)), function(i)
-      stats::predict(rf, features(X[i, , drop = FALSE], d), type = "prob")))
-    h <- -rowSums(ifelse(p > 0, p * log(p), 0))
-    out <- terra::rast(r[[1]]); terra::values(out) <- NA; out[keep] <- h
-    terra::writeRaster(out, file.path(hist_dir, paste0(d, "_entropy.tif")), overwrite = TRUE)
-    mapped <- terra::values(terra::rast(file.path(hist_dir, paste0(d, "_class.tif"))))[keep, 1]
-    tibble(date = d, class = cl[mapped], entropy = h)
-  })
-  km2 <- prod(terra::res(terra::rast(file.path(hist_dir, paste0(map_days[1], "_class.tif"))))) / 1e6
-  bind_rows(
-    per_pixel |> summarise(pixels = n(), median_entropy = median(entropy), mean_entropy = mean(entropy),
-                           share_above_ln2 = mean(entropy > log(2)), km2_above_ln2 = sum(entropy > log(2)) * km2, .by = c(date, class)),
-    per_pixel |> summarise(pixels = n(), median_entropy = median(entropy), mean_entropy = mean(entropy),
-                           share_above_ln2 = mean(entropy > log(2)), km2_above_ln2 = sum(entropy > log(2)) * km2, .by = class) |>
-      mutate(date = "all six dates"),
-    per_pixel |> summarise(pixels = n(), median_entropy = median(entropy), mean_entropy = mean(entropy),
-                           share_above_ln2 = mean(entropy > log(2)), km2_above_ln2 = sum(entropy > log(2)) * km2) |>
-      mutate(date = "all six dates", class = "all classes")
-  ) |>
-    write_csv(entropy_file)
+# Entropy of the class probabilities (@eq-rf), mapped by sits_uncertainty in chunk
+# sits-2012-maps and stored as integers of 0.0001. It runs from 0 to 1, and 0.5 is
+# an even split between two classes.
+entropy_map <- function(d) terra::rast(list.files(file.path(sits_dir, "maps", d), "entropy_rf\\.tif$", full.names = TRUE)) / 10000
+if (!file.exists("03.outputs/CSV/sits_2012_entropy.csv")) {
+  px <- dplyr::bind_rows(lapply(dates, function(d) {
+    tibble::tibble(date = d, class = codes[terra::values(class_map(d))[, 1]], entropy = terra::values(entropy_map(d))[, 1]) |>
+      dplyr::filter(!is.na(class), !is.na(entropy))
+  }))
+  stats <- function(x) dplyr::summarise(x, pixels = dplyr::n(), median_entropy = median(entropy), share_above_half = mean(entropy > 0.5),
+                                       km2_above_half = sum(entropy > 0.5) * 900 / 1e6, .by = dplyr::any_of(c("date", "class")))
+  dplyr::bind_rows(stats(px), dplyr::mutate(stats(dplyr::select(px, -date)), date = "all six dates"),
+                   dplyr::mutate(stats(dplyr::select(px, -date, -class)), date = "all six dates", class = "all classes")) |>
+    readr::write_csv("03.outputs/CSV/sits_2012_entropy.csv")
 }
-# Six panels on one light-to-dark orange scale from 0 to ln 4, with the scale in its own row
-if (!file.exists(entropy_png)) {
+# Figure 6, the six entropy maps on one light-to-dark orange scale from 0 to 1
+if (!file.exists("03.outputs/PNG/sits_2012_entropy_maps.png")) {
   pal <- grDevices::hcl.colors(64, "Oranges", rev = TRUE)
-  png(entropy_png, width = 3000, height = 2900, res = 200)
+  png("03.outputs/PNG/sits_2012_entropy_maps.png", width = 3000, height = 2900, res = 200)
   layout(matrix(c(1:6, 7, 7, 7), 3, byrow = TRUE), heights = c(1, 1, 0.18))
-  for (d in map_days) {
+  for (d in dates) {
     par(mar = c(1, 1, 3, 1))
-    terra::plot(terra::rast(file.path(hist_dir, paste0(d, "_entropy.tif"))), col = pal, range = c(0, log(4)),
-                legend = FALSE, axes = FALSE, mar = NA)
+    terra::plot(entropy_map(d), col = pal, range = c(0, 1), legend = FALSE, axes = FALSE, mar = NA)
     title(format(as.Date(d), "%d %B %Y"), cex.main = 2)
   }
   par(mar = c(0, 0, 0, 0)); plot.new(); plot.window(xlim = c(0, 1), ylim = c(0, 1))
   x <- seq(0.3, 0.7, length.out = length(pal) + 1)
   rect(x[-length(x)], 0.40, x[-1], 0.62, col = pal, border = NA)
-  text(c(0.3, 0.5, 0.7), 0.22, c("0", "0.69", "1.39"), cex = 1.8)
+  text(c(0.3, 0.5, 0.7), 0.22, c("0", "0.5", "1"), cex = 1.8)
   text(0.5, 0.84, "Entropy of the class probabilities", cex = 1.9)
   dev.off()
 }
 ```
 
-On the filled images, open water covered 1,057 km² on 26 September to 1,109 km² on 19 April (Table 5; Figure 5). Flooded vegetation covered 314 km² on 26 September to 501 km² on 22 February, 23% to 32% of the combined water footprint. Map open water fell inside the interval of the water index time series on five dates and 41 km² above its upper bound on 26 September. On 26 September, the land around the lake read 1,247 km² of bare soil and 49 km² of dry vegetation, against 181 km² and 898 km² on 22 February. Land mapped as bare soil on 26 September had a median NDVI of 0.23, the same as at that date's bare soil points, against 0.57 at its dry vegetation points. Landsat observed 93% of that bare soil directly, so it did not come from the fill.
+On the filled images, open water covered 925 km² on 26 September to 1,093 km² on 19 April (Table 5; Figure 5). Flooded vegetation covered 415 km² on 20 May to 549 km² on 20 February, 28% to 34% of the combined water footprint. Map open water fell inside the interval of the water index time series on five dates and 20 km² below its lower bound on 26 September. On 26 September, the land around the lake read 1,279 km² of bare soil and 46 km² of dry vegetation, against 190 km² and 867 km² on 22 February. Land mapped as bare soil on 26 September had a median NDVI of 0.226, against 0.227 at that date's bare soil points and 0.575 at its dry vegetation points. Landsat observed 93% of that bare soil directly, so it did not come from the fill.
 
 *Table 5. 2012 class map areas against the water index time series.*\
 *OW, open water; FV, flooded vegetation; CI, credible interval.*
 
 | Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |
 |:----------------------------|------------------:|------------------:|-------------------:|-------------------:|:-----------------------------|
-| 20 February | 1,090 | 492 | 31 | 1,091 | \[1,045 ± 1,136\] |
-| 22 February | 1,087 | 501 | 32 | 1,091 | \[1,045 ± 1,136\] |
-| 29 March | 1,090 | 441 | 29 | 1,096 | \[1,056 ± 1,135\] |
-| 19 April | 1,109 | 400 | 27 | 1,104 | \[1,069 ± 1,140\] |
-| 20 May | 1,091 | 395 | 27 | 1,100 | \[1,066 ± 1,135\] |
-| 26 September | 1,057 | 314 | 23 | 980 | \[945 ± 1,015\] |
+| 20 February | 1,062 | 549 | 34 | 1,091 | \[1,045 ± 1,136\] |
+| 22 February | 1,061 | 548 | 34 | 1,091 | \[1,045 ± 1,136\] |
+| 29 March | 1,059 | 474 | 31 | 1,096 | \[1,056 ± 1,135\] |
+| 19 April | 1,093 | 425 | 28 | 1,104 | \[1,069 ± 1,140\] |
+| 20 May | 1,077 | 415 | 28 | 1,100 | \[1,066 ± 1,135\] |
+| 26 September | 925 | 417 | 31 | 980 | \[945 ± 1,015\] |
 
-The class maps agreed with 126 of the 153 training points, 82.4% \[75.4 ± 88.0\]. Agreement was 89.7% at the 68 points that Landsat observed in their month and 76.5% at the 85 points that HISTARFM filled (Fisher's exact test, *p* = 0.035). Open water agreed at 39 of 40 points and dry vegetation at 36 of 37. Flooded vegetation agreed at 28 of 41, with 10 read as open water, and bare soil at 23 of 35, with 9 read as dry vegetation.
+The class maps agreed with 131 of the 153 training points, 85.6% \[79.0 ± 90.8\]. Agreement was 94.1% at the 68 points that Landsat observed in their month and 78.8% at the 85 points that HISTARFM filled (Fisher's exact test, *p* = 0.009731). Open water agreed at 39 of 40 points and dry vegetation at all 37. Flooded vegetation agreed at 32 of 41, with 6 read as open water, and bare soil at 23 of 35, with 9 read as dry vegetation.
 
-![](../03.outputs/PNG/histarfm_2012_class_maps.png){width="100%"}
+![](../03.outputs/PNG/sits_2012_class_maps.png){width="100%"}
 
 *Figure 5. 2012 class maps on the HISTARFM images.*\
 *HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
-The entropy of the class probabilities (@eq-rf) showed where the class maps were least certain (Figure 6). Over the six dates, open water had a median entropy of 0, and 2.1% of its pixels exceeded 0.693. Flooded vegetation was the least certain class, with a median of 0.381 and 24.0% of its pixels above 0.693. On 26 September, 66.7% of flooded vegetation pixels and 64.2% of dry vegetation pixels exceeded 0.693. On the other five dates, 16.3% to 20.0% of flooded vegetation pixels did so. The uncertain pixels lay along the lake margin and, on 26 September, mainly north and west of the lake. Of the 451 km² above 0.693 on that date, 374 km² were mapped as flooded vegetation or bare soil.
+The entropy of the class probabilities (@eq-rf) showed where the class maps were least certain (Figure 6). Over the six dates, 3.8% of open water pixels exceeded 0.5, and their median entropy was 0.0019, the value sits gave when all 500 trees agreed. Flooded vegetation was the least certain class, with a median of 0.3119 and 25.9% of its pixels above 0.5. On 26 September, 59.0% of flooded vegetation pixels and 71.8% of dry vegetation pixels exceeded 0.5. On the other five dates, 17.1% to 22.7% of flooded vegetation pixels did so. The uncertain pixels lay along the lake margin and, on 26 September, mainly north and west of the lake. Of the 461 km² above 0.5 on that date, 350 km² were mapped as flooded vegetation or bare soil.
 
-![](../03.outputs/PNG/histarfm_2012_entropy_maps.png){width="100%"}
+![](../03.outputs/PNG/sits_2012_entropy_maps.png){width="100%"}
 
 *Figure 6. Entropy of the 2012 class maps.*\
-*Entropy, 0 when all 500 trees agreed and 1.39 for an even split among four classes.*
+*Entropy, 0.0019 when all 500 trees agreed and 1 for an even split among four classes.*
 
 ### 3.3 Index Threshold
 
