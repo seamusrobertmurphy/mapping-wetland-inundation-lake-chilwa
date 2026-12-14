@@ -6845,7 +6845,7 @@ R_{i} = \sum_{k=1}^{4} f_{k}\,R_{ik} + \varepsilon_{i},\\
 \end{gathered}
 $$ {#eq-unmix}
 
-where $R_{i}$ was the pixel's reflectance in band $i$, $R_{ik}$ that of endmember $k$, $f_{k}$ its share, and $\varepsilon_{i}$ the residual. Endmembers 1 to 4 were open water, flooded vegetation, dry vegetation, and bare soil. They were taken from a dry-season composite for each sensor era (Figure 3), and for 2012 from each date's training points.
+where $R_{i}$ was the pixel's reflectance in band $i$, $R_{ik}$ that of endmember $k$, $f_{k}$ its share, and $\varepsilon_{i}$ the residual. Endmembers 1 to 4 were open water, flooded vegetation, dry vegetation, and bare soil. They were taken from a dry-season composite for each sensor era (Figure 3), and for 2012 from each date's training points. For 2012, the shares were solved in the sits package (Simoes et al., 2021) by non-negative least squares and divided by their sum. This allowed each pixel to be evenly brighter or darker than the endmembers (Drumetz et al., 2016).
 
 The yearly record was built as in Halabisky et al. (2016). Every clear Landsat scene from 1984 to 2024 was unmixed, and a harmonic model with annual and half-yearly terms was fitted through each pixel's open-water and flooded-vegetation shares. Its window widened by up to six years either side until the fit covered 95% of the basin. Fitted shares were read at 24 dates a year and summed over the basin.
 
@@ -6853,7 +6853,7 @@ The yearly record was built as in Halabisky et al. (2016). Every clear Landsat s
 
 *Figure 3. Endmember spectra and open-water fraction in 2023 and 2018.*
 
-A random forest (Breiman, 2001) classified each pixel into the four classes, as it had outperformed other classifiers in wetland mapping (Mahdianpari et al., 2017; Amani et al., 2019). Each of the 153 training points (Section 2.1) was paired with one of six Landsat 7 images from 2012. The trained random forest then mapped the six gap-free images of Section 2.2. Five water indices were computed from the Landsat bands (Table 2).
+A random forest (Breiman, 2001) in the sits package classified each pixel into the four classes, as it had outperformed other classifiers in wetland mapping (Mahdianpari et al., 2017; Amani et al., 2019). Each of the 153 training points (Section 2.1) was paired with one of six Landsat 7 images from 2012. The trained random forest then mapped the gap-free monthly image of each of the six dates (Section 2.2). Five water indices were computed from the Landsat bands (Table 2).
 
 *Table 2. Water indices computed from Landsat.*\
 *NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
@@ -6872,13 +6872,13 @@ $$
 \begin{gathered}
 \mathbf{x} = \left(R_{1}, \ldots, R_{6},\ S_{1}, S_{2}, S_{3},\ f_{1}, f_{2}\right),\\
 p_{c}(\mathbf{x}) = \frac{1}{500}\sum_{b=1}^{500} \mathbb{1}\left[h_{b}(\mathbf{x}) = c\right],\\
-H(\mathbf{x}) = -\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mathbf{x}),
+H(\mathbf{x}) = -\frac{1}{\ln 4}\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mathbf{x}),
 \end{gathered}
 $$ {#eq-rf}
 
-where $\mathbf{x}$ held the six bands, $R_{1}$ to $R_{6}$, the indices MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$, and the shares $f_{1}$ and $f_{2}$. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees $h_{b}$ voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held. The mapped class was the most probable, and the entropy $H(\mathbf{x})$, 0 when every tree agreed and 0.693 at an even split between two classes, measured each pixel's uncertainty.
+where $\mathbf{x}$ held the six bands, $R_{1}$ to $R_{6}$, the indices MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$, and the shares $f_{1}$ and $f_{2}$. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees $h_{b}$ voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held. The mapped class was the most probable. The entropy $H(\mathbf{x})$ measured each pixel's uncertainty and was mapped in sits, at 0 when every tree agreed, 0.5 at an even split between two classes, and 1 among four.
 
-The number of inputs tried at each split was tuned by cross-validation within each training set. **[Placeholder for the hyperparameter tuning paragraph.]**
+The random forest grew 500 trees. The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set, holding out each of its remaining areas or dates in turn. Ties went to the value nearest 3, the default for 11 inputs.
 
 Accuracy was assessed by holding out, in turn, each of five areas and each of the six image dates, with endmembers taken from the remaining points. The five areas were areas 1 to 4 and a northern block that joined areas 5 and 6. Overall accuracy carried an exact binomial 95% confidence interval (CI), with Cohen's kappa ($\kappa$) and producer's and user's accuracy for each class (Section 3.2). Following Murphy et al. (2026), overfitting was measured as the RMSE ratio, the RMSE of held-out folds over that of training folds, with 1.1 as the threshold. The RMSE compared each point's class probabilities with its observed class, coded 1 or 0, and training-fold probabilities came from trees that had not drawn the point. Systematic bias was measured as Theil's U bias, averaged over the four classes. An alpha level of 0.05 was used for all tests, and square brackets after an estimate give the bounds of its 95% interval.
 
@@ -15600,6 +15600,8 @@ Davis, T. J. (Ed.). (1994). *The Ramsar Convention manual: A guide to the Conven
 
 Demichelis, C., Oszwald, J., McKey, D., Essono, P.-Y. B., Sounguet, G.-P., & Braun, J.-J. (2023). Socio-ecological approach to a forest-swamp-savannah mosaic landscape using remote sensing and local knowledge: A case study in the Bas-Ogooué Ramsar site, Gabon. *Environmental Management*, *72*(6), 1241-1258.
 
+Drumetz, L., Veganzones, M. A., Henrot, S., Phlypo, R., Chanussot, J., & Jutten, C. (2016). Blind hyperspectral unmixing using an extended linear mixing model to address spectral variability. *IEEE Transactions on Image Processing*, *25*(8), 3890-3905.
+
 Durbin, J., & Koopman, S. J. (2012). *Time series analysis by state space methods* (2nd ed.). Oxford University Press.
 
 Feng, Q., Gong, J., Liu, J., & Li, Y. (2015). Flood mapping based on multiple endmember spectral mixture analysis and random forest classifier, the case of Yuyao, China. *Remote Sensing*, *7*(9), 12539-12562.
@@ -15723,6 +15725,8 @@ Sedano, F., Kempeneers, P., & Hurtt, G. (2014). A Kalman filter-based method to 
 Shanmugam, P., Ahn, Y.-H., & Sanjeevi, S. (2006). A comparison of the classification of wetland characteristics by linear spectral mixture modelling and traditional hard classifiers on multispectral remotely sensed imagery in southern India. *Ecological Modelling*, *194*(4), 379-394.
 
 Shen, L., & Li, C. (2010). Water body extraction from Landsat ETM+ imagery using adaboost algorithm. In *2010 18th International Conference on Geoinformatics* (pp. 1-4). IEEE.
+
+Simoes, R., Camara, G., Queiroz, G., Souza, F., Andrade, P. R., Santos, L., Carvalho, A., & Ferreira, K. (2021). Satellite image time series analysis for big earth observation data. *Remote Sensing*, *13*(13), 2428.
 
 Slagter, B., Tsendbazar, N.-E., Vollrath, A., & Reiche, J. (2020). Mapping wetland characteristics using temporally dense Sentinel-1 and Sentinel-2 data: A case study in the St. Lucia wetlands, South Africa. *International Journal of Applied Earth Observation and Geoinformation*, *86*, 102009.
 
