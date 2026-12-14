@@ -1,0 +1,5 @@
+class,points,read_as_water,share,fisher_p_open_water_vs_flooded_vegetation
+bare soil,35,0,0,1.2560867213067e-12
+flooded vegetation,41,12,0.2926829268292683,1.2560867213067e-12
+dry vegetation,37,0,0,1.2560867213067e-12
+open water,40,40,1,1.2560867213067e-12
