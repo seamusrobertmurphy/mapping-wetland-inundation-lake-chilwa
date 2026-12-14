@@ -54,45 +54,11 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 | Random forest | Each area left out | 153 | probability | 0.130 | 0.087 | 1.490 | 0.014 |
 | Random forest | Each date left out | 153 | probability | 0.096 | 0.073 | 1.312 | 0.001 |
 
-![](03.outputs/PNG/record-figure.png)
-
-*Figure 4. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
-*Band, 95% credible interval.*
-
-![](03.outputs/PNG/record-year-lines.png)
-
-*Figure 5. Lake Chilwa open water through each year, 1984 to 2025.*
-
 ![](03.outputs/PNG/fig04_inundation_hydrograph.png)
 
-*Figure 6. Lake Chilwa inundation fractions and Landsat scenes, 1984 to 2024.*
+*Figure 4. Lake Chilwa inundation fractions and Landsat scenes, 1984 to 2024.*
 
-*Table 4. Random forest accuracy by input set, each area left out in turn.*\
-*OA, overall accuracy; CI, confidence interval; κ, Cohen's kappa; FV, flooded vegetation; PA, producer's accuracy; UA, user's accuracy; RMSE, root mean square error of the class probabilities.*
-
-| Input set | Inputs | OA (%) | 95% CI | κ | FV PA (%) | FV UA (%) | RMSE | RMSE ratio | Theil's U bias |
-| :--- | ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bands + indices + fractions | 11 | 98.0 | [94.4 ± 99.6] | 0.97 | 100.0 | 97.6 | 0.130 | 1.490 | 0.014 |
-| Bands + fractions | 8 | 98.0 | [94.4 ± 99.6] | 0.97 | 97.6 | 97.6 | 0.140 | 1.511 | 0.013 |
-| Bands + indices | 9 | 96.7 | [92.5 ± 98.9] | 0.96 | 100.0 | 93.2 | 0.132 | 1.692 | 0.019 |
-| Bands | 6 | 94.8 | [90.0 ± 97.7] | 0.93 | 95.1 | 97.5 | 0.154 | 1.609 | 0.012 |
-| Indices + fractions | 5 | 93.5 | [88.3 ± 96.8] | 0.91 | 97.6 | 90.9 | 0.168 | 1.188 | 0.008 |
-| Indices | 3 | 91.5 | [85.9 ± 95.4] | 0.89 | 97.6 | 90.9 | 0.175 | 1.281 | 0.008 |
-| Fractions | 2 | 70.6 | [62.7 ± 77.7] | 0.61 | 92.7 | 79.2 | 0.320 | 1.098 | 0.007 |
-| MNDWI alone | 1 | 68.0 | [60.0 ± 75.3] | 0.57 | 82.9 | 75.6 | 0.352 | 1.101 | 0.008 |
-
-*Table 5. Correlation among the water indices, 1984 to 2024.*\
-*r, Pearson correlation of basin-mean annual values.*
-
-|  | NDWI | MNDWI | AWEIsh | WRI | NDPI |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| NDWI | 1.00 | 0.42 | 0.74 | 0.71 | -0.42 |
-| MNDWI | 0.42 | 1.00 | 0.55 | 0.82 | -1.00 |
-| AWEIsh | 0.74 | 0.55 | 1.00 | 0.64 | -0.55 |
-| WRI | 0.71 | 0.82 | 0.64 | 1.00 | -0.82 |
-| NDPI | -0.42 | -1.00 | -0.55 | -0.82 | 1.00 |
-
-*Table 6. Confusion matrices of the random forest at the 153 training points.*\
+*Table 4. Confusion matrices of the random forest at the 153 training points.*\
 *Rows, reference class; columns, mapped class; PA, producer's accuracy; UA, user's accuracy.*
 
 | Left out | Reference | Open water | Flooded vegetation | Dry vegetation | Bare soil | PA (%) |
@@ -108,7 +74,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 |  | Bare soil | 0 | 0 | 0 | 35 | 100.0 |
 |  | UA (%) | 100.0 | 100.0 | 97.3 | 97.2 |  |
 
-*Table 7. 2012 class map areas against the water index time series.*\
+*Table 5. 2012 class map areas against the water index time series.*\
 *OW, open water; FV, flooded vegetation; CI, credible interval.*
 
 | Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |
@@ -122,10 +88,44 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 ![](03.outputs/PNG/histarfm_2012_class_maps.png)
 
-*Figure 7. 2012 class maps on the HISTARFM images.*\
+*Figure 5. 2012 class maps on the HISTARFM images.*\
 *HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
 ![](03.outputs/PNG/histarfm_2012_entropy_maps.png)
 
-*Figure 8. Entropy of the 2012 class maps.*\
+*Figure 6. Entropy of the 2012 class maps.*\
 *Entropy, 0 when all 500 trees agreed and 1.39 for an even split among four classes.*
+
+*Table 6. Random forest accuracy by input set, each area left out in turn.*\
+*OA, overall accuracy; CI, confidence interval; κ, Cohen's kappa; FV, flooded vegetation; PA, producer's accuracy; UA, user's accuracy; RMSE, root mean square error of the class probabilities.*
+
+| Input set | Inputs | OA (%) | 95% CI | κ | FV PA (%) | FV UA (%) | RMSE | RMSE ratio | Theil's U bias |
+| :--- | ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bands + indices + fractions | 11 | 98.0 | [94.4 ± 99.6] | 0.97 | 100.0 | 97.6 | 0.130 | 1.490 | 0.014 |
+| Bands + fractions | 8 | 98.0 | [94.4 ± 99.6] | 0.97 | 97.6 | 97.6 | 0.140 | 1.511 | 0.013 |
+| Bands + indices | 9 | 96.7 | [92.5 ± 98.9] | 0.96 | 100.0 | 93.2 | 0.132 | 1.692 | 0.019 |
+| Bands | 6 | 94.8 | [90.0 ± 97.7] | 0.93 | 95.1 | 97.5 | 0.154 | 1.609 | 0.012 |
+| Indices + fractions | 5 | 93.5 | [88.3 ± 96.8] | 0.91 | 97.6 | 90.9 | 0.168 | 1.188 | 0.008 |
+| Indices | 3 | 91.5 | [85.9 ± 95.4] | 0.89 | 97.6 | 90.9 | 0.175 | 1.281 | 0.008 |
+| Fractions | 2 | 70.6 | [62.7 ± 77.7] | 0.61 | 92.7 | 79.2 | 0.320 | 1.098 | 0.007 |
+| MNDWI alone | 1 | 68.0 | [60.0 ± 75.3] | 0.57 | 82.9 | 75.6 | 0.352 | 1.101 | 0.008 |
+
+*Table 7. Correlation among the water indices, 1984 to 2024.*\
+*r, Pearson correlation of basin-mean annual values.*
+
+|  | NDWI | MNDWI | AWEIsh | WRI | NDPI |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| NDWI | 1.00 | 0.42 | 0.74 | 0.71 | -0.42 |
+| MNDWI | 0.42 | 1.00 | 0.55 | 0.82 | -1.00 |
+| AWEIsh | 0.74 | 0.55 | 1.00 | 0.64 | -0.55 |
+| WRI | 0.71 | 0.82 | 0.64 | 1.00 | -0.82 |
+| NDPI | -0.42 | -1.00 | -0.55 | -0.82 | 1.00 |
+
+![](03.outputs/PNG/record-figure.png)
+
+*Figure 7. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
+*Band, 95% credible interval.*
+
+![](03.outputs/PNG/record-year-lines.png)
+
+*Figure 8. Lake Chilwa open water through each year, 1984 to 2025.*
