@@ -17,7 +17,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *Table 1. Temporal coverage of each data stream.*\
 *MODIS, Moderate Resolution Imaging Spectroradiometer.*
 
-| Data stream | Coverage | Gaps |
+| <img align="left" width="291" height="1" src="03.outputs/PNG/readme-table-width.png">Data stream | <img align="left" width="1142" height="1" src="03.outputs/PNG/readme-table-width.png">Coverage | <img align="left" width="967" height="1" src="03.outputs/PNG/readme-table-width.png">Gaps |
 |--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; water index time series from all five, annual geomedians from Landsat 5, 7, 8, and 9 | Landsat 7 alone in 2012; no geomedian for 1988, and 1985, 1987, and 1992 incomplete |
 | MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps; January to September 2012 in HISTARFM | 500 m grid cannot resolve the vegetated class |
@@ -31,7 +31,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *Table 2. Water indices computed from Landsat.*\
 *NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
 
-| Index | Formula | Source |
+| <img align="left" width="178" height="1" src="03.outputs/PNG/readme-table-width.png">Index | <img align="left" width="1630" height="1" src="03.outputs/PNG/readme-table-width.png">Formula | <img align="left" width="593" height="1" src="03.outputs/PNG/readme-table-width.png">Source |
 |:-------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------|
 | NDWI | (Green - NIR) / (Green + NIR) | McFeeters (1996) |
 | MNDWI | (Green - SWIR1) / (Green + SWIR1) | Xu (2006) |
@@ -44,7 +44,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *Table 3. Validation of each fitted step.*\
 *RMSE, root mean square error; cross-v., cross-validation; MODIS, Moderate Resolution Imaging Spectroradiometer; HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
-| Step | Test | n | Unit | RMSE cross-v. | RMSE full model | RMSE ratio | Theil's U bias |
+| <img align="left" width="394" height="1" src="03.outputs/PNG/readme-table-width.png">Step | <img align="left" width="771" height="1" src="03.outputs/PNG/readme-table-width.png">Test | <img align="left" width="154" height="1" src="03.outputs/PNG/readme-table-width.png">n | <img align="left" width="189" height="1" src="03.outputs/PNG/readme-table-width.png">Unit | <img align="left" width="223" height="1" src="03.outputs/PNG/readme-table-width.png">RMSE cross-v. | <img align="left" width="257" height="1" src="03.outputs/PNG/readme-table-width.png">RMSE full model | <img align="left" width="171" height="1" src="03.outputs/PNG/readme-table-width.png">RMSE ratio | <img align="left" width="240" height="1" src="03.outputs/PNG/readme-table-width.png">Theil's U bias |
 |:-------------------|:----------------------------------|-----:|:------------|------:|------:|------:|------:|
 | HISTARFM | Monthly Landsat view withheld | 7,914,986 | reflectance | 0.0215 |  |  | 0.005 |
 | Harmonic MNDWI fit | Whole date withheld | 3,051,669 | MNDWI | 0.0996 | 0.0853 | 1.167 | 0.000 |
@@ -58,7 +58,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *Table 4. 2012 class map areas.*\
 *Share, flooded vegetation as a percentage of open water and flooded vegetation together.*
 
-| Date | Open water (km²) | Flooded vegetation (km²) | Share (%) |
+| <img align="left" width="472" height="1" src="03.outputs/PNG/readme-table-width.png">Date | <img align="left" width="630" height="1" src="03.outputs/PNG/readme-table-width.png">Open water (km²) | <img align="left" width="944" height="1" src="03.outputs/PNG/readme-table-width.png">Flooded vegetation (km²) | <img align="left" width="354" height="1" src="03.outputs/PNG/readme-table-width.png">Share (%) |
 |:----------------|------:|------:|------:|
 | 20 February | 1,067 | 574 | 35 |
 | 22 February | 1,069 | 570 | 35 |
@@ -75,7 +75,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *Table 5. Confusion matrices of the random forest at the 291 training points.*\
 *Rows, reference class; columns, mapped class; PA, producer's accuracy; UA, user's accuracy.*
 
-| Test fold | Reference | Open water | Flooded vegetation | Dry vegetation | Bare soil | PA (%) |
+| <img align="left" width="257" height="1" src="03.outputs/PNG/readme-table-width.png">Test fold | <img align="left" width="514" height="1" src="03.outputs/PNG/readme-table-width.png">Reference | <img align="left" width="286" height="1" src="03.outputs/PNG/readme-table-width.png">Open water | <img align="left" width="514" height="1" src="03.outputs/PNG/readme-table-width.png">Flooded vegetation | <img align="left" width="400" height="1" src="03.outputs/PNG/readme-table-width.png">Dry vegetation | <img align="left" width="257" height="1" src="03.outputs/PNG/readme-table-width.png">Bare soil | <img align="left" width="171" height="1" src="03.outputs/PNG/readme-table-width.png">PA (%) |
 |:----------------------|:---------------------------------------|--------------:|-----------------------:|-----------------------:|-------------:|-------------:|
 | Each area | Open water | 82 | 2 | 1 | 0 | 96.5 |
 |  | Flooded vegetation | 3 | 75 | 0 | 1 | 94.9 |
@@ -96,7 +96,7 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *Table 6. Yearly inundated area of the lake zone from spectral mixture analysis and four water indices, 1984 to 2025.*\
 *Threshold, index value above which a pixel was read as water; OW and FV points, share of the open water and flooded vegetation training points read as water; 16-day record, annual mean of the water index time series; Share, percentage of mixture total inundated area; r, Pearson correlation with mixture open water over 38 years; NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; \* *p* ≤ 0.05, \*\* *p* ≤ 0.01, \*\*\* *p* ≤ 0.001, \*\*\*\* *p* ≤ 0.0001.*
 
-| Record | Threshold | OW points (%) | FV points (%) | Mean (km²) | SD (km²) | Lowest (km²) | Highest (km²) | Share (%) | *r* |
+| <img align="left" width="524" height="1" src="03.outputs/PNG/readme-table-width.png">Record | <img align="left" width="182" height="1" src="03.outputs/PNG/readme-table-width.png">Threshold | <img align="left" width="262" height="1" src="03.outputs/PNG/readme-table-width.png">OW points (%) | <img align="left" width="262" height="1" src="03.outputs/PNG/readme-table-width.png">FV points (%) | <img align="left" width="202" height="1" src="03.outputs/PNG/readme-table-width.png">Mean (km²) | <img align="left" width="161" height="1" src="03.outputs/PNG/readme-table-width.png">SD (km²) | <img align="left" width="242" height="1" src="03.outputs/PNG/readme-table-width.png">Lowest (km²) | <img align="left" width="262" height="1" src="03.outputs/PNG/readme-table-width.png">Highest (km²) | <img align="left" width="182" height="1" src="03.outputs/PNG/readme-table-width.png">Share (%) | <img align="left" width="121" height="1" src="03.outputs/PNG/readme-table-width.png">*r* |
 |:---------------------------|------:|------:|------:|------:|------:|:-------------|:-------------|------:|------:|
 | Mixture open water |  |  |  | 1,247 | 234 | 769 (2018) | 1,916 (2023) | 82 |  |
 | Mixture flooded vegetation |  |  |  | 280 | 152 | 27 (2024) | 667 (1986) | 18 | -0.197 |
