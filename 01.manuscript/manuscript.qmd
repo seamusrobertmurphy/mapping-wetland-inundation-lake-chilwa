@@ -4449,8 +4449,6 @@ Allison, E. H., & Mvula, P. M. (2002). *Fishing livelihoods and fisheries manage
 
 Amani, M., Brisco, B., Afshar, M., Mirmazloumi, S. M., Mahdavi, S., Mirzadeh, S. M. J., Huang, W., & Granger, J. (2019). A generalized supervised classification scheme to produce provincial wetland inventory maps: An application of Google Earth Engine for big geo data processing. *Big Earth Data*, *3*(4), 378-394.
 
-Amoakoh, A. O., Aplin, P., Awuah, K. T., Delgado-Fernandez, I., Moses, C., Alonso, C. P., Kankam, S., & Mensah, J. C. (2021). Testing the Contribution of Multi-Source Remote Sensing Features for Random Forest Classification of the Greater Amanzule Tropical Peatland. *Sensors*, *21*(10), 3399.
-
 Balmford, A., Bennun, L., ten Brink, B., Cooper, D., Côté, I. M., Crane, P., Dobson, A., Dudley, N., Dutton, I., Green, R. E., Gregory, R. D., Harrison, J., Kennedy, E. T., Kremen, C., Leader-Williams, N., Lovejoy, T. E., Mace, G., May, R., Mayaux, P., ... Walther, B. A. (2005). The Convention on Biological Diversity's 2010 Target. *Science*, *307*(5707), 212-213.
 
 Battaglia, M. J., & Bourgeau-Chavez, L. L. (2025). Evaluation of L- and S-Band Polarimetric Data for Monitoring Great Lakes Coastal Wetland Health in Preparation for NISAR. *Remote Sensing*, *17*(21), 3506.
@@ -4461,7 +4459,7 @@ Breiman, L. (2001). Random forests. *Machine Learning*, *45*(1), 5-32.
 
 Bruzzone, L., Roli, F., & Serpico, S. B. (1995). An extension of the Jeffreys-Matusita distance to multiclass cases for feature selection. *IEEE Transactions on Geoscience and Remote Sensing*, *33*(6), 1318-1321.
 
-Camara, G., Simoes, R., Souza, F., Carlos, F., Pelletier, C., Andrade, P. R., Ferreira, K., & Queiroz, G. (2024). *Satellite image time series analysis on Earth observation data cubes*. National Institute for Space Research (INPE). https://doi.org/10.5281/zenodo.13381515
+Camara, G., Simoes, R., Souza, F., Menino, F., Pelletier, C., Andrade, P. R., Ferreira, K., & Queiroz, G. (2024). *sits: Satellite image time series analysis on Earth observation data cubes* (Version 1.5.1). Zenodo. https://doi.org/10.5281/zenodo.13381515
 
 Chuma, G. B., Mushagalusa, G. N., & Schmitz, S. (2023). Mapping small inland wetlands in the South-Kivu province by integrating optical and SAR data with statistical models for accurate distribution assessment. *Scientific Reports*, *13*(1), 17626.
 
@@ -4501,7 +4499,7 @@ Halabisky, M., Moskal, L. M., Gillespie, A., & Hannam, M. (2016). Reconstructing
 
 Hardy, A., Ettritch, G., Cross, D. E., Bunting, P., Liywalii, F., Sakala, J., Silumesii, A., Singini, D., Smith, M., Willis, T., & Thomas, C. J. (2019). Automatic detection of open and vegetated water bodies using Sentinel 1 to map African malaria vector mosquito breeding habitats. *Remote Sensing*, *11*(5), 593.
 
-Hardy, A., Oakes, G., & Ettritch, G. (2020). Tropical Wetland (TropWet) Mapping Tool, the automatic detection of open and vegetated waterbodies in Google Earth Engine for tropical wetlands. *Remote Sensing*, *12*(7), 1182.
+Hardy, A., Oakes, G., & Ettritch, G. (2020). Tropical Wetland (TropWet) Mapping Tool: The automatic detection of open and vegetated waterbodies in Google Earth Engine for tropical wetlands. *Remote Sensing*, *12*(7), 1182.
 
 Hodbod, J., Tebbs, E., Chan, K., & Sharma, S. (2019). Integrating Participatory Methods and Remote Sensing to Enhance Understanding of Ecosystem Service Dynamics Across Scales. *Land*, *8*(9), 132.
 
@@ -4513,9 +4511,9 @@ Kalk, M., McLachlan, A. J., & Howard-Williams, C. (Eds.). (1979). *Lake Chilwa: 
 
 Kambombe, O., Ngongondo, C., Eneya, L., Monjerezi, M., & Boyce, C. (2021). Spatio-temporal analysis of droughts in the Lake Chilwa Basin, Malawi. *Theoretical and Applied Climatology*, *144*(3-4), 1219-1231.
 
-Kutser, T. (2012). The possibility of using the Landsat image archive for monitoring long time trends in coloured dissolved organic matter concentration in lake waters. *Remote Sensing of Environment*, *123*, 334-338.
-
 Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, *17*(3), 1217-1241.
+
+Kutser, T. (2012). The possibility of using the Landsat image archive for monitoring long time trends in coloured dissolved organic matter concentration in lake waters. *Remote Sensing of Environment*, *123*, 334-338.
 
 Lacaux, J. P., Tourre, Y. M., Vignolles, C., Ndione, J. A., & Lafaye, M. (2007). Classification of ponds from high-spatial resolution remote sensing: Application to Rift Valley Fever epidemics in Senegal. *Remote Sensing of Environment*, *106*(1), 66-74.
 
@@ -4541,7 +4539,7 @@ Matthews, M. W. (2011). A current review of empirical procedures of remote sensi
 
 McFeeters, S. K. (1996). The use of the normalized difference water index (NDWI) in the delineation of open water features. *International Journal of Remote Sensing*, *17*(7), 1425-1432.
 
-Messager, M. L., Lehner, B., Grill, G., Nedeva, I., & Schmitt, O. (2016). Estimating the volume and age of water stored in global lakes using a geo-statistical approach. *Nature Communications*, *7*, 13603. https://doi.org/10.1038/ncomms13603
+Messager, M. L., Lehner, B., Grill, G., Nedeva, I., & Schmitt, O. (2016). Estimating the volume and age of water stored in global lakes using a geo-statistical approach. *Nature Communications*, *7*(1), 13603. https://doi.org/10.1038/ncomms13603
 
 Mitchell, P. (2012). People and wetlands in Africa. In F. Menotti & A. O'Sullivan (Eds.), *The Oxford handbook of wetland archaeology*. Oxford University Press. https://doi.org/10.1093/oxfordhb/9780199573493.013.0008
 
@@ -4597,9 +4595,9 @@ Roger, J. C., Ray, J. P., & Vermote, E. F. (2020). *MODIS surface reflectance us
 
 Rousseeuw, P. J., & van Zomeren, B. C. (1990). Unmasking multivariate outliers and leverage points. *Journal of the American Statistical Association*, *85*(411), 633-639.
 
-Schlaffer, S., Chini, M., Dettmering, D., & Wagner, W. (2016). Mapping Wetlands in Zambia Using Seasonal Backscatter Signatures Derived from ENVISAT ASAR Time Series. *Remote Sensing*, *8*(5), 402.
-
 Santos, L. A., Ferreira, K. R., Camara, G., Picoli, M. C. A., & Simoes, R. E. (2021). Quality control and class noise reduction of satellite image time series. *ISPRS Journal of Photogrammetry and Remote Sensing*, *177*, 75-88. https://doi.org/10.1016/j.isprsjprs.2021.04.014
+
+Schlaffer, S., Chini, M., Dettmering, D., & Wagner, W. (2016). Mapping Wetlands in Zambia Using Seasonal Backscatter Signatures Derived from ENVISAT ASAR Time Series. *Remote Sensing*, *8*(5), 402.
 
 Sedano, F., Kempeneers, P., & Hurtt, G. (2014). A Kalman filter-based method to generate continuous time series of medium-resolution NDVI images. *Remote Sensing*, *6*(12), 12381-12408.
 
