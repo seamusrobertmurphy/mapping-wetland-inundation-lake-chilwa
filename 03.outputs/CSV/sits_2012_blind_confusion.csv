@@ -1,0 +1,12 @@
+label,mapped,points,area_proportion
+dry vegetation,dry vegetation,18,0.03335082041270418
+open water,open water,37,0.619369134849888
+flooded vegetation,flooded vegetation,19,0.09426632055489222
+flooded vegetation,dry vegetation,15,0.024996233291544944
+bare soil,bare soil,6,0.009160937076870075
+dry vegetation,flooded vegetation,6,0.0503309305370978
+dry vegetation,bare soil,16,0.02099628491752622
+flooded vegetation,bare soil,2,9.217570156326426e-4
+flooded vegetation,open water,10,0.12761406905695477
+open water,flooded vegetation,1,0.014472165937721805
+bare soil,dry vegetation,2,0.004521346349167326

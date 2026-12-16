@@ -6845,7 +6845,7 @@ R_{i} = \sum_{k=1}^{4} f_{k}\,R_{ik} + \varepsilon_{i},\\
 \end{gathered}
 $$ {#eq-unmix}
 
-where $R_{i}$ was the pixel's reflectance in band $i$, $R_{ik}$ that of endmember $k$, $f_{k}$ its share, and $\varepsilon_{i}$ the residual. Endmembers 1 to 4 were open water, flooded vegetation, dry vegetation, and bare soil. They were taken from a dry-season composite for each sensor era (Figure 3), and for 2012 from each date's training points. For 2012, the shares were solved in the sits package (Simoes et al., 2021) by non-negative least squares and divided by their sum. This allowed each pixel to be evenly brighter or darker than the endmembers (Drumetz et al., 2016).
+where $R_{i}$ was the pixel's reflectance in band $i$, $R_{ik}$ that of endmember $k$, $f_{k}$ its share, and $\varepsilon_{i}$ the residual. Endmembers 1 to 4 were open water, flooded vegetation, dry vegetation, and bare soil. They were taken from a dry-season composite for each sensor era (Figure 3), and for 2012 from each date's training points. For 2012, the shares were solved in the sits package (Simoes et al., 2021; Camara et al., 2024) by non-negative least squares and divided by their sum. This allowed each pixel to be evenly brighter or darker than the endmembers (Drumetz et al., 2016).
 
 The yearly record was built as in Halabisky et al. (2016). Every clear Landsat scene from 1984 to 2024 was unmixed, and a harmonic model with annual and half-yearly terms was fitted through each pixel's open-water and flooded-vegetation shares. Its window widened by up to six years either side until the fit covered 95% of the basin. Fitted shares were read at 24 dates a year and summed over the basin.
 
@@ -6876,7 +6876,7 @@ H(\mathbf{x}) = -\frac{1}{\ln 4}\sum_{c=1}^{4} p_{c}(\mathbf{x})\,\ln p_{c}(\mat
 \end{gathered}
 $$ {#eq-rf}
 
-where $\mathbf{x}$ held the six bands, $R_{1}$ to $R_{6}$, the indices MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$, and the shares $f_{1}$ and $f_{2}$. The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees $h_{b}$ voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held. The mapped class was the most probable. The entropy $H(\mathbf{x})$ measured each pixel's uncertainty and was mapped in sits, at 0 when every tree agreed, 0.5 at an even split between two classes, and 1 among four.
+where $\mathbf{x}$ held the six bands, $R_{1}$ to $R_{6}$, the indices MNDWI, WRI, and AWEIsh, $S_{1}$ to $S_{3}$, and the shares $f_{1}$ and $f_{2}$, after Feng et al. (2015). The probability $p_{c}(\mathbf{x})$ of class $c$ was the share of the 500 trees $h_{b}$ voting for it, and $\mathbb{1}[\cdot]$ was 1 when its condition held. The mapped class was the most probable. The entropy $H(\mathbf{x})$ measured each pixel's uncertainty and was mapped in sits, at 0 when every tree agreed, 0.5 at an even split between two classes, and 1 among four.
 
 The random forest grew 500 trees. The number of inputs tried at each split was tuned from 1 to 11 by cross-validation within each training set. Each of its remaining areas or dates was held out in turn. Ties went to the value nearest 3, the default for 11 inputs.
 
@@ -9335,18 +9335,28 @@ endmembers <- function(tr, d) {
     tibble::tibble(TYPE = types[[k]], !!!lapply(v, stats::median))
   }))
 }
-# The 153 training points, each read from the Landsat 7 composite of its own date
+# The training points, each read from the Landsat 7 composite of its own date.
+# They are the 153 points of participatory mapping and the hard candidates of
+# chunk chilwa-candidates-hard, labelled on the 15 m images without the model's
+# class. A hard candidate deleted from its labelling layer lay at a site never
+# visited and is left out, as is any point whose composite has no pixel there.
 if (!file.exists("03.outputs/sits_2012_samples.rds")) {
   pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp")
   area <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_spectra.csv", show_col_types = FALSE)
-  p <- tibble::tibble(id = pts$id, longitude = terra::geom(pts)[, "x"], latitude = terra::geom(pts)[, "y"],
-                      label = pts$class, date = as.character(pts$date), start_date = as.Date(date), end_date = start_date)
+  hard <- sf::st_read("03.outputs/SHP/training_points_chilwa_2012_candidates_hard.gpkg", quiet = TRUE)
+  p <- dplyr::bind_rows(
+    tibble::tibble(id = pts$id, area = area$area[match(pts$id, area$id)], source = "participatory",
+                   longitude = terra::geom(pts)[, "x"], latitude = terra::geom(pts)[, "y"], label = pts$class, date = as.character(pts$date)),
+    # Hard ids A1-601 onwards become 1601 onwards, the numbering of the participatory points
+    tibble::tibble(id = hard$area * 1000L + as.integer(sub(".*-", "", hard$id)), area = hard$area, source = "hard",
+                   longitude = sf::st_coordinates(hard)[, 1], latitude = sf::st_coordinates(hard)[, 2], label = hard$label, date = as.character(hard$date))) |>
+    dplyr::mutate(start_date = as.Date(date), end_date = start_date)
   samples <- dplyr::bind_rows(lapply(dates, function(d) {
     x <- sits_get_data(date_cube("landsat7", d), samples = p[p$date == d, ], progress = FALSE)
     i <- match(paste(round(x$longitude, 6), round(x$latitude, 6)), paste(round(p$longitude, 6), round(p$latitude, 6)))
-    dplyr::mutate(x, id = p$id[i], date = d)
+    dplyr::mutate(x, id = p$id[i], date = d, area = p$area[i], source = p$source[i])
   }))
-  samples$area <- area$area[match(samples$id, area$id)]
+  samples <- samples[!vapply(samples$time_series, function(t) anyNA(t[1, bands]), TRUE), ]
   samples$block <- ifelse(samples$area %in% 5:6, "north", as.character(samples$area))
   saveRDS(samples, "03.outputs/sits_2012_samples.rds")
 }
@@ -9357,7 +9367,7 @@ samples <- readRDS("03.outputs/sits_2012_samples.rds")
 #| echo: false
 #| eval: true
 #| output: false
-# Accuracy of the sits random forest at the 153 training points, by cross-validation
+# Accuracy of the sits random forest at the training points, by cross-validation
 # that holds out each area block and each image date in turn. Endmembers, and so the
 # mixture shares, come from the training points of each fold alone. The number of
 # inputs tried at each split is tuned by an inner cross-validation of each training
@@ -9408,7 +9418,7 @@ if (!file.exists("03.outputs/CSV/sits_2012_accuracy_summary.csv")) {
   pred <- dplyr::bind_rows(run("held-out area", "block"), run("held-out date", "date"))
   readr::write_csv(pred, "03.outputs/CSV/sits_2012_accuracy_predictions.csv")
   summarise_cv(pred) |> readr::write_csv("03.outputs/CSV/sits_2012_accuracy_summary.csv")
-  # The random forest of the maps is tuned the same way, over the area blocks of all 153 points
+  # The random forest of the maps is tuned the same way, over the area blocks of all the training points
   readr::write_csv(inner(s, "block"), "03.outputs/CSV/sits_2012_tuning_all_points.csv")
 }
 ```
@@ -9417,7 +9427,7 @@ if (!file.exists("03.outputs/CSV/sits_2012_accuracy_summary.csv")) {
 #| echo: false
 #| eval: true
 #| output: false
-# The random forest on all 153 points maps the HISTARFM month of each image date,
+# The random forest on all the training points maps the HISTARFM month of each image date,
 # with that date's endmembers, and sits_uncertainty maps the entropy of its class
 # probabilities, divided by ln 4 so it runs from 0 to 1.
 if (!file.exists("03.outputs/CSV/sits_2012_class_areas.csv")) {
@@ -14822,11 +14832,11 @@ if __name__ == "__main__":
 
 ## Results
 
-The results were presented in workflow sequence, beginning with the validation metrics of the time-series image fusion. Calibration of the spectral mixture analysis and random forest models followed, and their performance was evaluated by cross-validation and against water indices. Fishers' accounts from the 2011 to 2014 fieldwork were reported beside the results they concerned.
+The results were presented in workflow sequence, with the validation of the time-series image fusion first and the calibration and validation of the classification second. For the six 2012 image dates, a random forest in sits (Camara et al., 2024) used the open-water and flooded-vegetation shares from spectral mixture analysis as inputs, beside the bands and water indices (Feng et al., 2015). For 1984 to 2024, the shares alone produced the yearly record, and both outputs were compared with water index methods. Fishers' accounts from the 2011 to 2014 fieldwork were reported beside the results they concerned.
 
 ### 3.1 Time-Series Image Fusion
 
-For February, April, May, and September 2012, HISTARFM predicted each month's withheld Landsat 7 view with an RMSE of 0.0215 and a Theil's U bias of 0.005 (Table 3). By band and month, the RMSE in reflectance ranged from 0.0079 for blue in September to 0.0530 for near infrared in February (Table 4). In every band and month, the RMSE exceeded the standard deviation that HISTARFM predicted, by a factor of 1.07 to 2.87, and most in February. The harmonic model that outlined the lake predicted three withheld dates with an RMSE of 0.0996 in MNDWI, against 0.0853 on the dates it was fitted to. That RMSE ratio of 1.167 exceeded the 1.1 threshold for overfitting.
+HISTARFM was validated against the Landsat 7 observations withheld in turn from February, April, May, and September 2012. Over all bands and months, its RMSE of 0.0215 in reflectance was 23.5% of the mean observed reflectance, and its Theil's U bias was 0.005 (Table 3). This relative RMSE ranged from 11.5% for green in September to 52.3% for the second shortwave infrared band in February (Table 4). It was highest in February in every band, the month with the fewest validated pixels. In every band and month, the RMSE was 1.07 to 2.87 times the standard deviation that HISTARFM estimated, so HISTARFM underestimated its uncertainty.
 
 ```{r validation-summary}
 #| eval: true
@@ -14880,6 +14890,49 @@ if (!file.exists(val_file)) {
 }
 ```
 
+```{r histarfm-relative-rmse}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: false
+#| message: false
+
+# Relative RMSE of the HISTARFM test. The RMSE of sheet holdout of
+# histarfm_2012.xlsx, written by chunk chilwa-histarfm, is divided by the mean
+# reflectance of the withheld Landsat 7 view over the same pixels. That view is
+# band z<month>_<band> of the Earth Engine asset chunk chilwa-histarfm exported.
+# A pixel was tested where the view and a prior estimate both existed, the prior
+# coming from the 2002 to 2011 Landsat median or from downscaled MODIS. The
+# pixel count of every band and month must equal the count the test recorded.
+# Landsat 7 ETM+ Collection 2 Level-2 surface reflectance
+# https://doi.org/10.5066/P9C7I13B ; no inputs manifest row exists for it
+rel_file <- here::here("03.outputs", "CSV", "histarfm_2012_relative_rmse.csv")
+if (!file.exists(rel_file)) {
+  ee <- rgee::ee
+  bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
+  hold <- openxlsx::read.xlsx(here::here("03.outputs", "TABLES", "histarfm_2012.xlsx"), "holdout")
+  region <- ee$Geometry$Rectangle(as.list(unname(as.vector(box)[c(1, 3, 2, 4)])), "EPSG:32736", FALSE)
+  inp <- ee$Image("projects/manuscripts-december/assets/chilwa/histarfm_inputs_2012")
+  means <- dplyr::bind_rows(lapply(unique(hold$month), function(mo) {
+    k <- match(mo, month.name)
+    img <- ee$Image$cat(lapply(bands, function(b) {
+      modis <- inp$select(paste0("a_", b))$mask()$And(inp$select(paste0("b_", b))$mask())$And(inp$select(paste0("p_", b))$mask())$And(inp$select(sprintf("u%d_%s", k, b))$mask())
+      inp$select(sprintf("z%d_%s", k, b))$updateMask(inp$select(sprintf("v%d_%s", k, b))$mask()$Or(modis))$rename(b)
+    }))
+    v <- img$reduceRegion(ee$Reducer$mean()$combine(ee$Reducer$count(), sharedInputs = TRUE), region, 30, maxPixels = 1e10, tileScale = 4)$getInfo()
+    data.frame(month = mo, band = bands, pixels_landsat = unlist(v[paste0(bands, "_count")]), mean_landsat = unlist(v[paste0(bands, "_mean")]))
+  }))
+  rel <- dplyr::left_join(hold, means, by = c("month", "band"))
+  stopifnot(nrow(rel) == nrow(hold), all(rel$pixels == rel$pixels_landsat))
+  pooled <- dplyr::summarise(rel, month = "All", band = "all", mean_landsat = sum(pixels * mean_landsat) / sum(pixels),
+                             rmse = sqrt(sum(pixels * rmse^2) / sum(pixels)), predicted_sd = sqrt(sum(pixels * predicted_sd^2) / sum(pixels)), pixels = sum(pixels))
+  dplyr::bind_rows(dplyr::select(rel, month, band, pixels, mean_landsat, rmse, predicted_sd), pooled) |>
+    dplyr::mutate(relative_rmse_pct = 100 * rmse / mean_landsat, relative_predicted_sd_pct = 100 * predicted_sd / mean_landsat,
+                  rmse_over_predicted_sd = rmse / predicted_sd) |>
+    readr::write_csv(rel_file)
+}
+```
+
 ::: {.landscape}
 
 *Table 3. Held-out validation of each fitted step.*\
@@ -14898,17 +14951,17 @@ if (!file.exists(val_file)) {
 
 :::
 
-*Table 4. HISTARFM error against withheld Landsat 7 views, 2012.*\
-*RMSE in reflectance, with the standard deviation HISTARFM predicted in parentheses; HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model; RMSE, root mean square error; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
+*Table 4. Relative RMSE of HISTARFM against withheld Landsat 7 views, 2012.*\
+*Relative RMSE (%), the RMSE as a percentage of the mean withheld reflectance, with the standard deviation HISTARFM estimated in parentheses on the same scale; HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model; RMSE, root mean square error; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
 
 | Band | February | April | May | September |
 |:----------------|----------------------:|----------------------:|----------------------:|----------------------:|
-| Blue | 0.0224 (0.0078) | 0.0121 (0.0063) | 0.0090 (0.0062) | 0.0079 (0.0074) |
-| Green | 0.0228 (0.0084) | 0.0137 (0.0071) | 0.0098 (0.0067) | 0.0089 (0.0075) |
-| Red | 0.0253 (0.0098) | 0.0158 (0.0093) | 0.0122 (0.0087) | 0.0120 (0.0083) |
-| NIR | 0.0530 (0.0209) | 0.0399 (0.0191) | 0.0232 (0.0186) | 0.0267 (0.0156) |
-| SWIR1 | 0.0414 (0.0170) | 0.0328 (0.0175) | 0.0231 (0.0170) | 0.0295 (0.0160) |
-| SWIR2 | 0.0326 (0.0130) | 0.0229 (0.0134) | 0.0177 (0.0132) | 0.0215 (0.0119) |
+| Blue | 37.8 (13.2) | 27.0 (14.0) | 21.0 (14.7) | 12.3 (11.5) |
+| Green | 29.4 (10.8) | 22.1 (11.5) | 16.5 (11.4) | 11.5 (9.8) |
+| Red | 34.5 (13.3) | 26.3 (15.5) | 19.5 (13.8) | 13.4 (9.3) |
+| NIR | 28.2 (11.1) | 21.8 (10.4) | 14.6 (11.7) | 19.5 (11.4) |
+| SWIR1 | 38.9 (16.0) | 31.7 (16.9) | 21.1 (15.5) | 20.7 (11.3) |
+| SWIR2 | 52.3 (20.8) | 39.8 (23.2) | 28.0 (20.9) | 19.1 (10.6) |
 | Pixels | 642,370 | 1,509,965 | 2,960,770 | 2,801,881 |
 
 ```{r record-write}
@@ -14935,7 +14988,7 @@ cat(sprintf("wrote %d steps to 03.outputs/CSV/chilwa_inundation_16day_manuscript
 
 At the 153 training points, the Jeffries-Matusita distance was 2.000 between open water and both land classes, and 1.922 between open water and flooded vegetation. The least separable pair was flooded and dry vegetation, at 1.757 \[1.693 ± 1.940\]. Tuning set the number of inputs tried at each split of the random forest to 2.
 
-With each area left out in turn, overall accuracy was 92.8% \[87.5 ± 96.4\] ($\kappa$ = 0.90; Table 5). With each date left out, it was 97.4% \[93.4 ± 99.3\] ($\kappa$ = 0.97). The RMSE ratio of the class probabilities was 1.390 with areas left out, above the 1.1 threshold, and 1.097 with dates left out, below it (Table 3). With areas left out, 11 of the 153 points were misclassified, 8 of them bare soil or dry vegetation points. Producer's accuracy was 97.5% for open water, 95.1% for flooded vegetation, 91.9% for dry vegetation, and 85.7% for bare soil. User's accuracy was 97.5% for open water, 88.6% for flooded vegetation, 91.9% for dry vegetation, and 93.8% for bare soil.
+With each area left out in turn, overall accuracy was 92.8% \[87.5 ± 96.4\] ($\kappa$ = 0.90; Table 5). With each date left out, it was 97.4% \[93.4 ± 99.3\] ($\kappa$ = 0.97). The RMSE ratio of the class probabilities was 1.390 with areas left out and 1.097 with dates left out (Table 3). With areas left out, 11 of the 153 points were misclassified, 8 of them bare soil or dry vegetation points. Producer's accuracy was 97.5% for open water, 95.1% for flooded vegetation, 91.9% for dry vegetation, and 85.7% for bare soil. User's accuracy was 97.5% for open water, 88.6% for flooded vegetation, 91.9% for dry vegetation, and 93.8% for bare soil.
 
 ::: {.landscape}
 
@@ -14962,7 +15015,7 @@ With each area left out in turn, overall accuracy was 92.8% \[87.5 ± 96.4\] ($\
 #| eval: true
 #| output: false
 # Jeffries-Matusita distance between each pair of classes on the six reflectance
-# bands of the 153 training points read by sits (Bruzzone et al., 1995), from 0
+# bands of the training points read by sits (Bruzzone et al., 1995), from 0
 # for identical to 2 for separable classes, with a 95% interval from 2,000
 # bootstrap resamples of the points of each class
 if (!file.exists("03.outputs/CSV/sits_2012_separability.csv")) {
@@ -15023,19 +15076,80 @@ if (!file.exists("03.outputs/CSV/sits_2012_vs_record.csv")) {
 #| echo: false
 #| eval: true
 #| output: false
-# The class maps of chunk sits-2012-maps read at the 153 training points, split by
+# The class maps of chunk sits-2012-maps read at the training points, split by
 # whether Landsat 7 viewed the point's pixel that month or HISTARFM filled it, as
 # recorded by chunk chilwa-histarfm. sits numbers the classes in alphabetical order.
 codes <- sort(cl)
 class_map <- function(d) terra::rast(list.files(file.path(sits_dir, "maps", d), "class_rf\\.tif$", full.names = TRUE))
+observed <- function(d) terra::classify(terra::rast(sprintf("03.outputs/TIF/histarfm_2012/m%s_observed.tif", substr(d, 6, 7))), cbind(-9999, NA))
 if (!file.exists("03.outputs/CSV/sits_2012_map_points.csv")) {
-  pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp")
   dplyr::bind_rows(lapply(dates, function(d) {
-    p <- terra::project(pts[as.character(pts$date) == d], "EPSG:32736")
-    obs <- terra::classify(terra::rast(sprintf("03.outputs/TIF/histarfm_2012/m%s_observed.tif", substr(d, 6, 7))), cbind(-9999, NA))
-    tibble::tibble(id = p$id, date = d, class = p$class, mapped = codes[terra::extract(class_map(d), p)[, 2]],
-                   pixel = ifelse(terra::extract(obs, p)[, 2] > 0, "observed", "filled"))
+    s <- samples[samples$date == d, ]
+    p <- terra::project(terra::vect(cbind(s$longitude, s$latitude), crs = "EPSG:4326"), "EPSG:32736")
+    tibble::tibble(id = s$id, date = d, source = s$source, class = s$label, mapped = codes[terra::extract(class_map(d), p)[, 2]],
+                   pixel = ifelse(terra::extract(observed(d), p)[, 2] > 0, "observed", "filled"))
   })) |> readr::write_csv("03.outputs/CSV/sits_2012_map_points.csv")
+}
+```
+
+```{r sits-2012-blind}
+#| echo: false
+#| eval: true
+#| output: false
+# The class maps of chunk sits-2012-maps checked at the blind points of chunk
+# chilwa-candidates-blind, labelled on the 15 m images without the model's class
+# and never used in training. A point deleted from the labelling layer lay at a
+# site never visited and is left out. The draw was stratified by image date and by
+# the class of the earlier HISTARFM maps, so each remaining point stands for its
+# stratum's area divided by the points left in that stratum. A stratum left with
+# no point passes its area to the strata of the same class on the other dates,
+# and a stratum left with one point adds no variance.
+# Accuracy follows the estimators for strata that differ from the map classes
+# (Stehman, 2014), with 95% intervals of 1.96 standard errors held within 0 and 1.
+if (!file.exists("03.outputs/CSV/sits_2012_blind_accuracy.csv")) {
+  g <- sf::st_read("03.outputs/SHP/training_points_chilwa_2012_candidates_blind.gpkg", quiet = TRUE)
+  st <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_blind_strata.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date))
+  drawn <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_candidates_blind.csv", show_col_types = FALSE) |> dplyr::left_join(dplyr::select(st, id, map_class), by = "id")
+  b <- dplyr::inner_join(dplyr::transmute(sf::st_drop_geometry(g), id, date = as.character(date), area, label), dplyr::select(st, id, map_class), by = "id")
+  xy <- terra::project(terra::vect(g[match(b$id, g$id), ]), "EPSG:32736")
+  b$mapped <- NA_character_; b$pixel <- NA_character_
+  for (d in dates) {
+    i <- which(b$date == d)
+    b$mapped[i] <- codes[terra::extract(class_map(d), xy[i])[, 2]]
+    b$pixel[i] <- ifelse(terra::extract(observed(d), xy[i])[, 2] > 0, "observed", "filled")
+  }
+  strata <- dplyr::distinct(st, date, map_class, stratum_km2) |>
+    dplyr::left_join(dplyr::count(b, date, map_class), by = c("date", "map_class")) |>
+    dplyr::mutate(n = dplyr::coalesce(n, 0L)) |>
+    dplyr::mutate(area_km2 = ifelse(n > 0, stratum_km2 * sum(stratum_km2) / sum(stratum_km2[n > 0]), 0), .by = map_class) |>
+    dplyr::mutate(w = area_km2 / sum(area_km2))
+  b <- dplyr::left_join(b, dplyr::select(strata, date, map_class, n, w), by = c("date", "map_class")) |> dplyr::mutate(weight = w / n)
+  # A ratio of two stratified means and its standard error (Stehman, 2014)
+  ratio <- function(y, x) {
+    s <- split(data.frame(y, x), paste(b$date, b$map_class)); W <- strata$w[match(names(s), paste(strata$date, strata$map_class))]
+    R <- sum(W * sapply(s, function(z) mean(z$y))) / sum(W * sapply(s, function(z) mean(z$x)))
+    v <- sum(W^2 * sapply(s, function(z) if (nrow(z) > 1) stats::var(z$y - R * z$x) else 0) / sapply(s, nrow)) / sum(W * sapply(s, function(z) mean(z$x)))^2
+    c(estimate = R, se = sqrt(v))
+  }
+  ok <- b$mapped == b$label
+  row <- function(measure, class, y, x) tibble::tibble(measure = measure, class = class, !!!as.list(ratio(y * 1, x * 1)), points = sum(x), correct = sum(y))
+  readr::write_csv(dplyr::select(b, id, date, area, map_class, label, mapped, pixel, weight), "03.outputs/CSV/sits_2012_blind_points.csv")
+  dplyr::bind_rows(
+    dplyr::full_join(dplyr::count(drawn, group = map_class, name = "drawn"), dplyr::count(b, group = map_class, name = "remaining"), by = "group") |> dplyr::mutate(by = "mapped class"),
+    dplyr::full_join(dplyr::count(drawn, group = as.character(area), name = "drawn"), dplyr::count(b, group = as.character(area), name = "remaining"), by = "group") |> dplyr::mutate(by = "area"),
+    dplyr::full_join(dplyr::count(drawn, group = as.character(date), name = "drawn"), dplyr::count(b, group = date, name = "remaining"), by = "group") |> dplyr::mutate(by = "image date")) |>
+    dplyr::mutate(remaining = dplyr::coalesce(remaining, 0L)) |> dplyr::select(by, group, drawn, remaining) |>
+    readr::write_csv("03.outputs/CSV/sits_2012_blind_counts.csv")
+  dplyr::summarise(b, points = dplyr::n(), area_proportion = sum(weight), .by = c(label, mapped)) |> readr::write_csv("03.outputs/CSV/sits_2012_blind_confusion.csv")
+  dplyr::bind_rows(
+    row("overall", "all", ok, rep(TRUE, nrow(b))),
+    row("overall, observed pixels", "all", ok & b$pixel == "observed", b$pixel == "observed"),
+    row("overall, filled pixels", "all", ok & b$pixel == "filled", b$pixel == "filled"),
+    dplyr::bind_rows(lapply(cl, function(k) dplyr::bind_rows(
+      row("user", k, ok & b$mapped == k, b$mapped == k),
+      row("producer", k, ok & b$label == k, b$label == k))))) |>
+    dplyr::mutate(ci_low = pmax(estimate - 1.96 * se, 0), ci_high = pmin(estimate + 1.96 * se, 1)) |>
+    readr::write_csv("03.outputs/CSV/sits_2012_blind_accuracy.csv")
 }
 ```
 
@@ -15243,7 +15357,7 @@ An MNDWI threshold of zero classified all 40 open water points as water but only
 #| output: false
 #| warning: false
 #| message: false
-# Share of the 153 training points of each class that a water index threshold
+# Share of the training points of each class that a water index threshold
 # of zero reads as water, with Fisher's exact test of open water against
 # flooded vegetation. The MNDWI of each point is read by sits in chunk sits-2012-cube.
 if (!file.exists("03.outputs/CSV/sits_2012_index_threshold.csv")) {
@@ -15611,6 +15725,8 @@ Blair, P., & Buytaert, W. (2016). Socio-hydrological modelling: a review asking 
 Breiman, L. (2001). Random forests. *Machine Learning*, *45*(1), 5-32.
 
 Bruzzone, L., Roli, F., & Serpico, S. B. (1995). An extension of the Jeffreys-Matusita distance to multiclass cases for feature selection. *IEEE Transactions on Geoscience and Remote Sensing*, *33*(6), 1318-1321.
+
+Camara, G., Simoes, R., Souza, F., Carlos, F., Pelletier, C., Andrade, P. R., Ferreira, K., & Queiroz, G. (2024). *Satellite image time series analysis on Earth observation data cubes*. National Institute for Space Research (INPE). https://doi.org/10.5281/zenodo.13381515
 
 Chuma, G. B., Mushagalusa, G. N., & Schmitz, S. (2023). Mapping small inland wetlands in the South-Kivu province by integrating optical and SAR data with statistical models for accurate distribution assessment. *Scientific Reports*, *13*(1), 17626.
 

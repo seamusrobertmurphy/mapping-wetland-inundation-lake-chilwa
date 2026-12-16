@@ -1,0 +1,17 @@
+by,group,drawn,remaining
+mapped class,bare soil,50,32
+mapped class,dry vegetation,50,32
+mapped class,flooded vegetation,50,22
+mapped class,open water,50,46
+area,1,24,23
+area,2,31,26
+area,3,16,16
+area,4,21,21
+area,5,99,39
+area,6,9,7
+image date,2012-02-20,36,28
+image date,2012-02-22,36,24
+image date,2012-03-29,32,21
+image date,2012-04-19,32,19
+image date,2012-05-20,32,22
+image date,2012-09-26,32,18
