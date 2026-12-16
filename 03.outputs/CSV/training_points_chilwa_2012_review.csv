@@ -1,12 +1,23 @@
 id,source,action,new_label,time
+1039,participatory,relabel,flooded vegetation,2026-12-15T23:50:51-0700
+1040,participatory,relabel,flooded vegetation,2026-12-15T23:50:46-0700
+1101,participatory,relabel,flooded vegetation,2026-12-15T23:50:49-0700
+1206,participatory,drop,,2026-12-15T23:50:35-0700
+1603,hard,drop,,2026-12-15T23:48:59-0700
+1608,hard,drop,,2026-12-15T23:50:54-0700
 1609,hard,drop,,2026-12-15T22:54:47-0700
 1611,hard,drop,,2026-12-15T22:55:09-0700
 1614,hard,relabel,bare soil,2026-12-15T22:59:18-0700
 2603,hard,drop,,2026-12-15T22:55:53-0700
+2605,hard,relabel,flooded vegetation,2026-12-15T23:51:05-0700
 3029,participatory,relabel,open water,2026-12-15T22:58:46-0700
 3605,hard,drop,,2026-12-15T23:16:53-0700
+4034,participatory,drop,,2026-12-15T23:51:38-0700
+4036,participatory,drop,,2026-12-15T23:50:27-0700
+4037,participatory,drop,,2026-12-15T23:50:19-0700
+4601,hard,drop,,2026-12-15T23:51:30-0700
 4603,hard,relabel,dry vegetation,2026-12-15T22:58:35-0700
-4620,hard,relabel,bare soil,2026-12-15T22:58:41-0700
+4620,hard,drop,,2026-12-15T23:49:24-0700
 5033,participatory,relabel,dry vegetation,2026-12-15T23:26:10-0700
 5036,participatory,relabel,dry vegetation,2026-12-15T23:25:58-0700
 5042,participatory,drop,,2026-12-15T23:27:13-0700
@@ -15,6 +26,7 @@ id,source,action,new_label,time
 5620,hard,drop,,2026-12-15T23:16:30-0700
 5624,hard,drop,,2026-12-15T23:25:31-0700
 5625,hard,drop,,2026-12-15T23:27:02-0700
+6603,hard,relabel,flooded vegetation,2026-12-15T23:50:13-0700
 6604,hard,relabel,dry vegetation,2026-12-15T23:17:02-0700
 6606,hard,drop,,2026-12-15T22:55:58-0700
 6607,hard,drop,,2026-12-15T22:58:51-0700
