@@ -7,10 +7,14 @@ id,source,action,new_label,time
 3605,hard,drop,,2026-12-15T23:16:53-0700
 4603,hard,relabel,dry vegetation,2026-12-15T22:58:35-0700
 4620,hard,relabel,bare soil,2026-12-15T22:58:41-0700
+5033,participatory,relabel,dry vegetation,2026-12-15T23:26:10-0700
+5036,participatory,relabel,dry vegetation,2026-12-15T23:25:58-0700
 5042,participatory,drop,,2026-12-15T22:58:54-0700
 5610,hard,relabel,bare soil,2026-12-15T22:59:08-0700
+5617,hard,relabel,flooded vegetation,2026-12-15T23:25:24-0700
 5620,hard,drop,,2026-12-15T23:16:30-0700
-5625,hard,drop,,2026-12-15T23:16:17-0700
+5624,hard,drop,,2026-12-15T23:25:31-0700
+5625,hard,drop,,2026-12-15T23:26:23-0700
 6604,hard,relabel,dry vegetation,2026-12-15T23:17:02-0700
 6606,hard,drop,,2026-12-15T22:55:58-0700
 6607,hard,drop,,2026-12-15T22:58:51-0700
