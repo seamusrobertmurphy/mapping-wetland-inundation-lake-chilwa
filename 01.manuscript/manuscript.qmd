@@ -169,59 +169,41 @@ rgee::ee_Initialize(user = "seamusrobertmurphy", drive = TRUE, project = "manusc
 #| eval: true
 #| include: false
 
-easypackages::packages(
-  "bslib",
-  "cols4all", "covr", "cowplot",
-  "dendextend", "digest","DiagrammeR","dtwclust", "downlit",
-  "e1071", "exactextractr","elevatr", "exifr",
-  "FNN", "future", "forestdata",
-  "gdalcubes", "gdalUtilities", "geojsonsf", "geos", "ggplot2", "ggstats",
-  "ggspatial", "ggmap", "ggplotify", "ggpubr", "ggrepel", "giscoR",
-  "hdf5r", "here", "httr", "httr2", "htmltools",
-  "jsonlite",
-  "kable", "kableExtrra", "kohonen",
-  "leaflet.providers", "leafem", "libgeos","luz","lwgeom", "leaflet", "leafgl",
-  "mapedit", "mapview", "maptiles", "methods", "mgcv",
-  "ncdf4", "nnet",
-  "openxlsx", "parallel", "plotly",
-  "randomForest", "rasterVis", "raster", "Rcpp", "RcppArmadillo",
-  "RcppCensSpatial","rayshader", "RcppEigen", "RcppParallel",
-  "RColorBrewer", "reactable", "reticulate", "rgee", "rgl", 
-  "rnaturalearth", "rsconnect","RStoolbox", "rts",
-  "s2", "sf", "scales", "sits","spdep", "stars", "stringr","supercells",
-  "terra", "testthat", "tidyverse", "tidyterra","tools",
-  "tmap", "tmaptools", "terrainr",
-  "xgboost",
-  prompt = F)
+easypackages::packages("bslib", "cols4all", "covr", "cowplot", "dendextend", "digest","DiagrammeR","dtwclust", "downlit",
+  "e1071", "exactextractr","elevatr", "exifr", "FNN", "future", "forestdata", "gdalcubes", "gdalUtilities", "geojsonsf", "geos", "ggplot2", "ggstats",
+  "ggspatial", "ggmap", "ggplotify", "ggpubr", "ggrepel", "giscoR", "hdf5r", "here", "httr", "httr2", "htmltools", "jsonlite",
+  "kable", "kableExtrra", "kohonen", "leaflet.providers", "leafem", "libgeos","luz","lwgeom", "leaflet", "leafgl",
+  "mapedit", "mapview", "maptiles", "methods", "mgcv", "ncdf4", "nnet", "openxlsx", "parallel", "plotly",
+  "randomForest", "rasterVis", "raster", "Rcpp", "RcppArmadillo", "RcppCensSpatial","rayshader", "RcppEigen", "RcppParallel",
+  "RColorBrewer", "reactable", "reticulate", "rgee", "rgl", "rnaturalearth", "rsconnect","RStoolbox", "rts",
+  "s2", "sf", "scales", "sits","spdep", "stars", "stringr","supercells", "terra", "testthat", "tidyverse", "tidyterra","tools",
+  "tmap", "tmaptools", "terrainr", "xgboost", prompt = F)
 
 # Disable spherical geometry
 sf::sf_use_s2(use_s2 = FALSE)
+
 # Lift R's elapsed-time guard so long Earth Engine calls finish.
 setTimeLimit(cpu = Inf, elapsed = Inf)
 
 # Assign working directory to current location
 knitr::opts_knit$set(root.dir = here::here())
-options(repos = c(CRAN = "https://cloud.r-project.org"),
-        htmltools.dir.version = FALSE,
-        htmltools.preserve.raw = FALSE)
+options(repos = c(CRAN = "https://cloud.r-project.org"), htmltools.dir.version = FALSE, htmltools.preserve.raw = FALSE)
 
 # Configure code formatting
-knitr::opts_chunk$set(
-  echo = FALSE, message = FALSE, warning = FALSE,
-  error = TRUE, comment = NA,   # one cell error cannot abort the whole render
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, error = TRUE, comment = NA, # one cell error cannot abort the whole render
   tidy.opts = list(width.cutoff = 60))
 
 # --- The analysis stack ----------------------------------------------------
 # Loaded here so every later cell can assume them. The inundation record in
 # Section 2.3 is built from these alone and needs no Earth Engine session.
 suppressPackageStartupMessages({
-  library(dplyr)      # data manipulation
-  library(tidyr)      # reshaping, pivot_wider and drop_na
-  library(readr)      # read_csv without type guessing surprises
-  library(purrr)      # map_dbl over the smoother's time steps
-  library(tibble)     # tibbles for every table
-  library(ggplot2)    # the record's figure
-  library(here)       # paths that hold wherever the render runs from
+  library(dplyr) # data manipulation
+  library(tidyr) # reshaping, pivot_wider and drop_na
+  library(readr) # read_csv without type guessing surprises
+  library(purrr) # map_dbl over the smoother's time steps
+  library(tibble) # tibbles for every table
+  library(ggplot2) # the record's figure
+  library(here) # paths that hold wherever the render runs from
 })
 
 # --- Google Earth Engine via rgee (live init) ------------------------------
@@ -233,14 +215,14 @@ Sys.setenv(RETICULATE_PYTHON = ee_py)
 reticulate::use_python(ee_py, required = TRUE)
 library(rgee)
 rgee::ee_Initialize(user = "seamusrobertmurphy", drive = FALSE, project = "manuscripts-december")
+
 # gcs = TRUE also works once a Service Account Key is configured (see above).
 # `ee` and rgee helpers (ee_as_sf, sf_as_ee, ee_extract, Map$addLayer) available.
 
 # Helpers to handle earth engine objects in tmap/leaflet
 ee_tile_url <- function(ee_image, vis_params) {
   ee_image$getMapId(vis_params)$tile_fetcher$url_format}
-ee_to_sf <- function(fc) {geojsonsf::geojson_sf(
-  jsonlite::toJSON(fc$getInfo(), auto_unbox = TRUE))}
+ee_to_sf <- function(fc) {geojsonsf::geojson_sf(jsonlite::toJSON(fc$getInfo(), auto_unbox = TRUE))}
 ```
 
 ### 2.1 Study Area
@@ -276,20 +258,19 @@ Lake Chilwa has no outflow, and its extent follows a single rainy season from No
 suppressMessages({library(rgee); library(sf); library(dplyr); library(tidyr)})
 
 YR_START <- 1984L
-YR_END   <- 2024L
-OUT_DIR  <- here::here("03.outputs", "CSV")
+YR_END <- 2024L
+OUT_DIR <- here::here("03.outputs", "CSV")
 
 ee_py <- Sys.getenv("EARTHENGINE_PYTHON", unset = Sys.getenv("RETICULATE_PYTHON"))
 Sys.setenv(RETICULATE_PYTHON = ee_py)
 reticulate::use_python(ee_py, required = TRUE)
-ee_Initialize(user = "seamusrobertmurphy", drive = FALSE,
-              project = "manuscripts-december", quiet = TRUE)
+ee_Initialize(user = "seamusrobertmurphy", drive = FALSE, project = "manuscripts-december", quiet = TRUE)
 
 basin <- st_read(here::here("03.outputs", "JSON", "chilwa_basin.geojson"), quiet = TRUE)
-aoi   <- sf_as_ee(st_geometry(basin))
+aoi <- sf_as_ee(st_geometry(basin))
 
 start <- ee$Date$fromYMD(YR_START, 1L, 1L)
-end   <- ee$Date$fromYMD(YR_END + 1L, 1L, 1L)
+end <- ee$Date$fromYMD(YR_END + 1L, 1L, 1L)
 n_mon <- (YR_END - YR_START + 1L) * 12L
 months <- ee$List$sequence(0, n_mon - 1)
 
@@ -298,8 +279,7 @@ months <- ee$List$sequence(0, n_mon - 1)
 # The date is passed in rather than read off the image: copyProperties and set
 # both return an Element, and calling Image.date on that fails through reticulate.
 basin_mean <- function(img, scale, date_str) {
-  v <- img$reduceRegion(reducer = ee$Reducer$mean(), geometry = aoi,
-                        scale = scale, maxPixels = 1e9, bestEffort = TRUE)
+  v <- img$reduceRegion(reducer = ee$Reducer$mean(), geometry = aoi, scale = scale, maxPixels = 1e9, bestEffort = TRUE)
   ee$Feature(NULL, v)$set("date", date_str)
 }
 
@@ -343,8 +323,7 @@ tc_monthly <- tc$map(ee_utils_pyfunc(function(img) {
   scaled <- scaled$addBands(img$select("pdsi")$multiply(0.01)$rename("pdsi_terraclim"))
   basin_mean(scaled, 4638, month_of(img))
 }))
-tc_df <- fetch(tc_monthly, c("pr_terraclim", "pet_terraclim",
-                             "tmax_terraclim", "tmin_terraclim", "pdsi_terraclim"))
+tc_df <- fetch(tc_monthly, c("pr_terraclim", "pet_terraclim", "tmax_terraclim", "tmin_terraclim", "pdsi_terraclim"))
 
 # ---- ERA5-Land monthly: precipitation in m, air temperature in K ------------
 # ERA5-Land monthly aggregates, https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_MONTHLY_AGGR.
@@ -367,50 +346,33 @@ spei_monthly <- spei$map(ee_utils_pyfunc(function(img) {
 spei_df <- fetch(spei_monthly, "spei12")
 
 # ---- Join, derive, write ----------------------------------------------------
-monthly <- Reduce(function(a, b) full_join(a, b, by = "date"),
-                  list(chirps_df, tc_df, era_df, spei_df)) |>
-  mutate(year  = as.integer(substr(date, 1, 4)),
-         month = as.integer(substr(date, 6, 7)),
-         tmean_terraclim = (tmax_terraclim + tmin_terraclim) / 2,
+monthly <- Reduce(function(a, b) full_join(a, b, by = "date"), list(chirps_df, tc_df, era_df, spei_df)) |>
+  mutate(year = as.integer(substr(date, 1, 4)), month = as.integer(substr(date, 6, 7)), tmean_terraclim = (tmax_terraclim + tmin_terraclim) / 2,
          # Ensemble precipitation: mean of the three products, which is a plain
          # average and not the triple-collocation weighting of Arash (2024).
-         pr_ensemble    = rowMeans(cbind(pr_chirps, pr_terraclim, pr_era5), na.rm = TRUE),
-         tmean_ensemble = rowMeans(cbind(tmean_terraclim, tmean_era5), na.rm = TRUE),
+         pr_ensemble = rowMeans(cbind(pr_chirps, pr_terraclim, pr_era5), na.rm = TRUE),
+           tmean_ensemble = rowMeans(cbind(tmean_terraclim, tmean_era5), na.rm = TRUE),
          # Climatic water balance: the endorheic basin loses water only upward.
-         p_minus_pet    = pr_ensemble - pet_terraclim) |>
-  arrange(year, month) |>
-  select(date, year, month, pr_chirps, pr_terraclim, pr_era5, pr_ensemble,
-         pet_terraclim, p_minus_pet, tmax_terraclim, tmin_terraclim,
-         tmean_terraclim, tmean_era5, tmean_ensemble, pdsi_terraclim, spei12)
+         p_minus_pet = pr_ensemble - pet_terraclim) |> arrange(year, month) |>
+           select(date, year, month, pr_chirps, pr_terraclim, pr_era5, pr_ensemble, pet_terraclim, p_minus_pet, tmax_terraclim, tmin_terraclim,
+           tmean_terraclim, tmean_era5, tmean_ensemble, pdsi_terraclim, spei12)
 
-annual <- monthly |>
-  group_by(year) |>
-  summarise(
-    pr_chirps      = sum(pr_chirps, na.rm = TRUE),
-    pr_terraclim   = sum(pr_terraclim, na.rm = TRUE),
-    pr_era5        = sum(pr_era5, na.rm = TRUE),
-    pr_ensemble    = sum(pr_ensemble, na.rm = TRUE),
-    pet_terraclim  = sum(pet_terraclim, na.rm = TRUE),
-    p_minus_pet    = sum(p_minus_pet, na.rm = TRUE),
-    tmax_terraclim = mean(tmax_terraclim, na.rm = TRUE),
-    tmin_terraclim = mean(tmin_terraclim, na.rm = TRUE),
-    tmean_ensemble = mean(tmean_ensemble, na.rm = TRUE),
-    pdsi_terraclim = mean(pdsi_terraclim, na.rm = TRUE),
+annual <- monthly |> group_by(year) |> summarise(pr_chirps = sum(pr_chirps, na.rm = TRUE), pr_terraclim = sum(pr_terraclim, na.rm = TRUE),
+  pr_era5 = sum(pr_era5, na.rm = TRUE), pr_ensemble = sum(pr_ensemble, na.rm = TRUE), pet_terraclim = sum(pet_terraclim, na.rm = TRUE),
+  p_minus_pet = sum(p_minus_pet, na.rm = TRUE), tmax_terraclim = mean(tmax_terraclim, na.rm = TRUE),
+  tmin_terraclim = mean(tmin_terraclim, na.rm = TRUE), tmean_ensemble = mean(tmean_ensemble, na.rm = TRUE),
+  pdsi_terraclim = mean(pdsi_terraclim, na.rm = TRUE),
     # SPEI-12 in October closes the hydrological year that feeds the recession.
-    spei12_oct     = spei12[match(10L, month)],
-    n_months       = sum(!is.na(pr_ensemble)),
-    .groups = "drop")
+    spei12_oct = spei12[match(10L, month)], n_months = sum(!is.na(pr_ensemble)), .groups = "drop")
 
 dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 write.csv(monthly, file.path(OUT_DIR, "climate_monthly.csv"), row.names = FALSE)
-write.csv(annual,  file.path(OUT_DIR, "climate_annual.csv"),  row.names = FALSE)
+write.csv(annual, file.path(OUT_DIR, "climate_annual.csv"), row.names = FALSE)
 
-cat(sprintf("climate_monthly.csv  %d rows  %s to %s\n",
-            nrow(monthly), min(monthly$date), max(monthly$date)))
-cat(sprintf("climate_annual.csv   %d rows  %d to %d\n",
-            nrow(annual), min(annual$year), max(annual$year)))
+cat(sprintf("climate_monthly.csv  %d rows  %s to %s\n", nrow(monthly), min(monthly$date), max(monthly$date)))
+cat(sprintf("climate_annual.csv   %d rows  %d to %d\n", nrow(annual), min(annual$year), max(annual$year)))
 cat(sprintf("mean annual precipitation (ensemble) %.0f mm; mean PET %.0f mm; mean air temperature %.1f C\n",
-            mean(annual$pr_ensemble), mean(annual$pet_terraclim), mean(annual$tmean_ensemble)))
+  mean(annual$pr_ensemble), mean(annual$pet_terraclim), mean(annual$tmean_ensemble)))
 ```
 
 ```{r climate-year-lines}
@@ -429,42 +391,28 @@ cat(sprintf("mean annual precipitation (ensemble) %.0f mm; mean PET %.0f mm; mea
 # No inputs manifest row exists for any of the three.
 # The five years named in the text take the colours of the open-water year lines.
 
-climate_monthly <- readr::read_csv(here::here("03.outputs", "CSV", "climate_monthly.csv"),
-                                   show_col_types = FALSE)
-rain_years <- c(`1995` = "#257de0", `2002` = "#f47230", `2012` = "#00b894",
-                `2018` = "#f2a600", `2023` = "#ee7fac")
-rain_keys  <- c(names(rain_years), "Other years", "Mean, 1984 to 2024")
-rain_mid   <- as.integer(format(as.Date(sprintf("2001-%02d-15", 1:12)), "%j"))
-rain_by_month <- climate_monthly |>
-  dplyr::filter(year >= 1984, year <= 2024) |>
-  dplyr::mutate(year = as.character(year),
-                day  = rain_mid[month],
-                key  = factor(dplyr::if_else(year %in% names(rain_years), year, "Other years"), levels = rain_keys),
-                year = factor(year, levels = c(setdiff(sort(unique(year)), names(rain_years)), names(rain_years))))
-rain_mean <- rain_by_month |>
-  dplyr::group_by(day) |>
-  dplyr::summarise(pr_ensemble = mean(pr_ensemble), .groups = "drop") |>
+climate_monthly <- readr::read_csv(here::here("03.outputs", "CSV", "climate_monthly.csv"), show_col_types = FALSE)
+rain_years <- c(`1995` = "#257de0", `2002` = "#f47230", `2012` = "#00b894", `2018` = "#f2a600", `2023` = "#ee7fac")
+rain_keys <- c(names(rain_years), "Other years", "Mean, 1984 to 2024")
+rain_mid <- as.integer(format(as.Date(sprintf("2001-%02d-15", 1:12)), "%j"))
+rain_by_month <- climate_monthly |> dplyr::filter(year >= 1984, year <= 2024) |> dplyr::mutate(year = as.character(year), day = rain_mid[month],
+  key = factor(dplyr::if_else(year %in% names(rain_years), year, "Other years"), levels = rain_keys),
+  year = factor(year, levels = c(setdiff(sort(unique(year)), names(rain_years)), names(rain_years))))
+rain_mean <- rain_by_month |> dplyr::group_by(day) |> dplyr::summarise(pr_ensemble = mean(pr_ensemble), .groups = "drop") |>
   dplyr::mutate(key = factor("Mean, 1984 to 2024", levels = rain_keys))
 
-rain_plot <- ggplot(rain_by_month, aes(day, pr_ensemble, colour = key, linewidth = key, linetype = key)) +
-  geom_line(aes(group = year)) +
-  geom_line(data = rain_mean) +
-  scale_colour_manual(values = c(rain_years, `Other years` = "grey78", `Mean, 1984 to 2024` = "grey15"),
-                      breaks = rain_keys, name = NULL) +
-  scale_linewidth_manual(values = c(rep(0.9, 5), 0.3, 0.9), breaks = rain_keys, name = NULL) +
+rain_plot <- ggplot(rain_by_month, aes(day, pr_ensemble, colour = key, linewidth = key, linetype = key)) + geom_line(aes(group = year)) +
+  geom_line(data = rain_mean) + scale_colour_manual(values = c(rain_years, `Other years` = "grey78", `Mean, 1984 to 2024` = "grey15"),
+  breaks = rain_keys, name = NULL) + scale_linewidth_manual(values = c(rep(0.9, 5), 0.3, 0.9), breaks = rain_keys, name = NULL) +
   scale_linetype_manual(values = c(rep("solid", 6), "22"), breaks = rain_keys, name = NULL) +
-  scale_x_continuous(breaks = rain_mid, labels = month.abb, limits = c(1, 366), expand = c(0.01, 0)) +
-  scale_y_continuous(labels = scales::comma) +
+  scale_x_continuous(breaks = rain_mid, labels = month.abb, limits = c(1, 366), expand = c(0.01, 0)) + scale_y_continuous(labels = scales::comma) +
   guides(colour = guide_legend(nrow = 1), linewidth = guide_legend(nrow = 1), linetype = guide_legend(nrow = 1)) +
-  labs(x = NULL, y = "precipitation (mm)") +
-  theme_minimal(base_size = 11) +
-  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
-        legend.position = "top", legend.justification = "left",
-        legend.key.width = grid::unit(1.6, "lines"), legend.margin = ggplot2::margin(0, 0, 0, 0))
+  labs(x = NULL, y = "precipitation (mm)") + theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(), legend.position = "top", legend.justification = "left",
+  legend.key.width = grid::unit(1.6, "lines"), legend.margin = ggplot2::margin(0, 0, 0, 0))
 
 # Saved on every render for the repository README.
-ggsave(here::here("03.outputs", "PNG", "climate-year-lines.png"), rain_plot,
-       width = 11, height = 5.5, dpi = 200, bg = "white")
+ggsave(here::here("03.outputs", "PNG", "climate-year-lines.png"), rain_plot, width = 11, height = 5.5, dpi = 200, bg = "white")
 rain_plot
 ```
 
@@ -484,37 +432,26 @@ The 153 training points were collected by participatory mapping between 2011 and
 # HydroBASINS level 4, Africa, link not recorded.
 # No inputs manifest row exists for it.
 watershed= terra::vect("../assets/inputs/hydro/hybas_lake_af_lev04_v1c.shp")
+
 # HydroRIVERS version 1.0, link not recorded.
 # No inputs manifest row exists for it.
-rivers   = terra::vect("../assets/inputs/hydro/HydroRIVERS_v10.shp") 
+rivers = terra::vect("../assets/inputs/hydro/HydroRIVERS_v10.shp")
 
-rivers_country = terra::crop(rivers, aoi_country) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
-rivers_site = terra::crop(rivers, aoi_site) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+rivers_country = terra::crop(rivers, aoi_country) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+rivers_site = terra::crop(rivers, aoi_site) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
 
-lakes_country = terra::crop(lakes, aoi_country) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
-lakes_site = terra::crop(lakes, aoi_site) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+lakes_country = terra::crop(lakes, aoi_country) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+lakes_site = terra::crop(lakes, aoi_site) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
 
-aoi_site   = sf::read_sf("../assets/inputs/chilwa_watershed_4326.shp") |>
-  st_cast() |> st_transform(crs_master)
-aoi_country <- giscoR::gisco_get_countries(country = "Malawi", resolution = "3") |>
-  st_cast() |>
-  st_transform(crs_master)
+aoi_site = sf::read_sf("../assets/inputs/chilwa_watershed_4326.shp") |> st_cast() |> st_transform(crs_master)
+aoi_country <- giscoR::gisco_get_countries(country = "Malawi", resolution = "3") |> st_cast() |> st_transform(crs_master)
 
 # Interactive map mode: "view"
 tmap::tmap_mode("view")
-tmap::tm_shape(aoi_country) +
-  tmap::tm_borders(lwd = 1, col = "green") +
-  tmap::tm_shape(aoi_site) +
-  tmap::tm_borders(lwd = 2, col = "red")
+tmap::tm_shape(aoi_country) + tmap::tm_borders(lwd = 1, col = "green") + tmap::tm_shape(aoi_site) + tmap::tm_borders(lwd = 2, col = "red")
 
-tmap::tm_shape(dem_site) + tmap::tm_raster(palette = "Greens") +
-  tmap::tm_shape(rivers_site) + tm_lines(col = "steelblue") +
-  tmap::tm_shape(lakes_site) + tm_fill ("steelblue") +
-  tmap::tm_shape(watershed_site) + tm_borders(col = "red", lwd=1)
+tmap::tm_shape(dem_site) + tmap::tm_raster(palette = "Greens") + tmap::tm_shape(rivers_site) + tm_lines(col = "steelblue") +
+  tmap::tm_shape(lakes_site) + tm_fill ("steelblue") + tmap::tm_shape(watershed_site) + tm_borders(col = "red", lwd=1)
 ```
 
 ```{r watershed-algorithms-18-watershed-inputs-deprecated}
@@ -532,28 +469,24 @@ tmap::tm_shape(dem_site) + tmap::tm_raster(palette = "Greens") +
 
 # HydroRIVERS version 1.0, link not recorded.
 # No inputs manifest row exists for it.
-rivers   = terra::vect("../assets/inputs/hydro/HydroRIVERS_v10.shp") 
+rivers = terra::vect("../assets/inputs/hydro/HydroRIVERS_v10.shp")
+
 # HydroLAKES version 1.0, link not recorded.
 # No inputs manifest row exists for it.
-lakes    = terra::vect("../assets/inputs/hydro/HydroLAKES_polys_v10.shp") 
+lakes = terra::vect("../assets/inputs/hydro/HydroLAKES_polys_v10.shp")
+
 # HydroBASINS level 4, Africa, link not recorded.
 # No inputs manifest row exists for it.
 watershed= terra::vect("../assets/inputs/hydro/hybas_lake_af_lev04_v1c.shp")
 
-rivers_country = terra::crop(rivers, aoi_country) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
-rivers_site = terra::crop(rivers, aoi_site) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+rivers_country = terra::crop(rivers, aoi_country) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+rivers_site = terra::crop(rivers, aoi_site) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
 
-lakes_country = terra::crop(lakes, aoi_country) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
-lakes_site = terra::crop(lakes, aoi_site) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+lakes_country = terra::crop(lakes, aoi_country) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+lakes_site = terra::crop(lakes, aoi_site) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
 
-watershed_country = terra::crop(watershed, aoi_country) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
-watershed_site = terra::crop(watershed, aoi_site) |> 
-  sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+watershed_country = terra::crop(watershed, aoi_country) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
+watershed_site = terra::crop(watershed, aoi_site) |> sf::st_as_sf() |> sf::st_cast() |> sf::st_transform(crs_master)
 
 # save for faster runtime
 sf::st_write(rivers_country, "../assets/inputs/rivers_country.shp")
@@ -615,7 +548,7 @@ import requests
 
 ee.Initialize(project="manuscripts-december")
 
-ROOT = os.path.dirname(os.getcwd())  # chunks run in 01.manuscript
+ROOT = os.path.dirname(os.getcwd()) # chunks run in 01.manuscript
 OUT_TIF = os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012")
 OUT_CSV = os.path.join(ROOT, "03.outputs", "CSV")
 os.makedirs(OUT_TIF, exist_ok=True)
@@ -624,17 +557,16 @@ gj = json.load(open(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojs
 geom = gj["features"][0]["geometry"] if gj.get("type") == "FeatureCollection" else gj
 AOI = ee.Geometry(geom)
 
-TARGET = "2012-02-22"          # the 43-photograph flooded-vegetation session
-ORIGIN = ee.Date("2012-01-01")  # t = 0
-HARMONICS = [1, 2]              # annual and semi-annual
-MIN_OBS = 12                    # at least twice the free parameters
+TARGET = "2012-02-22" # the 43-photograph flooded-vegetation session
+ORIGIN = ee.Date("2012-01-01") # t = 0
+HARMONICS = [1, 2] # annual and semi-annual
+MIN_OBS = 12 # at least twice the free parameters
 
 
 def predictors(trend):
     """Design columns. The linear term is near-collinear with the annual pair
     over a window of exactly one period, so it is carried only across years."""
-    return (["const"] + (["t"] if trend else [])
-            + [f"{f}{k}" for k in HARMONICS for f in ("cos", "sin")])
+    return (["const"] + (["t"] if trend else []) + [f"{f}{k}" for k in HARMONICS for f in ("cos", "sin")])
 MNDWI_THRESHOLDS = (-0.10, 0.00, 0.10)
 
 AREA_KM2 = ee.Image.pixelArea().divide(1e6)
@@ -642,15 +574,13 @@ AREA_KM2 = ee.Image.pixelArea().divide(1e6)
 
 def scaled(img):
     """Collection 2 Level-2 digital numbers to surface reflectance."""
-    return ee.Image(img.select("SR_B.").multiply(0.0000275).add(-0.2)
-                    .copyProperties(img, ["system:time_start"]))
+    return ee.Image(img.select("SR_B.").multiply(0.0000275).add(-0.2) .copyProperties(img, ["system:time_start"]))
 
 
 def clear(img):
     """Drop cloud, shadow, cirrus and snow. SLC-off gaps are already unobserved."""
     qa = img.select("QA_PIXEL")
-    bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)).Or(qa.bitwiseAnd(1 << 3))
-             .Or(qa.bitwiseAnd(1 << 4)).Or(qa.bitwiseAnd(1 << 5)))
+    bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)).Or(qa.bitwiseAnd(1 << 3)) .Or(qa.bitwiseAnd(1 << 4)).Or(qa.bitwiseAnd(1 << 5)))
     return img.updateMask(bad.eq(0))
 
 
@@ -669,8 +599,7 @@ def observations(start, end, sensors=("LE07",), trend=False):
 
     Band positions differ between the Thematic Mapper family and the Operational
     Land Imager, so green and SWIR1 are named per sensor rather than assumed."""
-    BANDS = {"LT05": ("SR_B2", "SR_B5"), "LE07": ("SR_B2", "SR_B5"),
-             "LC08": ("SR_B3", "SR_B6"), "LC09": ("SR_B3", "SR_B6")}
+    BANDS = {"LT05": ("SR_B2", "SR_B5"), "LE07": ("SR_B2", "SR_B5"), "LC08": ("SR_B3", "SR_B6"), "LC09": ("SR_B3", "SR_B6")}
     out = None
     for sensor in sensors:
         green, swir1 = BANDS[sensor]
@@ -678,15 +607,12 @@ def observations(start, end, sensors=("LE07",), trend=False):
         # Landsat 7 ETM+ Collection 2 Level-2, https://doi.org/10.5066/P9C7I13B
         # Landsat 8 OLI Collection 2 Level-2, link not recorded. No inputs manifest
         # row exists for any of the three.
-        col = (ee.ImageCollection(f"LANDSAT/{sensor}/C02/T1_L2")
-               .filterBounds(AOI).filterDate(start, end).map(clear))
+        col = (ee.ImageCollection(f"LANDSAT/{sensor}/C02/T1_L2") .filterBounds(AOI).filterDate(start, end).map(clear))
 
         def prep(img, green=green, swir1=swir1):
             d = ee.Date(img.get("system:time_start"))
             mndwi = scaled(img).normalizedDifference([green, swir1]).rename("mndwi")
-            return (design(d, trend).addBands(mndwi)
-                    .updateMask(mndwi.mask())
-                    .set("system:time_start", img.get("system:time_start")))
+            return (design(d, trend).addBands(mndwi) .updateMask(mndwi.mask()) .set("system:time_start", img.get("system:time_start")))
 
         col = col.map(prep)
         out = col if out is None else out.merge(col)
@@ -701,8 +627,7 @@ def fit(col, trend=False, min_obs=MIN_OBS):
     reporting zero residual and extrapolating far outside the -1 to 1 range that
     MNDWI can occupy."""
     px = predictors(trend)
-    reg = col.select(px + ["mndwi"]).reduce(
-        ee.Reducer.linearRegression(numX=len(px), numY=1))
+    reg = col.select(px + ["mndwi"]).reduce(ee.Reducer.linearRegression(numX=len(px), numY=1))
     coeffs = reg.select("coefficients").arrayProject([0]).arrayFlatten([px])
     n = col.select("mndwi").count().rename("n")
     return coeffs.updateMask(n.gte(min_obs)), n
@@ -710,8 +635,7 @@ def fit(col, trend=False, min_obs=MIN_OBS):
 
 def evaluate(coeffs, date, trend=False):
     """Fitted MNDWI on one date."""
-    return (coeffs.multiply(design(date, trend))
-            .reduce(ee.Reducer.sum()).rename("mndwi_fit"))
+    return (coeffs.multiply(design(date, trend)) .reduce(ee.Reducer.sum()).rename("mndwi_fit"))
 
 
 def residual_rmse(coeffs, col, trend=False):
@@ -783,23 +707,16 @@ def report(scale=60):
     print(f"window {WINDOW[0]} to {WINDOW[1]}, sensors {', '.join(SENSORS)}")
     print(f"scenes {col.size().getInfo()}, statistics at {scale} m\n")
 
-    tot = AREA_KM2.updateMask(ee.Image(1).clip(AOI)).reduceRegion(
-        ee.Reducer.sum(), AOI, scale, maxPixels=1e10).get("area").getInfo()
+    tot = AREA_KM2.updateMask(ee.Image(1).clip(AOI)).reduceRegion(ee.Reducer.sum(), AOI, scale, maxPixels=1e10).get("area").getInfo()
     print("clear observations per pixel")
-    print("  percentiles", n.clip(AOI).reduceRegion(
-        ee.Reducer.percentile([5, 25, 50, 75, 95]), AOI, scale, maxPixels=1e10).getInfo())
-    fitted_area = AREA_KM2.updateMask(coeffs.select("const").mask()).reduceRegion(
-        ee.Reducer.sum(), AOI, scale, maxPixels=1e10).get("area").getInfo()
-    print(f"  pixels meeting the {MIN_OBS}-observation floor: "
-          f"{fitted_area:,.0f} km2, {100 * fitted_area / tot:.1f} % of basin\n")
+    print("  percentiles", n.clip(AOI).reduceRegion(ee.Reducer.percentile([5, 25, 50, 75, 95]), AOI, scale, maxPixels=1e10).getInfo())
+    fitted_area = AREA_KM2.updateMask(coeffs.select("const").mask()).reduceRegion(ee.Reducer.sum(), AOI, scale, maxPixels=1e10).get("area").getInfo()
+    print(f"  pixels meeting the {MIN_OBS}-observation floor: " f"{fitted_area:,.0f} km2, {100 * fitted_area / tot:.1f} % of basin\n")
 
     img = evaluate(coeffs, TARGET, trend=True)
-    print(f"fitted MNDWI on {TARGET}",
-          img.reduceRegion(ee.Reducer.percentile([5, 50, 95]), AOI, scale,
-                           maxPixels=1e10).getInfo())
+    print(f"fitted MNDWI on {TARGET}", img.reduceRegion(ee.Reducer.percentile([5, 50, 95]), AOI, scale, maxPixels=1e10).getInfo())
     rmse = residual_rmse(coeffs, col, trend=True)
-    print("in-fit RMSE (flatters the model)",
-          rmse.reduceRegion(ee.Reducer.mean(), AOI, scale, maxPixels=1e10).getInfo())
+    print("in-fit RMSE (flatters the model)", rmse.reduceRegion(ee.Reducer.mean(), AOI, scale, maxPixels=1e10).getInfo())
     return col, coeffs, img
 
 
@@ -808,11 +725,9 @@ def validate(col, dates, scale=60):
     print("\nholdout, whole date withheld then predicted")
     for d in dates:
         err = holdout(col, d, trend=True)
-        st = err.abs().reduceRegion(
-            ee.Reducer.mean().combine(ee.Reducer.percentile([50, 90]), sharedInputs=True),
+        st = err.abs().reduceRegion(ee.Reducer.mean().combine(ee.Reducer.percentile([50, 90]), sharedInputs=True),
             AOI, scale, maxPixels=1e10).getInfo()
-        print(f"  {d}  mean |error| {st.get('err_mean'):.4f} MNDWI, "
-              f"median {st.get('err_p50'):.4f}, p90 {st.get('err_p90'):.4f}")
+        print(f"  {d}  mean |error| {st.get('err_mean'):.4f} MNDWI, " f"median {st.get('err_p50'):.4f}, p90 {st.get('err_p90'):.4f}")
 
 
 def validate_rmse(col, coeffs, dates, scale=60):
@@ -836,20 +751,16 @@ def validate_rmse(col, coeffs, dates, scale=60):
         both = e_out.addBands(e_in)
         both = both.updateMask(both.mask().reduce(ee.Reducer.min()))
         sums = ee.Image.cat([both.select("e_out"), both.select("e_out").pow(2).rename("e_out2"),
-                             both.select("e_in").pow(2).rename("e_in2")]).reduceRegion(
-            ee.Reducer.sum(), AOI, scale, maxPixels=1e10).getInfo()
-        n = both.select("e_out").reduceRegion(ee.Reducer.count(), AOI, scale,
-                                              maxPixels=1e10).getInfo()["e_out"]
-        rows.append({"date": d, "pixels": n, "sum_error": sums["e_out"],
-                     "sum_sq_heldout": sums["e_out2"], "sum_sq_fitted": sums["e_in2"]})
+            both.select("e_in").pow(2).rename("e_in2")]).reduceRegion(ee.Reducer.sum(), AOI, scale, maxPixels=1e10).getInfo()
+        n = both.select("e_out").reduceRegion(ee.Reducer.count(), AOI, scale, maxPixels=1e10).getInfo()["e_out"]
+        rows.append({"date": d, "pixels": n, "sum_error": sums["e_out"], "sum_sq_heldout": sums["e_out2"], "sum_sq_fitted": sums["e_in2"]})
     n = sum(r["pixels"] for r in rows)
     mse = sum(r["sum_sq_heldout"] for r in rows) / n
     with open(os.path.join(OUT_CSV, "harmonic_fit_2012_holdout.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["dates", "pixels", "scale_m", "rmse_heldout", "rmse_fitted", "theil_u_bias"])
-        w.writerow([" ".join(dates), n, scale, math.sqrt(mse),
-                    math.sqrt(sum(r["sum_sq_fitted"] for r in rows) / n),
-                    (sum(r["sum_error"] for r in rows) / n) ** 2 / mse])
+        w.writerow([" ".join(dates), n, scale, math.sqrt(mse), math.sqrt(sum(r["sum_sq_fitted"] for r in rows) / n),
+            (sum(r["sum_error"] for r in rows) / n) ** 2 / mse])
     return rows
 
 
@@ -869,10 +780,8 @@ def export(image, name, scale=30, tiles=2):
         ee.data.deleteAsset(asset)
     except ee.EEException:
         pass
-    task = ee.batch.Export.image.toAsset(
-        image=image.multiply(10000).toInt16().clip(AOI), description=name.replace("-", "_"),
-        assetId=asset, region=AOI.bounds(), scale=scale, crs="EPSG:4326",
-        maxPixels=1e10, pyramidingPolicy={".default": "sample"})
+    task = ee.batch.Export.image.toAsset(image=image.multiply(10000).toInt16().clip(AOI), description=name.replace("-", "_"),
+        assetId=asset, region=AOI.bounds(), scale=scale, crs="EPSG:4326", maxPixels=1e10, pyramidingPolicy={".default": "sample"})
     task.start()
     while task.status()["state"] in ("UNSUBMITTED", "READY", "RUNNING"):
         time.sleep(30)
@@ -886,17 +795,15 @@ def export(image, name, scale=30, tiles=2):
     parts = []
     for i in range(tiles):
         for j in range(tiles):
-            box = ee.Geometry.Rectangle([
-                x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
+            box = ee.Geometry.Rectangle([x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
                 x0 + (x1 - x0) * (i + 1) / tiles, y0 + (y1 - y0) * (j + 1) / tiles])
             part = os.path.join(OUT_TIF, f"{name}_{i}{j}.tif")
             if os.path.exists(part) and os.path.getsize(part) > 0:
                 parts.append(part)
                 print(f"  tile {i}{j}  {os.path.getsize(part) / 1e6:5.1f} MB (on disk)")
                 continue
-            url = scaled_img.getDownloadURL(
-                {"scale": scale, "region": box.getInfo()["coordinates"],
-                 "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
+            url = scaled_img.getDownloadURL({"scale": scale, "region": box.getInfo()["coordinates"],
+                "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
             r = requests.get(url, timeout=900)
             if not r.ok:
                 raise RuntimeError(f"tile {i}{j}: {r.status_code} {r.text[:400]}")
@@ -908,15 +815,12 @@ def export(image, name, scale=30, tiles=2):
 
     out = os.path.join(OUT_TIF, f"{name}.tif")
     vrt = out.replace(".tif", ".vrt")
-    subprocess.run(["gdalbuildvrt", "-srcnodata", "-32768", "-vrtnodata", "-32768",
-                    vrt] + parts, check=True, capture_output=True)
-    subprocess.run(["gdal_translate", "-of", "GTiff", "-co", "COMPRESS=DEFLATE",
-                    "-co", "TILED=YES", "-a_nodata", "-32768", vrt, out],
-                   check=True, capture_output=True)
+    subprocess.run(["gdalbuildvrt", "-srcnodata", "-32768", "-vrtnodata", "-32768", vrt] + parts, check=True, capture_output=True)
+    subprocess.run(["gdal_translate", "-of", "GTiff", "-co", "COMPRESS=DEFLATE", "-co", "TILED=YES", "-a_nodata", "-32768", vrt, out],
+        check=True, capture_output=True)
     for f in parts + [vrt]:
         os.remove(f)
-    print(f"wrote {out}  ({os.path.getsize(out) / 1e6:.1f} MB at {scale} m, "
-          f"values are MNDWI x 10000, nodata -32768)")
+    print(f"wrote {out}  ({os.path.getsize(out) / 1e6:.1f} MB at {scale} m, " f"values are MNDWI x 10000, nodata -32768)")
     return out
 
 
@@ -925,15 +829,13 @@ def main():
     validate(col, ["2012-02-15", "2012-01-30", "2012-04-19"])
     validate_rmse(col, coeffs, ["2012-02-15", "2012-01-30", "2012-04-19"])
     print()
-    with open(os.path.join(OUT_CSV, "harmonic_fit_2012_water_area.csv"), "w",
-              newline="") as fh:
+    with open(os.path.join(OUT_CSV, "harmonic_fit_2012_water_area.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["date", "mndwi_threshold", "open_water_km2", "method"])
         for t in MNDWI_THRESHOLDS:
             a = water_area(img, t)
             print(f"fitted open water on {TARGET} at MNDWI > {t:+.2f}: {a:8,.0f} km2")
-            w.writerow([TARGET, f"{t:+.2f}", round(a, 1),
-                        "harmonic fit, Landsat 5/7/8, 2010-06 to 2014-06"])
+            w.writerow([TARGET, f"{t:+.2f}", round(a, 1), "harmonic fit, Landsat 5/7/8, 2010-06 to 2014-06"])
     export(img, f"mndwi_harmonic_{TARGET}")
 
 
@@ -961,7 +863,7 @@ import geopandas as gpd
 from shapely.geometry import shape
 from shapely.ops import unary_union
 
-ROOT = os.path.dirname(os.getcwd())  # chunks run in 01.manuscript
+ROOT = os.path.dirname(os.getcwd()) # chunks run in 01.manuscript
 DEM = os.path.join(ROOT, "03.outputs", "DEM", "extracted")
 LL = os.path.join(DEM, "srtm30m_wide_ll.tif")
 UTM = os.path.join(DEM, "srtm30m_wide_utm.tif")
@@ -971,8 +873,7 @@ SEALED = os.path.join(DEM, "srtm30m_wide_lake_nodata.tif")
 BREACHED = os.path.join(DEM, "srtm30m_wide_breached.tif")
 FRAC = os.path.join(DEM, "dinf30m_lake_fraction.tif")
 OUT_SHP = os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin.shp")
-OUT_JSON = [os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson"),
-            os.path.join(ROOT, "03.outputs", "chilwa_basin.geojson")]
+OUT_JSON = [os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson"), os.path.join(ROOT, "03.outputs", "chilwa_basin.geojson")]
 OUT_CSV = os.path.join(ROOT, "03.outputs", "CSV", "chilwa_basin_dinf_checks.csv")
 WEST, SOUTH, EAST, NORTH = 34.70, -16.30, 36.70, -14.40
 WBT = os.path.expanduser("~/.local/share/R/whitebox/WBT/whitebox_tools")
@@ -980,6 +881,7 @@ WBT = os.path.expanduser("~/.local/share/R/whitebox/WBT/whitebox_tools")
 # 1. SRTM at 1 arc-second over the basin and 40 km beyond it, in 0.5 degree tiles.
 if not os.path.exists(LL):
     ee.Initialize(project="manuscripts-december")
+
     # SRTM 1 arc-second elevation, https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003.
     # No inputs manifest row exists for it.
     srtm = ee.Image("USGS/SRTMGL1_003").select("elevation")
@@ -987,15 +889,13 @@ if not os.path.exists(LL):
     for x in np.arange(WEST, EAST, 0.5):
         for y in np.arange(SOUTH, NORTH, 0.5):
             box = ee.Geometry.Rectangle([x, y, min(x + 0.5, EAST), min(y + 0.5, NORTH)])
-            url = srtm.getDownloadURL({"region": box, "scale": 30, "crs": "EPSG:4326",
-                                      "format": "GEO_TIFF"})
+            url = srtm.getDownloadURL({"region": box, "scale": 30, "crs": "EPSG:4326", "format": "GEO_TIFF"})
             p = os.path.join(DEM, f"_tile_{x:.1f}_{y:.1f}.tif")
             open(p, "wb").write(requests.get(url, timeout=600).content)
             tiles.append(p)
     srcs = [rasterio.open(p) for p in tiles]
     arr, tr = merge(srcs)
-    prof = srcs[0].profile | {"height": arr.shape[1], "width": arr.shape[2], "transform": tr,
-                              "compress": "deflate", "tiled": True}
+    prof = srcs[0].profile | {"height": arr.shape[1], "width": arr.shape[2], "transform": tr, "compress": "deflate", "tiled": True}
     for s in srcs: s.close()
     with rasterio.open(LL, "w", **prof) as d: d.write(arr)
     for p in tiles: os.remove(p)
@@ -1003,7 +903,7 @@ if not os.path.exists(LL):
 # 2. Metres, so slopes and areas are physical.
 if not os.path.exists(UTM):
     subprocess.run(["gdalwarp", "-q", "-t_srs", "EPSG:32736", "-tr", "30", "30", "-r", "bilinear",
-                    "-ot", "Float32", "-dstnodata", "-9999", "-co", "COMPRESS=DEFLATE", LL, UTM], check=True)
+        "-ot", "Float32", "-dstnodata", "-9999", "-co", "COMPRESS=DEFLATE", LL, UTM], check=True)
 
 # 3. The lake: the largest connected body of open water (MNDWI above zero) in the
 #    2012 harmonic water map of Section 2.3.1, on the same 30 m grid.
@@ -1013,9 +913,8 @@ if not os.path.exists(LAKE):
     tmp = LAKE.replace(".tif", "_mndwi.tif")
     b = rasterio.open(UTM).bounds
     subprocess.run(["gdalwarp", "-q", "-overwrite", "-t_srs", "EPSG:32736", "-tr", "30", "30",
-                    "-te", str(b.left), str(b.bottom), str(b.right), str(b.top), "-r", "near",
-                    os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012", "mndwi_harmonic_2012-02-22.tif"),
-                    tmp], check=True)
+        "-te", str(b.left), str(b.bottom), str(b.right), str(b.top), "-r", "near",
+        os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012", "mndwi_harmonic_2012-02-22.tif"), tmp], check=True)
     with rasterio.open(tmp) as d:
         m = d.read(1)
         water = (m > 0) & (m != d.nodata)
@@ -1035,14 +934,13 @@ if not os.path.exists(CHIUTA):
         ok = i.select("QA_PIXEL").bitwiseAnd(0b11010).eq(0)
         s = i.select(["SR_B3", "SR_B6"]).multiply(0.0000275).add(-0.2)
         return s.normalizedDifference(["SR_B3", "SR_B6"]).gt(0).updateMask(ok)
+
     # Landsat 8 OLI Collection 2 Level-2, https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2.
     # No inputs manifest row exists for it.
-    occ = (ee.ImageCollection("LANDSAT/LC08/C02/T1_L2").filterBounds(box)
-           .filterDate("2013-04-01", "2025-01-01").map(mndwi).mean())
+    occ = (ee.ImageCollection("LANDSAT/LC08/C02/T1_L2").filterBounds(box) .filterDate("2013-04-01", "2025-01-01").map(mndwi).mean())
     tmp = CHIUTA.replace(".tif", "_ll.tif")
-    url = occ.toFloat().getDownloadURL({"region": box, "scale": 30, "crs": "EPSG:4326",
-                                         "format": "GEO_TIFF"})
-    for attempt in range(5):  # the server answers 503 when busy
+    url = occ.toFloat().getDownloadURL({"region": box, "scale": 30, "crs": "EPSG:4326", "format": "GEO_TIFF"})
+    for attempt in range(5): # the server answers 503 when busy
         r = requests.get(url, timeout=600)
         if r.ok and not r.content.startswith(b"{"):
             break
@@ -1051,12 +949,11 @@ if not os.path.exists(CHIUTA):
     warped = tmp.replace("_ll.tif", "_utm_occ.tif")
     b = rasterio.open(UTM).bounds
     subprocess.run(["gdalwarp", "-q", "-overwrite", "-t_srs", "EPSG:32736", "-tr", "30", "30",
-                    "-te", str(b.left), str(b.bottom), str(b.right), str(b.top), "-r", "near",
-                    "-dstnodata", "-1", tmp, warped], check=True)
+        "-te", str(b.left), str(b.bottom), str(b.right), str(b.top), "-r", "near", "-dstnodata", "-1", tmp, warped], check=True)
     o = rasterio.open(warped).read(1)
     lab, n = ndimage.label(o >= 0.25, structure=np.ones((3, 3)))
     rows = np.arange(o.shape[0])[:, None]
-    north = prof["transform"][5] + (rows + 0.5) * prof["transform"][4] > 8345000  # 14.95 S
+    north = prof["transform"][5] + (rows + 0.5) * prof["transform"][4] > 8345000 # 14.95 S
     cnt = np.bincount(lab[np.broadcast_to(north, o.shape) & (lab > 0)], minlength=n + 1)
     with rasterio.open(CHIUTA, "w", **(prof | {"dtype": "uint8", "nodata": 0})) as d:
         d.write((lab == np.argmax(cnt)).astype("uint8"), 1)
@@ -1069,11 +966,9 @@ if not os.path.exists(BREACHED):
     with rasterio.open(SEALED, "w", **prof) as d:
         d.write(np.where(lake | chiuta, -9999, dem).astype("float32"), 1)
     pits = SEALED.replace(".tif", "_pits.tif")
-    subprocess.run([WBT, "-r=BreachSingleCellPits", f"--dem={SEALED}", f"-o={pits}"], check=True,
-                   stdout=subprocess.DEVNULL)
+    subprocess.run([WBT, "-r=BreachSingleCellPits", f"--dem={SEALED}", f"-o={pits}"], check=True, stdout=subprocess.DEVNULL)
     subprocess.run([WBT, "-r=BreachDepressionsLeastCost", f"--dem={pits}", f"-o={BREACHED}",
-                    "--dist=1000", "--min_dist", "--flat_increment=0.001"], check=True,
-                   stdout=subprocess.DEVNULL)
+        "--dist=1000", "--min_dist", "--flat_increment=0.001"], check=True, stdout=subprocess.DEVNULL)
     os.remove(pits)
 with rasterio.open(BREACHED) as d:
     z = d.read(1).astype("float64")
@@ -1159,12 +1054,12 @@ def basin(th):
 km2 = 0.03 ** 2
 b50, raw50 = basin(0.5)
 geoms = [shape(g) for g, v in features.shapes(b50.astype("uint8"), mask=b50, transform=prof["transform"]) if v == 1]
+
 # Keep the main polygon, dropping single cells joined only at a corner, and smooth
 # the cell-by-cell edge by one 30 m cell so Earth Engine can process the outline.
 main = max(getattr(unary_union(geoms), "geoms", [unary_union(geoms)]), key=lambda g: g.area)
 main = main.simplify(30, preserve_topology=True)
-poly = gpd.GeoDataFrame({"name": ["Lake Chilwa basin"], "area_km2": [main.area / 1e6]},
-                        geometry=[main], crs="EPSG:32736")
+poly = gpd.GeoDataFrame({"name": ["Lake Chilwa basin"], "area_km2": [main.area / 1e6]}, geometry=[main], crs="EPSG:32736")
 poly.to_crs(4326).to_file(OUT_SHP)
 for p in OUT_JSON:
     poly.to_crs(4326)[["geometry"]].to_file(p, driver="GeoJSON")
@@ -1172,20 +1067,13 @@ for p in OUT_JSON:
 hyb = gpd.read_file(os.path.join(ROOT, "03.outputs", "SHP", "chilwa_basin_hydrobasins.shp")).to_crs(32736).union_all()
 der = poly.geometry.iloc[0]
 brk = rasterio.open(BREACHED).read(1)
-rows = [
-    ("basin area km2, flow fraction at least 0.5", b50.sum() * km2),
-    ("basin area km2, flow fraction above 0", basin(1e-6)[0].sum() * km2),
-    ("basin area km2, flow fraction at least 0.99", basin(0.99)[0].sum() * km2),
-    ("enclosed holes filled km2", (b50 & ~raw50).sum() * km2),
-    ("lake area km2", lake.sum() * km2),
-    ("Lake Chiuta area km2", chiuta.sum() * km2),
-    ("unresolved pit cells", int(pit.sum())),
-    ("max breach depth m", float(np.nanmax(np.where((kind == 0), dem - brk, np.nan)))),
-    ("inherited HydroBASINS area km2", hyb.area / 1e6),
+rows = [("basin area km2, flow fraction at least 0.5", b50.sum() * km2), ("basin area km2, flow fraction above 0", basin(1e-6)[0].sum() * km2),
+    ("basin area km2, flow fraction at least 0.99", basin(0.99)[0].sum() * km2), ("enclosed holes filled km2", (b50 & ~raw50).sum() * km2),
+    ("lake area km2", lake.sum() * km2), ("Lake Chiuta area km2", chiuta.sum() * km2), ("unresolved pit cells", int(pit.sum())),
+    ("max breach depth m", float(np.nanmax(np.where((kind == 0), dem - brk, np.nan)))), ("inherited HydroBASINS area km2", hyb.area / 1e6),
     ("Jaccard index against HydroBASINS", der.intersection(hyb).area / der.union(hyb).area),
     ("derived area outside HydroBASINS km2", der.difference(hyb).area / 1e6),
-    ("HydroBASINS area outside derived km2", hyb.difference(der).area / 1e6),
-]
+    ("HydroBASINS area outside derived km2", hyb.difference(der).area / 1e6),]
 with open(OUT_CSV, "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["check", "value"])
     for k, v in rows: w.writerow([k, round(v, 4) if isinstance(v, float) else v])
@@ -1266,9 +1154,8 @@ import ee, json
 
 ee.Initialize(project="manuscripts-december")
 
-aoi = ee.FeatureCollection(
-    json.load(open("/Volumes/PortableSSD/Github/mapping-wetland-inundation-lake-chilwa/03.outputs/JSON/chilwa_basin.geojson"))
-).geometry()
+aoi = ee.FeatureCollection(json.load(open("/Volumes/PortableSSD/Github/mapping-wetland-inundation-lake-chilwa/03.outputs/JSON/chilwa_basin.geojson"))
+    ).geometry()
 
 # Landsat 5 TM Collection 2 Level-2, https://doi.org/10.5066/P9IAXOVV.
 # No inputs manifest row exists for it.
@@ -1286,10 +1173,7 @@ for cid, label in [("LANDSAT/LT05/C02/T1_L2", "Landsat 5 TM"),
     n = win.size().getInfo()
     print(f"  scenes 2011-06-01 to 2013-06-30 (NO cloud filter): {n}", flush=True)
     if n:
-        rows = win.reduceColumns(
-            ee.Reducer.toList(3),
-            ["system:time_start", "CLOUD_COVER", "system:index"]
-        ).getInfo()["list"]
+        rows = win.reduceColumns(ee.Reducer.toList(3), ["system:time_start", "CLOUD_COVER", "system:index"]).getInfo()["list"]
         for t, cc, idx in rows:
             import datetime
             d = datetime.datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
@@ -1322,40 +1206,36 @@ with open(os.path.join(ROOT, "03.outputs", "JSON", "chilwa_basin.geojson")) as f
 geom = gj["features"][0]["geometry"] if gj.get("type") == "FeatureCollection" else gj["geometry"]
 basin = ee.Geometry(geom)
 
-DILATE = 1  # pixels of buffer applied to the cloud mask
+DILATE = 1 # pixels of buffer applied to the cloud mask
 
 
 def clear_mask(img):
     """Valid = observed by the sensor and not flagged cloud, shadow, cirrus or snow."""
     qa = img.select("QA_PIXEL")
-    bad = (qa.bitwiseAnd(1 << 1)          # dilated cloud
-           .Or(qa.bitwiseAnd(1 << 2))     # cirrus
-           .Or(qa.bitwiseAnd(1 << 3))     # cloud
-           .Or(qa.bitwiseAnd(1 << 4))     # cloud shadow
-           .Or(qa.bitwiseAnd(1 << 5)))    # snow
-    observed = img.select("SR_B4").mask()  # SLC-off gaps and fill are masked here
+    bad = (qa.bitwiseAnd(1 << 1) # dilated cloud
+           .Or(qa.bitwiseAnd(1 << 2)) # cirrus
+           .Or(qa.bitwiseAnd(1 << 3)) # cloud
+           .Or(qa.bitwiseAnd(1 << 4)) # cloud shadow
+           .Or(qa.bitwiseAnd(1 << 5))) # snow
+    observed = img.select("SR_B4").mask() # SLC-off gaps and fill are masked here
     return observed.And(bad.eq(0)).rename("valid").unmask(0)
 
 
 def coverage(start, end, label):
     # Landsat 7 ETM+ Collection 2 Level-2, https://doi.org/10.5066/P9C7I13B.
     # No inputs manifest row exists for it.
-    col = (ee.ImageCollection("LANDSAT/LE07/C02/T1_L2")
-           .filterBounds(basin)
-           .filterDate(start, end))
+    col = (ee.ImageCollection("LANDSAT/LE07/C02/T1_L2") .filterBounds(basin) .filterDate(start, end))
     n = col.size().getInfo()
     if n == 0:
         print(f"{label}: no scenes")
         return
     counts = ee.ImageCollection(col.map(clear_mask)).sum().rename("n").clip(basin)
     area = ee.Image.pixelArea().divide(1e6)
-    total = area.updateMask(ee.Image(1).clip(basin)).reduceRegion(
-        ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
+    total = area.updateMask(ee.Image(1).clip(basin)).reduceRegion(ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
     rows = []
     for k in (0, 1, 2, 3, 5):
         m = counts.eq(0) if k == 0 else counts.gte(k)
-        a = area.updateMask(m).reduceRegion(
-            ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
+        a = area.updateMask(m).reduceRegion(ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
         rows.append((k, a, 100.0 * a / total))
     print(f"\n{label}: {n} scenes, basin {total:,.0f} km2")
     print(f"  never observed        {rows[0][1]:9,.0f} km2  {rows[0][2]:5.1f} %")
@@ -1370,13 +1250,12 @@ if __name__ == "__main__":
 
 def by_path(start, end, label):
     """Does a single path fill its own gaps, or is it the 166/167 sidelap that does it?"""
+
     # Landsat 7 ETM+ Collection 2 Level-2, https://doi.org/10.5066/P9C7I13B.
     # No inputs manifest row exists for it.
-    base = (ee.ImageCollection("LANDSAT/LE07/C02/T1_L2")
-            .filterBounds(basin).filterDate(start, end))
+    base = (ee.ImageCollection("LANDSAT/LE07/C02/T1_L2") .filterBounds(basin).filterDate(start, end))
     area = ee.Image.pixelArea().divide(1e6)
-    total = area.updateMask(ee.Image(1).clip(basin)).reduceRegion(
-        ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
+    total = area.updateMask(ee.Image(1).clip(basin)).reduceRegion(ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
     print(f"\n{label}, by WRS-2 path")
     for path in (166, 167):
         col = base.filter(ee.Filter.eq("WRS_PATH", path))
@@ -1385,18 +1264,15 @@ def by_path(start, end, label):
             print(f"  path {path}: no scenes")
             continue
         counts = ee.ImageCollection(col.map(clear_mask)).sum().clip(basin)
-        seen = area.updateMask(counts.gte(1)).reduceRegion(
-            ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
-        print(f"  path {path}: {n:2d} scenes, {seen:7,.0f} km2 seen at least once"
-              f" ({100*seen/total:5.1f} % of basin)")
+        seen = area.updateMask(counts.gte(1)).reduceRegion(ee.Reducer.sum(), basin, 30, maxPixels=1e10).get("area").getInfo()
+        print(f"  path {path}: {n:2d} scenes, {seen:7,.0f} km2 seen at least once" f" ({100*seen/total:5.1f} % of basin)")
 
 
 def near_date(centre, days, label):
     """Coverage in a tight window, which is what a single-date map actually needs."""
     c = ee.Date(centre)
-    coverage(c.advance(-days, "day").format("YYYY-MM-dd").getInfo(),
-             c.advance(days, "day").format("YYYY-MM-dd").getInfo(),
-             f"{label} ({centre} +/- {days} d)")
+    coverage(c.advance(-days, "day").format("YYYY-MM-dd").getInfo(), c.advance(days, "day").format("YYYY-MM-dd").getInfo(),
+        f"{label} ({centre} +/- {days} d)")
 ```
 
 
@@ -1508,51 +1384,42 @@ LAKE = ee.Geometry(json.loads(json.dumps(_lk.geometry.union_all().__geo_interfac
 AOI = LAKE.buffer(12000).bounds()
 SCALE = 15
 
-DATES = [
-    ("2011-12-21", "dry vegetation and exposed lakebed, 2 frames"),
-    ("2012-02-20", "open water at Phaloni and the Sombani inflow, 10 frames"),
-    ("2012-02-22", "flooded vegetation and open water, 43 frames"),
-    ("2012-03-29", "flooded vegetation, 3 frames"),
-    ("2012-04-19", "open water, 5 frames"),
-    ("2012-05-20", "flooded vegetation at a landing site, 4 frames"),
-    ("2012-09-26", "open water, 4 frames"),
-]
+DATES = [("2011-12-21", "dry vegetation and exposed lakebed, 2 frames"), ("2012-02-20", "open water at Phaloni and the Sombani inflow, 10 frames"),
+    ("2012-02-22", "flooded vegetation and open water, 43 frames"), ("2012-03-29", "flooded vegetation, 3 frames"),
+    ("2012-04-19", "open water, 5 frames"), ("2012-05-20", "flooded vegetation at a landing site, 4 frames"), ("2012-09-26", "open water, 4 frames"),]
 WINDOWS = ((24, "near"), (75, "gapfilled"))
 
 
 def clear(img):
     qa = img.select("QA_PIXEL")
-    bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)).Or(qa.bitwiseAnd(1 << 3))
-           .Or(qa.bitwiseAnd(1 << 4)).Or(qa.bitwiseAnd(1 << 5)))
+    bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)).Or(qa.bitwiseAnd(1 << 3)) .Or(qa.bitwiseAnd(1 << 4)).Or(qa.bitwiseAnd(1 << 5)))
     return img.updateMask(bad.eq(0)).resample("bilinear")
 
 
 def composite(date, days):
     d = ee.Date(date)
+
     # Landsat 7 ETM+ Collection 2 Tier 1 Level 2 surface reflectance, Earth Engine catalogue
     # https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LE07_C02_T1_L2
     # USGS landing page https://doi.org/10.5066/P9TU80IG ; no inputs manifest row exists for it.
     # Landsat 7 ETM+ Collection 2 Level-2, https://doi.org/10.5066/P9C7I13B.
     # No inputs manifest row exists for it.
-    sr = (ee.ImageCollection("LANDSAT/LE07/C02/T1_L2").filterBounds(AOI)
-          .filterDate(d.advance(-days, "day"), d.advance(days, "day")).map(clear))
+    sr = (ee.ImageCollection("LANDSAT/LE07/C02/T1_L2").filterBounds(AOI) .filterDate(d.advance(-days, "day"), d.advance(days, "day")).map(clear))
+
     # Landsat 7 ETM+ Collection 2 Tier 1 top-of-atmosphere reflectance, for the 15 m band B8
     # https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LE07_C02_T1_TOA
     # USGS landing page https://doi.org/10.5066/P9TU80IG ; no inputs manifest row exists for it.
     # Landsat 7 ETM+ Collection 2 top of atmosphere, https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LE07_C02_T1_TOA.
     # No inputs manifest row exists for it.
-    toa = (ee.ImageCollection("LANDSAT/LE07/C02/T1_TOA").filterBounds(AOI)
-           .filterDate(d.advance(-days, "day"), d.advance(days, "day")).map(clear))
-    rgb = (sr.select(["SR_B3", "SR_B2", "SR_B1"], ["red", "green", "blue"]).median()
-           .multiply(0.0000275).add(-0.2))
+    toa = (ee.ImageCollection("LANDSAT/LE07/C02/T1_TOA").filterBounds(AOI) .filterDate(d.advance(-days, "day"), d.advance(days, "day")).map(clear))
+    rgb = (sr.select(["SR_B3", "SR_B2", "SR_B1"], ["red", "green", "blue"]).median() .multiply(0.0000275).add(-0.2))
     return sr, rgb, toa.select("B8").median()
 
 
 def sharpen(rgb, pan):
     detail = pan.divide(pan.focal_mean(1, "square", "pixels"))
     sharp = rgb.multiply(detail).updateMask(rgb.select("red").mask())
-    cover = rgb.select("red").mask().gt(0).reduceRegion(
-        ee.Reducer.mean(), AOI, 150, bestEffort=True).getInfo()["red"]
+    cover = rgb.select("red").mask().gt(0).reduceRegion(ee.Reducer.mean(), AOI, 150, bestEffort=True).getInfo()["red"]
     return sharp.multiply(2200).clamp(1, 255).toByte(), cover
 
 
@@ -1567,14 +1434,12 @@ def download(image, name, tiles=3):
     parts = []
     for i in range(tiles):
         for j in range(tiles):
-            box = ee.Geometry.Rectangle([
-                x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
+            box = ee.Geometry.Rectangle([x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
                 x0 + (x1 - x0) * (i + 1) / tiles, y0 + (y1 - y0) * (j + 1) / tiles])
             p = os.path.join(OUT, f"_{name}_{i}{j}.tif")
             if not (os.path.exists(p) and os.path.getsize(p) > 0):
-                url = image.getDownloadURL({"scale": SCALE, "crs": "EPSG:4326",
-                                            "region": box.getInfo()["coordinates"],
-                                            "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
+                url = image.getDownloadURL({"scale": SCALE, "crs": "EPSG:4326", "region": box.getInfo()["coordinates"],
+                    "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
                 r = requests.get(url, timeout=900)
                 if not r.ok:
                     raise RuntimeError(f"{name} {i}{j}: {r.status_code} {r.text[:200]}")
@@ -1584,7 +1449,7 @@ def download(image, name, tiles=3):
     vrt = out.replace(".tif", ".vrt")
     subprocess.run(["gdalbuildvrt", vrt] + parts, check=True, capture_output=True)
     subprocess.run(["gdal_translate", "-of", "GTiff", "-co", "COMPRESS=DEFLATE", "-co", "TILED=YES",
-                    "-a_nodata", "0", vrt, out], check=True, capture_output=True)
+        "-a_nodata", "0", vrt, out], check=True, capture_output=True)
     for f in parts + [vrt]:
         os.remove(f)
     print(f"  wrote {os.path.basename(out)} ({os.path.getsize(out)/1e6:.1f} MB)", flush=True)
@@ -1593,8 +1458,7 @@ def download(image, name, tiles=3):
 
 def quicklook(tif, name, width=1400):
     png = os.path.join(PNG, f"{name}.png")
-    subprocess.run(["gdal_translate", "-of", "PNG", "-outsize", str(width), "0", tif, png],
-                   check=True, capture_output=True)
+    subprocess.run(["gdal_translate", "-of", "PNG", "-outsize", str(width), "0", tif, png], check=True, capture_output=True)
 
 
 def main():
@@ -1609,8 +1473,7 @@ def main():
             img, cover = sharpen(rgb, pan)
             t = download(img, f"{date}_rgb15_{tag}")
             quicklook(t, f"{date}_rgb15_{tag}")
-            print(f"  {tag}: {n} scenes within {days} days, {cover*100:.1f} per cent of the area observed",
-                  flush=True)
+            print(f"  {tag}: {n} scenes within {days} days, {cover*100:.1f} per cent of the area observed", flush=True)
 
 
 if __name__ == "__main__":
@@ -1677,15 +1540,10 @@ SCALE = 30
 # Dates whose frames carry land-cover evidence worth locating. Archival,
 # interior and specimen sessions are excluded because nothing in them can be
 # matched to a pixel.
-DATES = [
-    ("2011-12-21", "dry vegetation and exposed lakebed, 2 frames"),
-    ("2012-02-20", "open water at Phaloni and the Sombani inflow, 10 frames"),
-    ("2012-02-22", "flooded vegetation and open water, 43 frames"),
-    ("2012-03-29", "flooded vegetation, 3 frames"),
-    ("2012-04-19", "open water, 5 frames"),
-    ("2012-05-20", "flooded vegetation at a landing site, 4 frames"),
-    ("2012-09-26", "open water, 4 frames"),
-]
+DATES = [("2011-12-21", "dry vegetation and exposed lakebed, 2 frames"), ("2012-02-20", "open water at Phaloni and the Sombani inflow, 10 frames"),
+    ("2012-02-22", "flooded vegetation and open water, 43 frames"), ("2012-03-29", "flooded vegetation, 3 frames"),
+    ("2012-04-19", "open water, 5 frames"), ("2012-05-20", "flooded vegetation at a landing site, 4 frames"), ("2012-09-26", "open water, 4 frames"),]
+
 # Two windows, on purpose. The narrow one is closest to the photograph date and
 # is the honest record of that fortnight; in February 2012 it holds only four
 # Landsat 7 scenes, so its scan-line wedges are plainly visible. The wide one
@@ -1696,15 +1554,13 @@ DATES = [
 # written and the filename says which is which.
 WINDOW = 24
 WIDE = 75
-BANDS = {"LT05": ("SR_B3", "SR_B2", "SR_B1", "SR_B2", "SR_B5"),
-         "LE07": ("SR_B3", "SR_B2", "SR_B1", "SR_B2", "SR_B5"),
-         "LC08": ("SR_B4", "SR_B3", "SR_B2", "SR_B3", "SR_B6")}
+BANDS = {"LT05": ("SR_B3", "SR_B2", "SR_B1", "SR_B2", "SR_B5"), "LE07": ("SR_B3", "SR_B2", "SR_B1", "SR_B2", "SR_B5"),
+    "LC08": ("SR_B4", "SR_B3", "SR_B2", "SR_B3", "SR_B6")}
 
 
 def clear(img):
     qa = img.select("QA_PIXEL")
-    bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)).Or(qa.bitwiseAnd(1 << 3))
-           .Or(qa.bitwiseAnd(1 << 4)).Or(qa.bitwiseAnd(1 << 5)))
+    bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)).Or(qa.bitwiseAnd(1 << 3)) .Or(qa.bitwiseAnd(1 << 4)).Or(qa.bitwiseAnd(1 << 5)))
     return img.updateMask(bad.eq(0))
 
 
@@ -1717,7 +1573,7 @@ def scene_stack(date):
         # Landsat 8 OLI Collection 2 Level-2, https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2.
         # No inputs manifest row exists for these.
         col = (ee.ImageCollection(f"LANDSAT/{sensor}/C02/T1_L2").filterBounds(AOI)
-               .filterDate(d.advance(-WINDOW, "day"), d.advance(WINDOW, "day")).map(clear))
+            .filterDate(d.advance(-WINDOW, "day"), d.advance(WINDOW, "day")).map(clear))
 
         def prep(img, r=r, g=g, b=b, green=green, swir=swir):
             sr = img.select("SR_B.").multiply(0.0000275).add(-0.2)
@@ -1737,13 +1593,12 @@ def download(image, name, scale=SCALE, tiles=2):
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     for i in range(tiles):
         for j in range(tiles):
-            box = ee.Geometry.Rectangle([
-                x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
+            box = ee.Geometry.Rectangle([x0 + (x1 - x0) * i / tiles, y0 + (y1 - y0) * j / tiles,
                 x0 + (x1 - x0) * (i + 1) / tiles, y0 + (y1 - y0) * (j + 1) / tiles])
             p = os.path.join(OUT, f"_{name}_{i}{j}.tif")
             if not (os.path.exists(p) and os.path.getsize(p) > 0):
                 url = image.getDownloadURL({"scale": scale, "region": box.getInfo()["coordinates"],
-                                            "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
+                    "filePerBand": False, "format": "ZIPPED_GEO_TIFF"})
                 r = requests.get(url, timeout=900)
                 if not r.ok:
                     raise RuntimeError(f"{name} {i}{j}: {r.status_code} {r.text[:200]}")
@@ -1753,8 +1608,7 @@ def download(image, name, scale=SCALE, tiles=2):
     out = os.path.join(OUT, f"{name}.tif")
     vrt = out.replace(".tif", ".vrt")
     subprocess.run(["gdalbuildvrt", vrt] + parts, check=True, capture_output=True)
-    subprocess.run(["gdal_translate", "-of", "GTiff", "-co", "COMPRESS=DEFLATE",
-                    "-co", "TILED=YES", vrt, out], check=True, capture_output=True)
+    subprocess.run(["gdal_translate", "-of", "GTiff", "-co", "COMPRESS=DEFLATE", "-co", "TILED=YES", vrt, out], check=True, capture_output=True)
     for f in parts + [vrt]:
         os.remove(f)
     print(f"  wrote {os.path.basename(out)} ({os.path.getsize(out)/1e6:.1f} MB)", flush=True)
@@ -1784,8 +1638,7 @@ def main():
     t = download(occ.toByte(), "water_occurrence_1984_2021")
     quicklook(t, "water_occurrence", bands=(1,), vmin=0, vmax=100)
 
-    harmonic = os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012",
-                            "mndwi_harmonic_2012-02-22.tif")
+    harmonic = os.path.join(ROOT, "03.outputs", "TIF", "harmonic_2012", "mndwi_harmonic_2012-02-22.tif")
 
     for date, what in DATES:
         print(f"{date}: {what}", flush=True)
@@ -2016,6 +1869,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_fill.csv
 #| output: false
 if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_top.csv")) {
   need <- dplyr::tibble(date = c("2012-02-20", "2012-02-22", "2012-03-29", "2012-09-26", "2012-02-22", "2012-04-19", "2012-09-26"), code = c(4L, 4L, 4L, 3L, 1L, 1L, 1L), k = c(8, 4, 12, 4, 4, 4, 4))
+
   # Every candidate already labelled, kept 500 m away so a new candidate never sits beside an earlier one
   old <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_select = c(id, x, y), show_col_types = FALSE))) |> dplyr::semi_join(readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_labels.csv", col_types = "cic"), by = "id")
   Lm <- lapply(setNames(unique(need$date), unique(need$date)), layers)
@@ -2075,10 +1929,12 @@ if (!file.exists("03.outputs/SHP/training_points_chilwa_2012.shp")) {
     pool <- dplyr::filter(lab, area == q$area[i], code == q$code[i])
     for (s in seq_len(q$take[i])) { pool <- pool[order(load[pool$date], pool$id), ]; picked <- c(picked, pool$id[1]); load[pool$date[1]] <- load[pool$date[1]] + 1; pool <- pool[-1, ] }
   }
+
   # Three points at Machinga mountain and five in the south-eastern interior, closed to travel during the fieldwork, moved to labelled points of the same class and date on other shores
   moves <- c("A2-034" = "A1-037", "A6-019" = "A4-035", "A2-035" = "A1-040", "A6-021" = "A1-101", "A2-039" = "A4-038", "A2-047" = "A1-105", "A2-055" = "A4-053", "A6-035" = "A3-112")
   picked[match(names(moves), picked)] <- moves
   lab <- dplyr::bind_rows(lab, readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_candidates_extra.csv", col_types = "cciiddddd") |> dplyr::inner_join(readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_labels.csv", col_types = "cic"), by = "id"))
+
   # Dry vegetation and bare soil raised to six points per date, taken in turn across areas and kept 500 m from every other point
   more <- dplyr::bind_rows(lapply(c("more", "fill"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates_%s.csv", f), col_types = "cciidddddd") |> dplyr::mutate(src = f))) |> dplyr::inner_join(readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_labels.csv", col_types = "cic"), by = "id")
   need <- dplyr::tibble(date = rep(dates, 2), code = rep(3:4, each = 6), n = c(3, 1, 5, 0, 4, 6, 6, 4, 5, 3, 1, 0))
@@ -2089,10 +1945,12 @@ if (!file.exists("03.outputs/SHP/training_points_chilwa_2012.shp")) {
     for (j in seq_len(nrow(pool))) if (got < need$n[i] && min(sqrt((xy[, 1] - pool$x[j])^2 + (xy[, 2] - pool$y[j])^2)) >= 500) { picked <- c(picked, pool$id[j]); xy <- rbind(xy, c(pool$x[j], pool$y[j])); got <- got + 1 }
   }
   lab <- dplyr::bind_rows(lab, dplyr::select(more, -to_water, -src))
+
   # Twelve points flagged by the diagnostics were reviewed on the 15 m image, seven relabelled to the code given and the rest dropped, with the six flagged again after relabelling and two flagged after the top-up
   review <- c("1053" = 3L, "1201" = 2L, "2017" = 3L, "2202" = 2L, "3003" = 2L, "3224" = 2L, "6025" = 2L, "2031" = NA, "3240" = NA, "1008" = NA, "1016" = NA, "1036" = NA, "3027" = NA, "3229" = NA, "3236" = NA, "3006" = NA, "1413" = NA)
   pts <- dplyr::filter(lab, id %in% picked) |> dplyr::transmute(cand = id, id = area * 1000L + as.integer(sub(".*-", "", cand)), area, date = as.Date(date), code, class = c("open water", "flooded vegetation", "dry vegetation", "bare soil")[code], feature, lon, lat) |> dplyr::relocate(id)
   pts <- pts |> dplyr::mutate(code = dplyr::if_else(as.character(id) %in% names(review), review[as.character(id)], code)) |> dplyr::filter(!is.na(code)) |> dplyr::mutate(class = c("open water", "flooded vegetation", "dry vegetation", "bare soil")[code])
+
   # Class and date cells below six points topped up, spare labelled points first and then the chilwa-candidates-top draw, kept 500 m from every other point, with areas 2 and 6 taken only from draws held near the water
   pool <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill", "_top"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_types = readr::cols(date = "c", area = "i", .default = "?")) |> dplyr::mutate(src = f))) |> dplyr::inner_join(readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_labels.csv", col_types = "cic"), by = "id") |> dplyr::mutate(num = area * 1000L + as.integer(sub(".*-", "", id))) |> dplyr::filter(!id %in% pts$cand, !num %in% as.integer(names(review)), !id %in% names(moves), !area %in% c(2, 6) | dplyr::coalesce(to_water, Inf) <= 1000) |> dplyr::mutate(r = dplyr::row_number(), .by = c(src, area, date, code)) |> dplyr::arrange(src == "_top", r, area)
   short <- tidyr::expand_grid(date = dates, code = 1:4) |> dplyr::left_join(dplyr::count(pts, date = as.character(date), code), by = c("date", "code")) |> dplyr::mutate(n = 6L - dplyr::coalesce(n, 0L)) |> dplyr::filter(n > 0)
@@ -2115,12 +1973,12 @@ if (!file.exists("03.outputs/SHP/training_points_chilwa_2012.shp")) {
 compute_indices <- function(image) {
   blue<-image$select("blue"); green<-image$select("green"); red<-image$select("red")
   nir<-image$select("nir"); swir1<-image$select("swir1"); swir2<-image$select("swir2")
-  ndwi   <- green$subtract(nir)$divide(green$add(nir))$rename("NDWI")
-  mndwi  <- green$subtract(swir1)$divide(green$add(swir1))$rename("MNDWI")
+  ndwi <- green$subtract(nir)$divide(green$add(nir))$rename("NDWI")
+  mndwi <- green$subtract(swir1)$divide(green$add(swir1))$rename("MNDWI")
   aweish <- blue$add(green$multiply(2.5))$subtract(nir$add(swir1)$multiply(1.5))$
     subtract(swir2$multiply(0.25))$rename("AWEIsh")
-  wri    <- green$add(red)$divide(nir$add(swir1))$rename("WRI")
-  ndpi   <- swir1$subtract(green)$divide(swir1$add(green))$rename("NDPI")
+  wri <- green$add(red)$divide(nir$add(swir1))$rename("WRI")
+  ndpi <- swir1$subtract(green)$divide(swir1$add(green))$rename("NDPI")
   image$addBands(c(ndwi, mndwi, aweish, wri, ndpi))$copyProperties(image, list("system:time_start"))
 }
 if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_spectra.csv")) {
@@ -2202,8 +2060,7 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_diagnostics.xlsx
   md <- md[order(as.integer(names(md)))]
   check <- data.frame(id = s$id, date = s$date, class = s$class, loo_class = ld$class, loo_posterior = apply(ld$posterior, 1, max), mahalanobis_d2 = md, outlier = md > stats::qchisq(0.975, length(bands))) |> dplyr::filter(class != loo_class | outlier)
   loo <- data.frame(measure = c("leave-one-out agreement, all classes", paste("leave-one-out agreement,", cl)), value = c(mean(ld$class == s$class), sapply(cl, function(k) mean(ld$class[s$class == k] == k))))
-  sheets <- list(
-    design_counts = list("Training points per class by photograph date and by sampling area.", counts),
+  sheets <- list(design_counts = list("Training points per class by photograph date and by sampling area.", counts),
     design_tests = list("Association of class with date and with area. Cramer's V and Fisher's exact test, p simulated from 100,000 tables.", design),
     spatial = list("Spacing and spatial clustering of classes. Nearest neighbours measured in UTM zone 36S.", spatial),
     describe = list("Feature statistics per class, with the Shapiro-Wilk test of normality. Reflectance as a fraction, indices unitless.", describe),
@@ -2243,10 +2100,12 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
   bands <- c("blue", "green", "red", "nir", "swir1", "swir2")
   inputs <- c("red", "green", "nir", "swir2", "swir1", "MNDWI", "blue", "WRI", "AWEIsh", "water_frac", "flooded_veg_frac")
   s <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_spectra.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date), class = factor(class, levels = cl), block = dplyr::if_else(area %in% 5:6, "north", as.character(area)))
+
   # Endmembers are the median spectrum of each class among the training points of a date, or of all training dates where the date has none of that class
   endmembers <- function(tr, d) {
     t(sapply(cl, function(k) { x <- tr[tr$class == k & tr$date %in% d, bands]; if (!nrow(x)) x <- tr[tr$class == k, bands]; apply(x, 2, stats::median) }))
   }
+
   # Fully constrained unmixing, fractions summing to one and none negative, as in Section 2.2.6
   unmix <- function(x, E) {
     Et <- t(E)
@@ -2258,6 +2117,7 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
     dplyr::bind_cols(d, as.data.frame(f))
   }
   fit <- function(tr, mtry, importance = FALSE) { set.seed(2020); randomForest::randomForest(x = as.data.frame(tr[, inputs]), y = tr$class, ntree = 500, mtry = mtry, importance = importance) }
+
   # The number of inputs tried at each split is tuned by an inner cross-validation inside each training set, holding out each remaining block in turn, with fractions unmixed from the inner training points only
   mtry_grid <- seq_along(inputs)
   inner <- function(tr0, key) {
@@ -2267,6 +2127,7 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
       dplyr::bind_rows(lapply(mtry_grid, function(k) data.frame(mtry = k, n = nrow(ite), correct = sum(stats::predict(fit(itr, k), as.data.frame(ite[, inputs])) == ite$class))))
     })) |> dplyr::summarise(inner_accuracy = sum(correct) / sum(n), .by = mtry)
   }
+
   # Ties go to the value nearest the default, the square root of the number of inputs
   pick <- function(t) { b <- t[t$inner_accuracy == max(t$inner_accuracy), ]; b[which.min(abs(b$mtry - floor(sqrt(length(inputs))))), ] }
   run <- function(design, key) {
@@ -2276,13 +2137,14 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
       tr <- add_fractions(tr0, tr0); te <- add_fractions(te, tr0, own_date = key != "date")
       m <- fit(tr, best$mtry)
       list(pred = data.frame(design = design, fold = b, id = te$id, class = te$class, predicted = stats::predict(m, as.data.frame(te[, inputs])), mtry = best$mtry, inner_accuracy = best$inner_accuracy),
-           tune = data.frame(design = design, fold = b, tune))
+        tune = data.frame(design = design, fold = b, tune))
     })
     list(pred = dplyr::bind_rows(lapply(out, `[[`, "pred")), tune = dplyr::bind_rows(lapply(out, `[[`, "tune")))
   }
   runs <- list(run("held-out area", "block"), run("held-out date", "date"))
   pred <- dplyr::bind_rows(lapply(runs, `[[`, "pred")) |> dplyr::mutate(predicted = factor(predicted, levels = cl))
   tune_tbl <- dplyr::bind_rows(lapply(runs, `[[`, "tune"))
+
   # Overfitting is the error rate of the held-out folds over that of the inner cross-validation of the training folds, rejected above 1.1
   score <- function(p) {
     cm <- table(reference = p$class, predicted = p$predicted); n <- sum(cm); po <- sum(diag(cm)) / n; pe <- sum(rowSums(cm) * colSums(cm)) / n^2
@@ -2294,6 +2156,7 @@ if (!all(file.exists(c("03.outputs/TABLES/training_points_chilwa_2012_class.xlsx
   class_tbl <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) { cm <- table(p$class, p$predicted); data.frame(design = p$design[1], class = cl, reference_n = rowSums(cm), mapped_n = colSums(cm), omission_error = 1 - diag(cm) / rowSums(cm), commission_error = 1 - diag(cm) / colSums(cm)) }))
   confusion <- dplyr::bind_rows(lapply(split(pred, pred$design), function(p) as.data.frame.matrix(table(p$class, p$predicted)) |> tibble::rownames_to_column("reference") |> dplyr::mutate(design = p$design[1], .before = 1)))
   full <- add_fractions(s, s)
+
   # The random forest fitted on all 153 points is tuned the same way, by inner cross-validation over the area blocks
   tune_full <- inner(s, "block"); best_full <- pick(tune_full)
   tune_tbl <- dplyr::bind_rows(tune_tbl, data.frame(design = "all points, area blocks", fold = "all", tune_full))
@@ -2335,6 +2198,7 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_map_areas.xlsx")
     bad <- qa$bitwiseAnd(2L)$Or(qa$bitwiseAnd(4L))$Or(qa$bitwiseAnd(8L))$Or(qa$bitwiseAnd(16L))$Or(qa$bitwiseAnd(32L))
     img$select(c("SR_B1", "SR_B2", "SR_B3", "SR_B4", "SR_B5", "SR_B7"), bands)$multiply(0.0000275)$add(-0.2)$updateMask(bad$eq(0))
   }
+
   # The same median composite of clear Landsat 7 views within 24 days of each date that supplied the training spectra
   for (d in dates) for (b in bands) {
     f <- sprintf("03.outputs/TIF/class_2012/%s_%s.tif", d, b)
@@ -2346,6 +2210,7 @@ if (!file.exists("03.outputs/TABLES/training_points_chilwa_2012_map_areas.xlsx")
       download.file(img$getDownloadURL(list(region = region, scale = 30L, crs = "EPSG:32736", format = "GEO_TIFF")), f, mode = "wb", quiet = TRUE)
     }
   }
+
   # Fully constrained unmixing for every pixel at once, taking the best feasible least-squares solution over the 15 subsets of the four endmembers
   fcls <- function(X, E) {
     best <- matrix(NA_real_, nrow(X), 4); err <- rep(Inf, nrow(X)); Xt <- t(X)
@@ -2398,6 +2263,7 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
   months <- 1:9
   asset <- "projects/manuscripts-december/assets/chilwa/histarfm_inputs_2012"
   dir.create("03.outputs/TIF/histarfm_2012", showWarnings = FALSE)
+
   # Clear surface reflectance with the bright-value screen of Moreno-Martinez et al. (2020); their NDVI screen is left out because open water lies below it
   ls_prep <- function(img) {
     qa <- img$select("QA_PIXEL")
@@ -2406,14 +2272,17 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
     bright <- sr$select(c("blue", "green", "red"))$reduce(ee$Reducer$max())$gt(0.4)$Or(sr$select(c("nir", "swir1", "swir2"))$reduce(ee$Reducer$max())$gt(0.7))
     ee$Image(sr$toFloat()$updateMask(bad$eq(0))$updateMask(bright$Not())$copyProperties(img, list("system:time_start")))
   }
+
   # Landsat 4-5 TM Collection 2 Level-2 surface reflectance
   # https://doi.org/10.5066/P9IAXOVV ; no inputs manifest row exists for it
   l5 <- ee$ImageCollection("LANDSAT/LT05/C02/T1_L2")$filterBounds(region)
+
   # Landsat 7 ETM+ Collection 2 Level-2 surface reflectance
   # https://doi.org/10.5066/P9C7I13B ; no inputs manifest row exists for it
   l7 <- ee$ImageCollection("LANDSAT/LE07/C02/T1_L2")$filterBounds(region)
   ls_raw <- l5$merge(l7)
   ls_all <- ls_raw$map(ls_prep)
+
   # R, the Landsat error, pooled per band from the spread between clear views of the same pixel within one month, 2002 to 2011
   acq <- as.Date(unlist(ls_raw$filterDate("2002-01-01", "2012-01-01")$aggregate_array("DATE_ACQUIRED")$getInfo()))
   ym <- dplyr::count(data.frame(y = as.integer(format(acq, "%Y")), m = as.integer(format(acq, "%m"))), y, m) |> dplyr::filter(n >= 2)
@@ -2461,6 +2330,7 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
     rgee::ee_monitoring(task, task_time = 60, eeTaskList = FALSE, max_attempts = 100000, quiet = TRUE)
   }
   inp <- ee$Image(asset)
+
   # The two linked estimators of HISTARFM, Eqs. (1) to (3), (7), (8) and (10) to (16) of Moreno-Martinez et al. (2020), run month by month; withheld names a month whose Landsat view is left out
   run_filter <- function(b, kmax, withheld = 0) {
     a <- inp$select(paste0("a_", b)); s <- inp$select(paste0("b_", b)); pm <- inp$select(paste0("p_", b))
@@ -2486,6 +2356,7 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
     }
     list(x = xf, sd = P$add(Tk)$sqrt()$updateMask(xf$mask()), obs = has, z = zk)
   }
+
   # Each raster is fetched to a temporary file and retried, since Earth Engine answers some requests with a 503 when busy
   get <- function(img, f) {
     for (i in 1:5) {
@@ -2505,6 +2376,7 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
     }
     get(run_filter("green", k)$obs, sprintf("03.outputs/TIF/histarfm_2012/m%02d_observed.tif", k))
   }
+
   # Holdout as in Moreno-Martinez et al. (2020), with each month's Landsat view withheld and predicted, against the predicted error
   holdout <- dplyr::bind_rows(lapply(out_months, function(k) dplyr::bind_rows(lapply(bands, function(b) {
     h <- run_filter(b, k, withheld = k); e <- h$x$subtract(h$z)
@@ -2512,6 +2384,7 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
     if (is.null(v$mae_mean)) return(NULL)
     data.frame(month = month.name[k], band = b, pixels = v$mae_count, mean_error = v$me_mean, mae = v$mae_mean, rmse = sqrt(v$mse_mean), predicted_sd = sqrt(v$w_mean))
   }))))
+
   # The random forest of chunk chilwa-points-class, with each date's endmembers, read on the fused image of that date's month
   loadNamespace("randomForest")
   m <- readRDS("03.outputs/training_points_chilwa_2012_class.rds")
@@ -2547,6 +2420,7 @@ if (!file.exists("03.outputs/TABLES/histarfm_2012.xlsx")) {
     km2 <- prod(terra::res(r)) / 1e6; obs <- X[keep, "observed"] > 0
     data.frame(date = d, class = cl, area_km2 = tabulate(pred, 4) * km2, observed_km2 = tabulate(pred[obs], 4) * km2, filled_km2 = tabulate(pred[!obs], 4) * km2, no_estimate_km2 = (terra::ncell(r) - length(keep)) * km2)
   }))
+
   # The 153 training points read on the fused image, split by whether their pixel had a Landsat 7 view that month
   pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp") |> terra::project("EPSG:32736")
   points_tbl <- dplyr::bind_rows(lapply(dates, function(d) {
@@ -2591,6 +2465,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_hard.csv
   town <- terra::buffer(terra::project(terra::vect(cbind(35.578, -15.377), crs = "EPSG:4326"), "EPSG:32736"), 1500)
   m <- readRDS("03.outputs/training_points_chilwa_2012_class.rds")
   em <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_endmembers.csv", show_col_types = FALSE) |> dplyr::mutate(date = as.character(date))
+
   # Fully constrained unmixing of each pixel, the same as the chilwa-histarfm chunk
   fcls <- function(X, E) {
     best <- matrix(NA_real_, nrow(X), 4); err <- rep(Inf, nrow(X)); Xt <- t(X)
@@ -2610,6 +2485,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_hard.csv
     x <- data.frame(X, MNDWI = (X[, "green"] - X[, "swir1"]) / (X[, "green"] + X[, "swir1"]), WRI = (X[, "green"] + X[, "red"]) / (X[, "nir"] + X[, "swir1"]), AWEIsh = X[, "blue"] + 2.5 * X[, "green"] - 1.5 * (X[, "nir"] + X[, "swir1"]) - 0.25 * X[, "swir2"], water_frac = fr[, 1], flooded_veg_frac = fr[, 2])
     do.call(rbind, lapply(split(seq_len(nrow(x)), ceiling(seq_len(nrow(x)) / 2e5)), function(i) stats::predict(m, x[i, ], type = "prob")))
   }
+
   # Every candidate drawn before, labelled or not, and every training point, kept 500 m away
   old <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill", "_top"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_select = c(x, y), show_col_types = FALSE)))
   quota <- c("open water | flooded vegetation" = 6, "flooded vegetation | dry vegetation" = 6, "dry vegetation | bare soil" = 4, "other" = 4)
@@ -2647,13 +2523,14 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_hard.csv
       for (j in pool) if (got < quota[[p]] && min(sqrt((taken[, 1] - xy[j, 1])^2 + (taken[, 2] - xy[j, 2])^2)) >= 500) { picked <- c(picked, j); taken <- rbind(taken, xy[j, ]); got <- got + 1 }
     }
     dplyr::tibble(date = d, x = xy[picked, 1], y = xy[picked, 2], pair = pair[picked], margin = round(top[picked] - second[picked], 3),
-                  p_ow = round(P[picked, 1], 3), p_fv = round(P[picked, 2], 3), p_dv = round(P[picked, 3], 3), p_bs = round(P[picked, 4], 3))
+      p_ow = round(P[picked, 1], 3), p_fv = round(P[picked, 2], 3), p_dv = round(P[picked, 3], 3), p_bs = round(P[picked, 4], 3))
   }))
   hard$area <- apply(sapply(1:6, function(a) sqrt((hard$x - centres[a, 1])^2 + (hard$y - centres[a, 2])^2)), 1, which.min)
   hard <- hard |> dplyr::arrange(area, date) |> dplyr::mutate(id = sprintf("A%d-%03d", area, 600 + dplyr::row_number()), .by = area)
   ll <- terra::geom(terra::project(terra::vect(as.data.frame(hard), geom = c("x", "y"), crs = "EPSG:32736"), "EPSG:4326"))
   hard <- hard |> dplyr::mutate(lon = round(ll[, "x"], 6), lat = round(ll[, "y"], 6)) |> dplyr::select(id, date, area, lon, lat, x, y, pair, margin, p_ow, p_fv, p_dv, p_bs)
   readr::write_csv(hard, "03.outputs/CSV/training_points_chilwa_2012_candidates_hard.csv")
+
   # The layer for labelling carries no model output, so the forest's guess cannot steer the label
   sf::st_write(sf::st_as_sf(dplyr::transmute(hard, id, date, area, label = NA_character_, lon, lat), coords = c("lon", "lat"), crs = 4326), "03.outputs/SHP/training_points_chilwa_2012_candidates_hard.gpkg", delete_dsn = TRUE, quiet = TRUE)
   for (d in dates) {
@@ -2688,8 +2565,10 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_blind.cs
   areas <- dplyr::tibble(area = 1:6, x = c(35.70, 35.83, 35.565, 35.635, 35.66, 35.545), y = c(-15.515, -15.42, -15.31, -15.335, -15.185, -15.12))
   centres <- terra::geom(terra::project(terra::vect(as.matrix(areas[, c("x", "y")]), crs = "EPSG:4326"), "EPSG:32736"))[, c("x", "y")]
   town <- terra::buffer(terra::project(terra::vect(cbind(35.578, -15.377), crs = "EPSG:4326"), "EPSG:32736"), 1500)
+
   # Every earlier candidate and every hard candidate, kept 500 m away so the blind sample shares no site with training
   old <- dplyr::bind_rows(lapply(c("", "_extra", "_more", "_fill", "_top", "_hard"), function(f) readr::read_csv(sprintf("03.outputs/CSV/training_points_chilwa_2012_candidates%s.csv", f), col_select = c(x, y), show_col_types = FALSE)))
+
   # Fifty points per mapped class, spread evenly over the six dates, as a stratified random sample of the HISTARFM maps (Olofsson et al., 2014)
   per <- matrix(c(9, 9, 8, 8, 8, 8), nrow = 6, ncol = 4)
   set.seed(4242)
@@ -2723,6 +2602,7 @@ if (!file.exists("03.outputs/CSV/training_points_chilwa_2012_candidates_blind.cs
   blind <- blind[sample.int(nrow(blind)), ] |> dplyr::arrange(area) |> dplyr::mutate(id = sprintf("A%d-%03d", area, 800 + dplyr::row_number()), .by = area)
   ll <- terra::geom(terra::project(terra::vect(as.data.frame(blind), geom = c("x", "y"), crs = "EPSG:32736"), "EPSG:4326"))
   blind <- blind |> dplyr::mutate(lon = round(ll[, "x"], 6), lat = round(ll[, "y"], 6))
+
   # The mapped class and stratum areas sit in their own file for the area-weighted estimators, so the labelling layer and chips stay blind
   readr::write_csv(dplyr::select(blind, id, date, area, lon, lat, x, y), "03.outputs/CSV/training_points_chilwa_2012_candidates_blind.csv")
   readr::write_csv(dplyr::select(blind, id, date, map_class, stratum_km2, eligible_km2), "03.outputs/CSV/training_points_chilwa_2012_blind_strata.csv")
@@ -2763,6 +2643,7 @@ dates <- c("2012-02-20", "2012-02-22", "2012-03-29", "2012-04-19", "2012-05-20",
 bands <- c("BLUE", "GREEN", "RED", "NIR08", "SWIR16", "SWIR22")
 cl <- c("open water", "flooded vegetation", "dry vegetation", "bare soil")
 types <- c("open water" = "WATER", "flooded vegetation" = "FLOODVEG", "dry vegetation" = "DRYVEG", "bare soil" = "SOIL")
+
 # Reflectance is written in the integer encoding of Landsat Collection 2 Level-2,
 # reflectance = DN x 0.0000275 - 0.2, so the stock MPC LANDSAT-C2-L2 collection
 # reads it with no user configuration. sits drops reflectance outside 0 to 1, so
@@ -2774,23 +2655,26 @@ encode <- function(src, dir, d) for (i in seq_along(bands)) {
   r <- terra::clamp(terra::classify(terra::rast(sprintf(src, c("blue", "green", "red", "nir", "swir1", "swir2")[i])), cbind(-9999, NA)), 0, 1)
   terra::writeRaster(round((r + 0.2) / 0.0000275), f, datatype = "INT2U", NAflag = 0, gdal = "COMPRESS=DEFLATE", overwrite = TRUE)
 }
+
 # Both sources derive from Landsat 7 ETM+ Collection 2 Tier 1 Level 2 surface reflectance,
 # https://doi.org/10.5066/P9TU80IG ; no inputs manifest row exists for it
 for (d in dates) {
   encode(paste0("03.outputs/TIF/class_2012/", d, "_%s.tif"), file.path(sits_dir, "landsat7", d), d)
   encode(paste0("03.outputs/TIF/histarfm_2012/m", substr(d, 6, 7), "_%s.tif"), file.path(sits_dir, "histarfm", d), d)
 }
+
 # An image's cube with the three water indices (Table 2), and with the mixture
 # shares where endmembers are given. sits reuses files already written.
 date_cube <- function(source, d, em = NULL) {
   dir <- file.path(sits_dir, "derived", source, d); dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   cube <- sits_cube(source = "MPC", collection = "LANDSAT-C2-L2", data_dir = file.path(sits_dir, source, d),
-                    parse_info = c("X1", "X2", "tile", "band", "date"), bands = bands, progress = FALSE)
+    parse_info = c("X1", "X2", "tile", "band", "date"), bands = bands, progress = FALSE)
   cube <- sits_apply(cube, MNDWI = (GREEN - SWIR16) / (GREEN + SWIR16), normalized = FALSE, output_dir = dir, progress = FALSE)
   cube <- sits_apply(cube, WRI = (GREEN + RED) / (NIR08 + SWIR16), normalized = FALSE, output_dir = dir, progress = FALSE)
   cube <- sits_apply(cube, AWEISH = BLUE + 2.5 * GREEN - 1.5 * (NIR08 + SWIR16) - 0.25 * SWIR22, normalized = FALSE, output_dir = dir, progress = FALSE)
   if (is.null(em)) cube else sits_mixture_model(cube, endmembers = em, rmse_band = FALSE, output_dir = dir, progress = FALSE)
 }
+
 # Endmembers are the median spectrum of each class among the training points of
 # a date, or of all dates where the date has none of that class
 endmembers <- function(tr, d) {
@@ -2800,6 +2684,7 @@ endmembers <- function(tr, d) {
     tibble::tibble(TYPE = types[[k]], !!!lapply(v, stats::median))
   }))
 }
+
 # The training points, each read from the Landsat 7 composite of its own date.
 # They are the 153 points of participatory mapping and the hard candidates of
 # chunk chilwa-candidates-hard, labelled on the 15 m images without the model's
@@ -2809,13 +2694,12 @@ if (!file.exists("03.outputs/sits_2012_samples.rds")) {
   pts <- terra::vect("03.outputs/SHP/training_points_chilwa_2012.shp")
   area <- readr::read_csv("03.outputs/CSV/training_points_chilwa_2012_spectra.csv", show_col_types = FALSE)
   hard <- sf::st_read("03.outputs/SHP/training_points_chilwa_2012_candidates_hard.gpkg", quiet = TRUE)
-  p <- dplyr::bind_rows(
-    tibble::tibble(id = pts$id, area = area$area[match(pts$id, area$id)], source = "participatory",
-                   longitude = terra::geom(pts)[, "x"], latitude = terra::geom(pts)[, "y"], label = pts$class, date = as.character(pts$date)),
+  p <- dplyr::bind_rows(tibble::tibble(id = pts$id, area = area$area[match(pts$id, area$id)], source = "participatory",
+    longitude = terra::geom(pts)[, "x"], latitude = terra::geom(pts)[, "y"], label = pts$class, date = as.character(pts$date)),
     # Hard ids A1-601 onwards become 1601 onwards, the numbering of the participatory points
     tibble::tibble(id = hard$area * 1000L + as.integer(sub(".*-", "", hard$id)), area = hard$area, source = "hard",
-                   longitude = sf::st_coordinates(hard)[, 1], latitude = sf::st_coordinates(hard)[, 2], label = hard$label, date = as.character(hard$date))) |>
-    dplyr::mutate(start_date = as.Date(date), end_date = start_date)
+      longitude = sf::st_coordinates(hard)[, 1], latitude = sf::st_coordinates(hard)[, 2], label = hard$label, date = as.character(hard$date))) |>
+      dplyr::mutate(start_date = as.Date(date), end_date = start_date)
   samples <- dplyr::bind_rows(lapply(dates, function(d) {
     x <- sits_get_data(date_cube("landsat7", d), samples = p[p$date == d, ], progress = FALSE)
     i <- match(paste(round(x$longitude, 6), round(x$latitude, 6)), paste(round(p$longitude, 6), round(p$latitude, 6)))
@@ -2842,9 +2726,9 @@ samples <- readRDS("03.outputs/sits_2012_samples.rds")
 if (!file.exists("03.outputs/sits_2012_samples_pooled.rds")) {
   second <- sf::st_transform(sf::st_read("03.outputs/SHP/training_points_chilwa_2012_candidates_blind.gpkg", quiet = TRUE), 4326)
   p <- tibble::tibble(id = second$area * 1000L + as.integer(sub(".*-", "", second$id)), area = second$area, source = "second draw",
-                      longitude = sf::st_coordinates(second)[, 1], latitude = sf::st_coordinates(second)[, 2],
-                      label = second$label, date = as.character(second$date)) |>
-    dplyr::mutate(start_date = as.Date(date), end_date = start_date)
+    longitude = sf::st_coordinates(second)[, 1], latitude = sf::st_coordinates(second)[, 2],
+    label = second$label, date = as.character(second$date)) |> dplyr::mutate(start_date = as.Date(date), end_date = start_date)
+
   # Landsat 7 ETM+ Collection 2 Tier 1 Level 2 surface reflectance composites of chunk
   # sits-2012-cube, https://doi.org/10.5066/P9TU80IG ; no inputs manifest row exists for it
   x <- dplyr::bind_rows(lapply(dates, function(d) {
@@ -2876,10 +2760,10 @@ reviewed$label[match(relabel$id, reviewed$id)] <- relabel$new_label
 if (!file.exists("03.outputs/CSV/sits_2012_sample_check.csv")) {
   set.seed(2020)
   som <- sits_som_map(sits_select(reviewed, bands = c(bands, "MNDWI", "WRI", "AWEISH")),
-                      grid_xdim = 10L, grid_ydim = 10L, rlen = 100L, distance = "euclidean")
+    grid_xdim = 10L, grid_ydim = 10L, rlen = 100L, distance = "euclidean")
   q <- sits_som_clean_samples(som, keep = c("clean", "analyze", "remove"))
   tibble::tibble(id = reviewed$id[q$id_sample], source = reviewed$source[q$id_sample], date = reviewed$date[q$id_sample],
-                 label = q$label, eval = q$eval, prior_prob = q$prior_prob, post_prob = q$post_prob) |>
+    label = q$label, eval = q$eval, prior_prob = q$prior_prob, post_prob = q$post_prob) |>
     readr::write_csv("03.outputs/CSV/sits_2012_sample_check.csv")
 }
 sample_check <- readr::read_csv("03.outputs/CSV/sits_2012_sample_check.csv", show_col_types = FALSE)
@@ -2919,6 +2803,7 @@ if (!file.exists("03.outputs/PNG/sits_endmembers.png")) {
 # inputs tried at each split is tuned by an inner cross-validation of each training
 # set. Overfitting is the RMSE ratio and bias Theil's U bias, after Murphy et al. (2026).
 inputs <- c(bands, "MNDWI", "WRI", "AWEISH", "WATER", "FLOODVEG")
+
 # The shares are solved date by date, and the rows are put back in their input order
 add_fractions <- function(d, tr) {
   out <- dplyr::bind_rows(lapply(split(d, d$date), function(x) sits_mixture_model(x, endmembers = endmembers(tr, x$date[1]), rmse_band = FALSE, multicores = 1L, progress = FALSE)))
@@ -2934,8 +2819,10 @@ inner <- function(tr0, key) {
     tibble::tibble(mtry = k, inner_accuracy = sum(r) / nrow(tr0))
   }, mc.cores = 6L))
 }
+
 # Ties go to the value nearest the default, the square root of the number of inputs
 pick <- function(t, n = length(inputs)) { b <- t[t$inner_accuracy == max(t$inner_accuracy), ]; b[which.min(abs(b$mtry - floor(sqrt(n)))), ] }
+
 # Overall accuracy with its exact binomial interval, kappa, producer's and user's
 # accuracy, and the RMSE ratio and Theil's U bias of the class probabilities
 onehot <- function(p) outer(p$label, cl, "==") * 1
@@ -2946,9 +2833,9 @@ summarise_cv <- function(pred) dplyr::bind_rows(lapply(split(pred, pred$design),
   cm <- table(factor(te$label, cl), factor(te$class, cl)); n <- sum(cm); po <- sum(diag(cm)) / n; pe <- sum(rowSums(cm) * colSums(cm)) / n^2
   ci <- stats::binom.test(sum(diag(cm)), n)$conf.int
   tibble::tibble(design = p$design[1], points = n, correct = sum(diag(cm)), overall_accuracy = po, ci_low = ci[1], ci_high = ci[2], kappa = (po - pe) / (1 - pe),
-                 !!!stats::setNames(as.list(diag(cm) / rowSums(cm)), paste("producer", cl)), !!!stats::setNames(as.list(diag(cm) / colSums(cm)), paste("user", cl)),
-                 rmse_heldout = rmse(te), rmse_training_oob = rmse(ob), rmse_ratio = rmse(te) / rmse(ob), theil_u_bias = theil_bias(te),
-                 mtry = paste(sort(unique(te$mtry)), collapse = ", "))
+    !!!stats::setNames(as.list(diag(cm) / rowSums(cm)), paste("producer", cl)), !!!stats::setNames(as.list(diag(cm) / colSums(cm)), paste("user", cl)),
+    rmse_heldout = rmse(te), rmse_training_oob = rmse(ob), rmse_ratio = rmse(te) / rmse(ob), theil_u_bias = theil_bias(te),
+    mtry = paste(sort(unique(te$mtry)), collapse = ", "))
 }))
 if (!file.exists("03.outputs/CSV/sits_2012_accuracy_summary.csv")) {
   s <- sits_select(samples, bands = c(bands, "MNDWI", "WRI", "AWEISH"))
@@ -2965,6 +2852,7 @@ if (!file.exists("03.outputs/CSV/sits_2012_accuracy_summary.csv")) {
   pred <- dplyr::bind_rows(run("held-out area", "block"), run("held-out date", "date"))
   readr::write_csv(pred, "03.outputs/CSV/sits_2012_accuracy_predictions.csv")
   summarise_cv(pred) |> readr::write_csv("03.outputs/CSV/sits_2012_accuracy_summary.csv")
+
   # The random forest of the maps is tuned the same way, over the area blocks of all the training points
   readr::write_csv(inner(s, "block"), "03.outputs/CSV/sits_2012_tuning_all_points.csv")
 }
@@ -2998,6 +2886,7 @@ if (!file.exists("03.outputs/CSV/sits_2012_class_areas.csv")) {
 # sits solves the mixture shares with the endmembers of the 291 training points and
 # computes four water indices (Table 2), each with its published water threshold.
 yearly_dir <- file.path(sits_dir, "yearly")
+
 # Lake outline cut from HydroLAKES version 1.0,
 # https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip. No inputs manifest row exists for it.
 lake <- sf::st_transform(sf::st_read("02.inputs/SHP/lakes_site.shp", quiet = TRUE), 32736)
@@ -3006,6 +2895,7 @@ zone <- sf::st_intersection(sf::st_union(sf::st_buffer(lake, 15000)), sf::st_uni
 bb <- round(sf::st_bbox(zone) / 30) * 30
 grid <- terra::rast(xmin = bb[["xmin"]], xmax = bb[["xmax"]], ymin = bb[["ymin"]], ymax = bb[["ymax"]], res = 30, crs = "EPSG:32736")
 in_zone <- !is.na(terra::values(terra::rasterize(terra::vect(zone), grid))[, 1])
+
 # Digital Earth Africa annual Landsat geomedians, gm_ls5_ls7_annual for 1984 to 2012,
 # gm_ls8_annual for 2013 to 2020 and gm_ls8_ls9_annual from 2021, tiles x216 to x217
 # and y056 to y057, https://explorer.digitalearth.africa/stac/ ; no inputs manifest
@@ -3034,9 +2924,8 @@ if (!file.exists("03.outputs/CSV/sits_yearly_record.csv")) {
     fi <- cube$file_info[[1]]
     v <- function(b) terra::values(terra::rast(fi$path[fi$band == b]))[in_zone, 1]
     km2 <- function(x) sum(x, na.rm = TRUE) * 900 / 1e6
-    tibble::tibble(year = y,
-                   `mixture open water` = km2(v("WATER") / 10000), `mixture flooded vegetation` = km2(v("FLOODVEG") / 10000),
-                   MNDWI = km2(v("MNDWI") > 0), NDWI = km2(v("NDWI") > 0), AWEIsh = km2(v("AWEISH") > 0), WRI = km2(v("WRI") > 1))
+    tibble::tibble(year = y, `mixture open water` = km2(v("WATER") / 10000), `mixture flooded vegetation` = km2(v("FLOODVEG") / 10000),
+      MNDWI = km2(v("MNDWI") > 0), NDWI = km2(v("NDWI") > 0), AWEIsh = km2(v("AWEISH") > 0), WRI = km2(v("WRI") > 1))
   }))
   record$`mixture total inundated` <- record$`mixture open water` + record$`mixture flooded vegetation`
   readr::write_csv(record, "03.outputs/CSV/sits_yearly_record.csv")
@@ -3075,7 +2964,7 @@ STACK = os.path.join(ROOT, "02.inputs", "DATA", "landsat_pc_lake_zone", "stack")
 SCENES = os.path.join(ROOT, "03.outputs", "CSV", "landsat_scenes_lake.csv")
 os.makedirs(STACK, exist_ok=True)
 os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF",
-                  GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
+    GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
 
 # Lake outline cut from HydroLAKES version 1.0,
 # https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip. No inputs manifest row exists for it.
@@ -3094,8 +2983,7 @@ TOKEN = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
 
 if not os.path.exists(SCENES):
     body = {"collections": ["landsat-c2-l2"], "bbox": [35.553, -15.511, 35.855, -15.049],
-            "datetime": "1982-01-01T00:00:00Z/2025-12-31T23:59:59Z", "limit": 1000,
-            "query": {"eo:cloud_cover": {"lte": 80}}}
+        "datetime": "1982-01-01T00:00:00Z/2025-12-31T23:59:59Z", "limit": 1000, "query": {"eo:cloud_cover": {"lte": 80}}}
     url, items = f"{STAC}/search", []
     while True:
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
@@ -3104,9 +2992,8 @@ if not os.path.exists(SCENES):
         if not nxt: break
         body, url = nxt[0].get("body", body), nxt[0]["href"]
     rows = sorted(({"id": f["id"], "date": f["properties"]["datetime"][:10], "platform": f["properties"]["platform"],
-                    "row": f["properties"]["landsat:wrs_row"], "tier": f["properties"]["landsat:collection_category"],
-                    "cloud": f["properties"]["eo:cloud_cover"]}
-                   for f in items if f["properties"].get("landsat:wrs_path") == "167"), key=lambda r: r["id"])
+        "row": f["properties"]["landsat:wrs_row"], "tier": f["properties"]["landsat:collection_category"], "cloud": f["properties"]["eo:cloud_cover"]}
+        for f in items if f["properties"].get("landsat:wrs_path") == "167"), key=lambda r: r["id"])
     with open(SCENES, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 scenes = list(csv.DictReader(open(SCENES)))
@@ -3121,8 +3008,7 @@ def token():
 def band(href):
     arr = np.zeros((H, W), dtype=np.float32)
     with rasterio.open(href) as src:
-        reproject(rasterio.band(src, 1), arr, dst_transform=TF, dst_crs="EPSG:32736",
-                  resampling=Resampling.nearest, src_nodata=0, dst_nodata=0)
+        reproject(rasterio.band(src, 1), arr, dst_transform=TF, dst_crs="EPSG:32736", resampling=Resampling.nearest, src_nodata=0, dst_nodata=0)
     return arr
 
 def fetch(sid):
@@ -3145,7 +3031,7 @@ def fetch(sid):
 with ThreadPoolExecutor(max_workers=10) as ex:
     status = dict(f.result() for f in as_completed([ex.submit(fetch, s["id"]) for s in scenes]))
 print(f"{len(scenes)} scenes listed, {sum(v != 'kept' and not v.startswith('failed') for v in status.values())} fetched, "
-      f"{sum(v.startswith('failed') for v in status.values())} failed:", [k for k, v in status.items() if v.startswith("failed")])
+    f"{sum(v.startswith('failed') for v in status.values())} failed:", [k for k, v in status.items() if v.startswith("failed")])
 ```
 
 ```{python landsat-register-tier2}
@@ -3219,7 +3105,7 @@ if not os.path.exists(OUT):
                 c = corr(a, am, dy, dx)
                 if c == c and c > best[0]: best = (c, dy, dx)
         rows.append({"id": i, "date": scenes[i]["date"], "row": scenes[i]["row"], "tier": tier, "seen": round(float(am.mean()), 3),
-                     "dy_px": best[1], "dx_px": best[2], "r_shifted": round(best[0], 4), "r_unshifted": round(corr(a, am, 0, 0), 4)})
+            "dy_px": best[1], "dx_px": best[2], "r_shifted": round(best[0], 4), "r_unshifted": round(corr(a, am, 0, 0), 4)})
     with open(OUT, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     print(f"registered {len(rows)} scenes")
@@ -3265,6 +3151,7 @@ GAP, PX = 48, 0.0009
 
 if not all(os.path.exists(p) for p in OUT.values()):
     g = json.load(open(os.path.join(STACK, "grid.json"))); H, W = g["H"], g["W"]
+
     # Lake outline cut from HydroLAKES version 1.0,
     # https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip. No inputs manifest row exists for it.
     lake = gpd.read_file(os.path.join(ROOT, "02.inputs", "SHP", "lakes_site.shp")).to_crs(32736)
@@ -3336,9 +3223,8 @@ if not all(os.path.exists(p) for p in OUT.values()):
     rows = []
     for k, d in enumerate(dates):
         rows.append({"date": d, "platforms": " ".join(sorted({scenes[i]["platform"] for i in bydate[d]})),
-                     "tiers": " ".join(sorted({scenes[i]["tier"] for i in bydate[d]})), "seen": round(float(seen[k]), 4),
-                     "water_seen_km2": round(water[k].sum() * PX, 1),
-                     "water_km2": round(float(filled(valid[k], water[k], occurrence(k), *neighbours(k))), 1)})
+            "tiers": " ".join(sorted({scenes[i]["tier"] for i in bydate[d]})), "seen": round(float(seen[k]), 4),
+            "water_seen_km2": round(water[k].sum() * PX, 1), "water_km2": round(float(filled(valid[k], water[k], occurrence(k), *neighbours(k))), 1)})
     with open(OUT["water_filled"], "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
@@ -3350,8 +3236,8 @@ if not all(os.path.exists(p) for p in OUT.values()):
         for mk in rng.choice(masks, size=min(40, len(masks)), replace=False):
             obs = valid[t] & valid[mk]
             trials.append({"truth_date": dates[t], "mask_date": dates[mk], "mask": "strips" if dates[mk] in strips else "cloud",
-                           "seen": round(float(obs.mean()), 4), "true_km2": round(water[t].sum() * PX, 1),
-                           "filled_km2": round(float(filled(obs, water[t] & obs, occ, prev, nxt)), 1)})
+                "seen": round(float(obs.mean()), 4), "true_km2": round(water[t].sum() * PX, 1),
+                "filled_km2": round(float(filled(obs, water[t] & obs, occ, prev, nxt)), 1)})
     with open(OUT["fill_trials"], "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(trials[0])); w.writeheader(); w.writerows(trials)
 
@@ -3362,8 +3248,8 @@ if not all(os.path.exists(p) for p in OUT.values()):
         if not cand: continue
         j = min(cand, key=lambda j: abs(day[j] - day[i]))
         pairs.append({"date": dates[i], "clear_date": dates[j], "seen": r["seen"], "clear_km2": rows[j]["water_seen_km2"],
-                      "scaled_km2": round(water[i].sum() * PX / max(seen[i], 1e-6), 1),
-                      "filled_km2": round(float(filled(valid[i], water[i], occurrence(i, j), *neighbours(i, skip={j}))), 1)})
+            "scaled_km2": round(water[i].sum() * PX / max(seen[i], 1e-6), 1),
+            "filled_km2": round(float(filled(valid[i], water[i], occurrence(i, j), *neighbours(i, skip={j}))), 1)})
     with open(OUT["fill_pairs"], "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(pairs[0])); w.writeheader(); w.writerows(pairs)
     print(f"{len(rows)} dates, {len(trials)} masked trials, {len(pairs)} real pairs")
@@ -3432,18 +3318,16 @@ AOI = ee.Geometry(gj["features"][0]["geometry"] if gj.get("type") == "FeatureCol
 import geopandas as _gpd
 _lk = _gpd.read_file(os.path.join(ROOT, "02.inputs", "SHP", "lakes_site.shp")).to_crs(4326)
 LAKE = ee.Geometry(json.loads(json.dumps(_lk.geometry.union_all().__geo_interface__)))
-WET = LAKE.buffer(15000).intersection(AOI, maxError=100)   # everywhere the lake can reach
-WET_KM2 = 2895.0 + 1073.0    # measured: the ten-kilometre belt plus the lake outline
+WET = LAKE.buffer(15000).intersection(AOI, maxError=100) # everywhere the lake can reach
+WET_KM2 = 2895.0 + 1073.0 # measured: the ten-kilometre belt plus the lake outline
 
 START, END, STEP = datetime.date(1984, 1, 1), datetime.date(2024, 12, 31), 16
 AREA = ee.Image.pixelArea().divide(1e6).rename("km2")
 THRESH = 0.0
 
-LANDSAT = {"LT04": ("SR_B2", "SR_B5"), "LT05": ("SR_B2", "SR_B5"),
-           "LE07": ("SR_B2", "SR_B5"), "LC08": ("SR_B3", "SR_B6"),
-           "LC09": ("SR_B3", "SR_B6")}
-LS_SPAN = {"LT04": (1982, 1993), "LT05": (1984, 2012), "LE07": (1999, 2025),
-           "LC08": (2013, 2025), "LC09": (2021, 2025)}
+LANDSAT = {"LT04": ("SR_B2", "SR_B5"), "LT05": ("SR_B2", "SR_B5"), "LE07": ("SR_B2", "SR_B5"), "LC08": ("SR_B3", "SR_B6"), "LC09": ("SR_B3", "SR_B6")}
+LS_SPAN = {"LT04": (1982, 1993), "LT05": (1984, 2012), "LE07": (1999, 2025), "LC08": (2013, 2025), "LC09": (2021, 2025)}
+
 # MODIS Terra MOD09A1 version 6.1, https://doi.org/10.5067/MODIS/MOD09A1.061.
 # MODIS Aqua MYD09A1 version 6.1, https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MYD09A1.
 # No inputs manifest row exists for these.
@@ -3466,14 +3350,11 @@ def ls_mndwi(t0, t1):
         # Landsat 7 ETM+ Collection 2 Level-2, https://doi.org/10.5066/P9C7I13B.
         # Landsat 8 OLI Collection 2 Level-2, https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2.
         # No inputs manifest row exists for these.
-        col = (ee.ImageCollection(f"LANDSAT/{sensor}/C02/T1_L2")
-               .filterBounds(AOI).filterDate(t0.isoformat(), t1.isoformat()))
+        col = (ee.ImageCollection(f"LANDSAT/{sensor}/C02/T1_L2") .filterBounds(AOI).filterDate(t0.isoformat(), t1.isoformat()))
 
         def prep(img, green=green, swir=swir):
             qa = img.select("QA_PIXEL")
-            bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2))
-                   .Or(qa.bitwiseAnd(1 << 3)).Or(qa.bitwiseAnd(1 << 4))
-                   .Or(qa.bitwiseAnd(1 << 5)))
+            bad = (qa.bitwiseAnd(1 << 1).Or(qa.bitwiseAnd(1 << 2)) .Or(qa.bitwiseAnd(1 << 3)).Or(qa.bitwiseAnd(1 << 4)) .Or(qa.bitwiseAnd(1 << 5)))
             sr = img.select("SR_B.").multiply(0.0000275).add(-0.2)
             return sr.normalizedDifference([green, swir]).rename("m").updateMask(bad.eq(0))
 
@@ -3488,16 +3369,14 @@ def modis_mndwi(t0, t1):
     for cid, first in MODIS:
         if t1.year < first:
             continue
-        col = (ee.ImageCollection(cid).filterBounds(AOI)
-               .filterDate(t0.isoformat(), t1.isoformat()))
+        col = (ee.ImageCollection(cid).filterBounds(AOI) .filterDate(t0.isoformat(), t1.isoformat()))
 
         def prep(img):
             qa = img.select("StateQA")
             cloud = qa.bitwiseAnd(3).neq(0).Or(qa.bitwiseAnd(1 << 2).neq(0))
             g = img.select("sur_refl_b04").multiply(0.0001)
             s = img.select("sur_refl_b06").multiply(0.0001)
-            return (g.subtract(s).divide(g.add(s)).rename("m")
-                    .updateMask(cloud.Not()))
+            return (g.subtract(s).divide(g.add(s)).rename("m") .updateMask(cloud.Not()))
 
         col = col.map(prep)
         out = col if out is None else out.merge(col)
@@ -3508,22 +3387,17 @@ def stats(col, scale):
     """Water area and clear area in the window, from the median composite."""
     if col is None:
         return None
+
     # a window with no scene at all gives a median carrying no bands, which the
     # threshold cannot be applied to, so an empty fully-masked band stands in
     # and the row is dropped client-side on its zero scene count
-    med = ee.Image(ee.Algorithms.If(col.size().gt(0), col.median(),
-                                    ee.Image(0).rename("m").selfMask()))
+    med = ee.Image(ee.Algorithms.If(col.size().gt(0), col.median(), ee.Image(0).rename("m").selfMask()))
+
     # both areas come from one reduction over a two-band image, because Earth
     # Engine caps how many aggregations a single request may carry
-    two = (med.gt(THRESH).multiply(AREA).rename("water")
-           .addBands(med.mask().multiply(AREA).rename("clear")))
-    return ee.Dictionary({
-        "n": col.size(),
-        "area": two.reduceRegion(ee.Reducer.sum(), AOI, scale,
-                                 maxPixels=1e10, bestEffort=True),
-        "wet": two.reduceRegion(ee.Reducer.sum(), WET, scale,
-                                maxPixels=1e10, bestEffort=True),
-    })
+    two = (med.gt(THRESH).multiply(AREA).rename("water") .addBands(med.mask().multiply(AREA).rename("clear")))
+    return ee.Dictionary({"n": col.size(), "area": two.reduceRegion(ee.Reducer.sum(), AOI, scale, maxPixels=1e10, bestEffort=True),
+        "wet": two.reduceRegion(ee.Reducer.sum(), WET, scale, maxPixels=1e10, bestEffort=True),})
 
 
 def run(family, years, retries=3):
@@ -3536,7 +3410,7 @@ def run(family, years, retries=3):
         print(f"{len(done)} rows already on disk")
 
     todo = [s for s in steps() if s.year in years and (family, s.isoformat()) not in done]
-    CHUNK = 8   # aggregations per request, well inside the concurrency cap
+    CHUNK = 8 # aggregations per request, well inside the concurrency cap
     chunks = [todo[i:i + CHUNK] for i in range(0, len(todo), CHUNK)]
     print(f"{family}: {len(todo)} steps to compute in {len(chunks)} requests")
 
@@ -3568,23 +3442,16 @@ def run(family, years, retries=3):
             wclear = (g.get("wet") or {}).get("clear") or 0.0
             wwater = (g.get("wet") or {}).get("water") or 0.0
             wf = wclear / WET_KM2
-            done[(family, s.isoformat())] = {
-                "date": s.isoformat(), "year": s.year, "sensor_family": family,
-                "n_scenes": g["n"],
-                "water_km2": round(wwater, 1), "clear_km2": round(wclear, 1),
-                "clear_fraction": round(wf, 4),
-                "basin_water_km2": round(water, 1),
-                "basin_clear_fraction": round(clear / BASIN_KM2, 4),
-                "scale_m": scale,
-            }
+            done[(family, s.isoformat())] = {"date": s.isoformat(), "year": s.year, "sensor_family": family, "n_scenes": g["n"],
+                "water_km2": round(wwater, 1), "clear_km2": round(wclear, 1), "clear_fraction": round(wf, 4), "basin_water_km2": round(water, 1),
+                "basin_clear_fraction": round(clear / BASIN_KM2, 4), "scale_m": scale,}
             if wf >= 0.5:
                 vals.append(wwater)
         print(f"  {y}: {sum(1 for s in batch if (family, s.isoformat()) in done)}/{len(batch)} steps"
-              + (f", water {min(vals):,.0f} to {max(vals):,.0f} km2 where over half the lake area was clear"
-                 if vals else ""), flush=True)
+            + (f", water {min(vals):,.0f} to {max(vals):,.0f} km2 where over half the lake area was clear" if vals else ""), flush=True)
 
         fields = ["date", "year", "sensor_family", "n_scenes", "water_km2", "clear_km2",
-                  "clear_fraction", "basin_water_km2", "basin_clear_fraction", "scale_m"]
+            "clear_fraction", "basin_water_km2", "basin_clear_fraction", "scale_m"]
         with open(OUT, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=fields)
             w.writeheader()
@@ -3614,51 +3481,41 @@ if __name__ == "__main__":
 # Constants. Each is a measurement rather than a preference, and the origin of
 # every value is given beside it.
 
-csv_dir    <- here::here("03.outputs", "CSV")
-grid_start <- as.Date("1984-01-01")   # the first Landsat scene over the basin
-grid_end   <- as.Date("2025-12-31")
-grid_step  <- 16                      # the Landsat repeat interval, in days
-min_clear  <- 0.80                    # MODIS windows below this are left out
-min_seen   <- 0.10                    # Landsat dates with less of the lake zone seen are left out
-landsat_sd <- 40                      # km2, retrieval error of a clear look
-partial_k  <- 0.55                    # how fast MODIS variance grows with cloud
+csv_dir <- here::here("03.outputs", "CSV")
+grid_start <- as.Date("1984-01-01") # the first Landsat scene over the basin
+grid_end <- as.Date("2025-12-31")
+grid_step <- 16 # the Landsat repeat interval, in days
+min_clear <- 0.80 # MODIS windows below this are left out
+min_seen <- 0.10 # Landsat dates with less of the lake zone seen are left out
+landsat_sd <- 40 # km2, retrieval error of a clear look
+partial_k <- 0.55 # how fast MODIS variance grows with cloud
 
 step_dates <- seq(grid_start, grid_end, by = grid_step)
-step_of    <- function(d) as.integer(d - grid_start) %/% grid_step
+step_of <- function(d) as.integer(d - grid_start) %/% grid_step
 
 # The error of a filled Landsat date grows as less of the lake is seen. It is
 # taken from the masked trials of chunk landsat-fill-hidden, as the root mean
 # square error of the filled area in bins of the share seen.
 
 fill_error <- read_csv(file.path(csv_dir, "landsat_fill_trials.csv"), show_col_types = FALSE) |>
-  mutate(bin = cut(seen, c(0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.01), right = FALSE)) |>
-  group_by(bin) |>
-  filter(n() >= 20) |>
+  mutate(bin = cut(seen, c(0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.01), right = FALSE)) |> group_by(bin) |> filter(n() >= 20) |>
   summarise(seen = mean(seen), rmse = sqrt(mean((filled_km2 - true_km2)^2)), .groups = "drop")
 fill_sd <- function(s) approx(fill_error$seen, fill_error$rmse, xout = s, rule = 2)$y
 
 # One Landsat value per sixteen-day window, the inverse-variance mean of the
 # filled dates that fall in it.
 
-landsat <- read_csv(file.path(csv_dir, "landsat_water_filled.csv"), show_col_types = FALSE) |>
-  filter(seen >= min_seen) |>
-  mutate(step = step_of(as.Date(date)), var = landsat_sd^2 + fill_sd(seen)^2) |>
-  filter(step >= 0, step < length(step_dates)) |>
-  group_by(step) |>
-  summarise(area = sum(water_km2 / var) / sum(1 / var), var = 1 / sum(1 / var),
-            clear = max(seen), .groups = "drop") |>
-  mutate(family = "landsat")
+landsat <- read_csv(file.path(csv_dir, "landsat_water_filled.csv"), show_col_types = FALSE) |> filter(seen >= min_seen) |>
+  mutate(step = step_of(as.Date(date)), var = landsat_sd^2 + fill_sd(seen)^2) |> filter(step >= 0, step < length(step_dates)) |> group_by(step) |>
+  summarise(area = sum(water_km2 / var) / sum(1 / var), var = 1 / sum(1 / var), clear = max(seen), .groups = "drop") |> mutate(family = "landsat")
 
 # MODIS water area per window, scaled up from its clear share.
 
 modis <- read_csv(file.path(csv_dir, "optical_water_16day.csv"), show_col_types = FALSE) |>
-  filter(sensor_family == "modis", clear_fraction >= min_clear) |>
-  transmute(step = step_of(as.Date(date)), area = water_km2 / clear_fraction,
-            clear = clear_fraction, family = "modis")
+  filter(sensor_family == "modis", clear_fraction >= min_clear) |> transmute(step = step_of(as.Date(date)), area = water_km2 / clear_fraction,
+  clear = clear_fraction, family = "modis")
 
-bind_rows(landsat, modis) |>
-  count(family, name = "windows") |>
-  knitr::kable(caption = "Sixteen-day windows entering the record, by instrument.")
+bind_rows(landsat, modis) |> count(family, name = "windows") |> knitr::kable(caption = "Sixteen-day windows entering the record, by instrument.")
 ```
 
 
@@ -3673,24 +3530,14 @@ bind_rows(landsat, modis) |>
 # Landsat is the reference. MODIS is regressed onto it on the windows both
 # instruments saw at least 80% of.
 
-paired <- inner_join(
-  filter(landsat, clear >= min_clear) |> select(step, landsat = area),
-  select(modis, step, modis = area), by = "step")
+paired <- inner_join(filter(landsat, clear >= min_clear) |> select(step, landsat = area), select(modis, step, modis = area), by = "step")
 
 calibration <- lm(landsat ~ modis, data = paired)
-modis_sd    <- sd(residuals(calibration))
+modis_sd <- sd(residuals(calibration))
 
-tibble(
-  quantity = c("paired windows", "Pearson r", "residual standard deviation",
-               "intercept", "slope"),
-  value    = c(nrow(paired),
-               round(cor(paired$landsat, paired$modis), 3),
-               round(modis_sd, 1),
-               round(coef(calibration)[1], 1),
-               round(coef(calibration)[2], 3)),
-  units    = c("count", "correlation", "km2", "km2", "ratio")
-) |>
-  knitr::kable(caption = "Calibration of MODIS onto the Landsat reference.")
+tibble(quantity = c("paired windows", "Pearson r", "residual standard deviation", "intercept", "slope"), value = c(nrow(paired),
+  round(cor(paired$landsat, paired$modis), 3), round(modis_sd, 1), round(coef(calibration)[1], 1), round(coef(calibration)[2], 3)),
+  units = c("count", "correlation", "km2", "km2", "ratio")) |> knitr::kable(caption = "Calibration of MODIS onto the Landsat reference.")
 ```
 
 ```{r cube-fusion}
@@ -3701,32 +3548,17 @@ tibble(
 #| message: false
 #| comment: NA
 
-series <- bind_rows(
-  select(landsat, step, family, area, var),
-  modis |>
-    mutate(area = coef(calibration)[1] + coef(calibration)[2] * area,
-           var  = modis_sd^2 + (partial_k * (1 - clear) / pmax(clear, min_clear) * area)^2) |>
-    select(step, family, area, var)
-) |>
-  group_by(step) |>
-  summarise(y = sum(area / var) / sum(1 / var), r = 1 / sum(1 / var),
-            sensors = paste(sort(unique(family)), collapse = " + "), .groups = "drop") |>
-  right_join(tibble(step = seq_along(step_dates) - 1L), by = "step") |>
-  arrange(step) |>
-  mutate(date = step_dates[step + 1])
+series <- bind_rows(select(landsat, step, family, area, var), modis |> mutate(area = coef(calibration)[1] + coef(calibration)[2] * area,
+  var = modis_sd^2 + (partial_k * (1 - clear) / pmax(clear, min_clear) * area)^2) |> select(step, family, area, var)) |> group_by(step) |>
+  summarise(y = sum(area / var) / sum(1 / var), r = 1 / sum(1 / var), sensors = paste(sort(unique(family)), collapse = " + "), .groups = "drop") |>
+  right_join(tibble(step = seq_along(step_dates) - 1L), by = "step") |> arrange(step) |> mutate(date = step_dates[step + 1])
 
 design_row <- function(d) {
   frac <- (as.numeric(format(d, "%j")) - 1) / 365.25
   c(1, 0, cos(2 * pi * frac), sin(2 * pi * frac))
 }
 
-transition <- matrix(
-  c(1, 1, 0, 0,
-    0, 1, 0, 0,
-    0, 0, 1, 0,
-    0, 0, 0, 1),
-  nrow = 4, byrow = TRUE
-)
+transition <- matrix(c(1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1), nrow = 4, byrow = TRUE)
 
 # The level step variance q is multiplied by m in the refill months.
 
@@ -3780,9 +3612,9 @@ fit_noise <- function(y, r, H, mult = rep(1, length(y))) {
 }
 
 kalman_smooth <- function(y, r, H, q, r_scale, mult = rep(1, length(y))) {
-  n  <- length(y)
+  n <- length(y)
   Tm <- transition
-  r  <- r * r_scale
+  r <- r * r_scale
 
   xf <- matrix(0, n, 4)
   Pf <- array(0, c(n, 4, 4))
@@ -3795,7 +3627,7 @@ kalman_smooth <- function(y, r, H, q, r_scale, mult = rep(1, length(y))) {
   for (t in seq_len(n)) {
     x <- Tm %*% x
     P <- Tm %*% P %*% t(Tm) + process_noise(q, mult[t])
-    xp[t, ]   <- x
+    xp[t, ] <- x
     Pp[t, , ] <- P
 
     if (!is.na(y[t])) {
@@ -3805,7 +3637,7 @@ kalman_smooth <- function(y, r, H, q, r_scale, mult = rep(1, length(y))) {
       x <- x + k * as.numeric(y[t] - h %*% x)
       P <- P - k %*% (h %*% P)
     }
-    xf[t, ]   <- x
+    xf[t, ] <- x
     Pf[t, , ] <- P
   }
 
@@ -3815,14 +3647,12 @@ kalman_smooth <- function(y, r, H, q, r_scale, mult = rep(1, length(y))) {
   Ps <- Pf
   for (t in seq(n - 1, 1)) {
     C <- Pf[t, , ] %*% t(Tm) %*% solve(Pp[t + 1, , ])
-    xs[t, ]   <- xf[t, ] + C %*% (xs[t + 1, ] - xp[t + 1, ])
+    xs[t, ] <- xf[t, ] + C %*% (xs[t + 1, ] - xp[t + 1, ])
     Ps[t, , ] <- Pf[t, , ] + C %*% (Ps[t + 1, , ] - Pp[t + 1, , ]) %*% t(C)
   }
 
-  tibble(
-    mean = map_dbl(seq_len(n), \(t) as.numeric(H[t, ] %*% xs[t, ])),
-    sd   = map_dbl(seq_len(n), \(t) sqrt(max(H[t, ] %*% Ps[t, , ] %*% H[t, ], 1)))
-  )
+  tibble(mean = map_dbl(seq_len(n), \(t) as.numeric(H[t, ] %*% xs[t, ])),
+    sd = map_dbl(seq_len(n), \(t) sqrt(max(H[t, ] %*% Ps[t, , ] %*% H[t, ], 1))))
 }
 
 H <- t(sapply(series$date, design_row))
@@ -3831,49 +3661,28 @@ H <- t(sapply(series$date, design_row))
 # change faster then. The factor on its step variance in those months was
 # chosen by AIC, with one parameter more for any factor above 1.
 
-refill      <- as.integer(format(series$date, "%m")) %in% c(11, 12, 1, 2)
+refill <- as.integer(format(series$date, "%m")) %in% c(11, 12, 1, 2)
 choice_file <- file.path(csv_dir, "record_smoother_choice.csv")
 if (!file.exists(choice_file)) {
   map_dfr(c(1, 2, 4, 8, 16, 32, 64), function(k) {
     f <- fit_noise(series$y, series$r, H, ifelse(refill, k, 1))
-    tibble(factor = k, level_sd_km2 = sqrt(f[["q"]]), q = f[["q"]], s = f[["s"]],
-           log_lik = f[["ll"]], aic = -2 * f[["ll"]] + 2 * (2 + (k > 1)))
-  }) |>
-    write_csv(choice_file)
+    tibble(factor = k, level_sd_km2 = sqrt(f[["q"]]), q = f[["q"]], s = f[["s"]], log_lik = f[["ll"]], aic = -2 * f[["ll"]] + 2 * (2 + (k > 1)))
+  }) |> write_csv(choice_file)
 }
 smoother <- read_csv(choice_file, show_col_types = FALSE)
-chosen   <- slice_min(smoother, aic, n = 1)
-mult     <- ifelse(refill, chosen$factor, 1)
-noise    <- c(q = chosen$q, s = chosen$s)
-fit      <- kalman_smooth(series$y, series$r, H, q = noise[["q"]], r_scale = noise[["s"]], mult = mult)
+chosen <- slice_min(smoother, aic, n = 1)
+mult <- ifelse(refill, chosen$factor, 1)
+noise <- c(q = chosen$q, s = chosen$s)
+fit <- kalman_smooth(series$y, series$r, H, q = noise[["q"]], r_scale = noise[["s"]], mult = mult)
 
-record <- series |>
-  select(date, sensors) |>
-  bind_cols(fit) |>
-  mutate(
-    open_water = round(pmax(mean, 0), 1),
-    lower      = round(pmax(mean - 1.96 * sd, 0), 1),
-    upper      = round(mean + 1.96 * sd, 1),
-    source     = if_else(is.na(series$y), "carried by the model", "observed"),
-    era        = case_when(
-      date <  as.Date("2000-01-01") ~ "1984-1999",
-      date <  as.Date("2015-01-01") ~ "2000-2014",
-      TRUE                          ~ "2015-2025"
-    )
-  ) |>
+record <- series |> select(date, sensors) |> bind_cols(fit) |> mutate(open_water = round(pmax(mean, 0), 1),
+  lower = round(pmax(mean - 1.96 * sd, 0), 1), upper = round(mean + 1.96 * sd, 1),
+  source = if_else(is.na(series$y), "carried by the model", "observed"), era = case_when(date < as.Date("2000-01-01") ~ "1984-1999",
+  date < as.Date("2015-01-01") ~ "2000-2014", TRUE ~ "2015-2025")) |>
   select(date, era, open_water, lower, upper, source, sensors)
 
-record |>
-  group_by(era) |>
-  summarise(
-    steps     = n(),
-    observed  = sum(source == "observed"),
-    mean_km2  = round(mean(open_water)),
-    min_km2   = round(min(open_water)),
-    max_km2   = round(max(open_water)),
-    interval  = round(mean(upper - lower)),
-    .groups   = "drop"
-  ) |>
+record |> group_by(era) |> summarise(steps = n(), observed = sum(source == "observed"), mean_km2 = round(mean(open_water)),
+  min_km2 = round(min(open_water)), max_km2 = round(max(open_water)), interval = round(mean(upper - lower)), .groups = "drop") |>
   knitr::kable(caption = "The sixteen-day record by era, with the mean width of the 95% credible interval.")
 ```
 
@@ -3895,21 +3704,18 @@ record |>
 
 gap_file <- file.path(csv_dir, "record_gap_test.csv")
 if (!file.exists(gap_file)) {
-  landsat_only <- tibble(step = seq_along(step_dates) - 1L) |>
-    left_join(select(landsat, step, y = area, r = var, clear), by = "step")
+  landsat_only <- tibble(step = seq_along(step_dates) - 1L) |> left_join(select(landsat, step, y = area, r = var, clear), by = "step")
   noise_landsat <- fit_noise(landsat_only$y, landsat_only$r, H, mult)
   kept <- kalman_smooth(landsat_only$y, landsat_only$r, H, q = noise_landsat[["q"]], r_scale = noise_landsat[["s"]], mult = mult)
   gap_test <- map_dfr(1984:2024, function(yr) {
-    stretch <- which(step_dates >= as.Date(sprintf("%d-10-23", yr)) &
-                     step_dates <= as.Date(sprintf("%d-01-09", yr + 1)))
+    stretch <- which(step_dates >= as.Date(sprintf("%d-10-23", yr)) & step_dates <= as.Date(sprintf("%d-01-09", yr + 1)))
     removed <- stretch[!is.na(landsat_only$y[stretch]) & landsat_only$clear[stretch] >= 0.90]
     if (length(removed) == 0) return(NULL)
     y <- landsat_only$y
     y[stretch] <- NA
     rebuilt <- kalman_smooth(y, landsat_only$r, H, q = noise_landsat[["q"]], r_scale = noise_landsat[["s"]], mult = mult)
     tibble(year = yr, date = step_dates[removed], seen_km2 = landsat_only$y[removed],
-           rebuilt_km2 = rebuilt$mean[removed], rebuilt_sd = rebuilt$sd[removed],
-           fitted_km2 = kept$mean[removed])
+      rebuilt_km2 = rebuilt$mean[removed], rebuilt_sd = rebuilt$sd[removed], fitted_km2 = kept$mean[removed])
   })
   write_csv(gap_test, gap_file)
 }
@@ -3919,11 +3725,8 @@ if (!file.exists(gap_file)) {
 
 gap_summary_file <- file.path(csv_dir, "record_gap_test_summary.csv")
 if (!file.exists(gap_summary_file)) {
-  read_csv(gap_file, show_col_types = FALSE) |>
-    summarise(views = n(), rmse_km2 = sqrt(mean((rebuilt_km2 - seen_km2)^2)),
-              mean_error_km2 = mean(rebuilt_km2 - seen_km2),
-              inside_95 = mean(abs(rebuilt_km2 - seen_km2) <= 1.96 * rebuilt_sd)) |>
-    write_csv(gap_summary_file)
+  read_csv(gap_file, show_col_types = FALSE) |> summarise(views = n(), rmse_km2 = sqrt(mean((rebuilt_km2 - seen_km2)^2)),
+    mean_error_km2 = mean(rebuilt_km2 - seen_km2), inside_95 = mean(abs(rebuilt_km2 - seen_km2) <= 1.96 * rebuilt_sd)) |> write_csv(gap_summary_file)
 }
 
 # Runs of three or more steps, 48 days, with no observation, from 1995.
@@ -3934,9 +3737,7 @@ if (!file.exists(runs_file)) {
   last <- cumsum(runs$lengths)
   first <- last - runs$lengths + 1
   tibble(first_step = series$date[first], last_step = series$date[last], steps = runs$lengths) |>
-    filter(runs$values, steps >= 3, first_step >= as.Date("1995-01-01")) |>
-    mutate(last_day = last_step + grid_step - 1) |>
-    write_csv(runs_file)
+    filter(runs$values, steps >= 3, first_step >= as.Date("1995-01-01")) |> mutate(last_day = last_step + grid_step - 1) |> write_csv(runs_file)
 }
 ```
 
@@ -3951,13 +3752,9 @@ if (!file.exists(runs_file)) {
 # The record is written from the document itself, so the published file and the
 # numbers in this text cannot drift apart.
 
-readr::write_csv(
-  record,
-  here::here("03.outputs", "CSV", "chilwa_inundation_16day_manuscript.csv")
-)
+readr::write_csv(record, here::here("03.outputs", "CSV", "chilwa_inundation_16day_manuscript.csv"))
 
-cat(sprintf("wrote %d steps to 03.outputs/CSV/chilwa_inundation_16day_manuscript.csv\n",
-            nrow(record)))
+cat(sprintf("wrote %d steps to 03.outputs/CSV/chilwa_inundation_16day_manuscript.csv\n", nrow(record)))
 ```
 
 ```{r sits-yearly-summary}
@@ -3975,18 +3772,18 @@ if (!file.exists("03.outputs/CSV/sits_yearly_summary.csv")) {
     mean(!is.na(g) & g > 0)
   })
   readr::write_csv(tibble::tibble(year = years, coverage = coverage), "03.outputs/CSV/sits_yearly_coverage.csv")
+
   # The 16-day record is written by chunk record-write
   r16 <- readr::read_csv("03.outputs/CSV/chilwa_inundation_16day_manuscript.csv", show_col_types = FALSE) |>
-    dplyr::mutate(year = as.integer(format(as.Date(date), "%Y"))) |>
-    dplyr::summarise(`MNDWI 16-day record` = mean(open_water), .by = year)
+    dplyr::mutate(year = as.integer(format(as.Date(date), "%Y"))) |> dplyr::summarise(`MNDWI 16-day record` = mean(open_water), .by = year)
   yr <- dplyr::left_join(yearly_record[yearly_record$year %in% years[coverage >= 0.95], ], r16, by = "year")
   rec <- c("mixture open water", "mixture flooded vegetation", "mixture total inundated", "NDWI", "MNDWI", "AWEIsh", "WRI", "MNDWI 16-day record")
   dplyr::bind_rows(lapply(rec, function(k) {
     x <- yr[[k]]; ct <- stats::cor.test(x, yr$`mixture open water`)
     tibble::tibble(record = k, years = length(x), mean_km2 = mean(x), sd_km2 = stats::sd(x),
-                   min_km2 = min(x), min_year = yr$year[which.min(x)], max_km2 = max(x), max_year = yr$year[which.max(x)],
-                   share_of_total_inundated = mean(x) / mean(yr$`mixture total inundated`),
-                   r = unname(ct$estimate), r_low = ct$conf.int[1], r_high = ct$conf.int[2], df = unname(ct$parameter), p = ct$p.value)
+      min_km2 = min(x), min_year = yr$year[which.min(x)], max_km2 = max(x), max_year = yr$year[which.max(x)],
+      share_of_total_inundated = mean(x) / mean(yr$`mixture total inundated`),
+      r = unname(ct$estimate), r_low = ct$conf.int[1], r_high = ct$conf.int[2], df = unname(ct$parameter), p = ct$p.value)
   })) |> readr::write_csv("03.outputs/CSV/sits_yearly_summary.csv")
 }
 ```
@@ -4010,41 +3807,37 @@ The results followed the workflow, from validation of the time-series image fusi
 # tested on, carry a held-out RMSE only.
 val_file <- here::here("03.outputs", "CSV", "validation_summary.csv")
 if (!file.exists(val_file)) {
-  rmse  <- function(e) sqrt(mean(e^2))
+  rmse <- function(e) sqrt(mean(e^2))
   theil <- function(pred, obs) (mean(pred) - mean(obs))^2 / mean((pred - obs)^2)
   trials <- read_csv(file.path(csv_dir, "landsat_fill_trials.csv"), show_col_types = FALSE)
-  pairs  <- read_csv(file.path(csv_dir, "landsat_fill_pairs.csv"), show_col_types = FALSE)
-  gap    <- read_csv(gap_file, show_col_types = FALSE)
-  loo    <- residuals(calibration) / (1 - hatvalues(calibration))
-  hold   <- openxlsx::read.xlsx(here::here("03.outputs", "TABLES", "histarfm_2012.xlsx"), "holdout")
+  pairs <- read_csv(file.path(csv_dir, "landsat_fill_pairs.csv"), show_col_types = FALSE)
+  gap <- read_csv(gap_file, show_col_types = FALSE)
+  loo <- residuals(calibration) / (1 - hatvalues(calibration))
+  hold <- openxlsx::read.xlsx(here::here("03.outputs", "TABLES", "histarfm_2012.xlsx"), "holdout")
   hold_mse <- sum(hold$pixels * hold$rmse^2) / sum(hold$pixels)
-  hold_me  <- sum(hold$pixels * hold$mean_error) / sum(hold$pixels)
+  hold_me <- sum(hold$pixels * hold$mean_error) / sum(hold$pixels)
+
   # Written by chunk sits-2012-accuracy
   rf <- read_csv(file.path(csv_dir, "sits_2012_accuracy_summary.csv"), show_col_types = FALSE)
+
   # Written by chunk harmonic-fit-2012, which withheld 30 January, 15 February and 19 April 2012
   harm <- read_csv(file.path(csv_dir, "harmonic_fit_2012_holdout.csv"), show_col_types = FALSE)
-  bind_rows(
-    tibble(step = "Landsat fill", test = "Clear dates under real cloud masks", n = nrow(trials), unit = "km2",
-           rmse_heldout = rmse(trials$filled_km2 - trials$true_km2), rmse_fitted = NA_real_,
-           theil_u_bias = theil(trials$filled_km2, trials$true_km2)),
+  bind_rows(tibble(step = "Landsat fill", test = "Clear dates under real cloud masks", n = nrow(trials), unit = "km2",
+    rmse_heldout = rmse(trials$filled_km2 - trials$true_km2), rmse_fitted = NA_real_, theil_u_bias = theil(trials$filled_km2, trials$true_km2)),
     tibble(step = "Landsat fill", test = "Clear view by another satellite within 8 days", n = nrow(pairs), unit = "km2",
-           rmse_heldout = rmse(pairs$filled_km2 - pairs$clear_km2), rmse_fitted = NA_real_,
-           theil_u_bias = theil(pairs$filled_km2, pairs$clear_km2)),
+    rmse_heldout = rmse(pairs$filled_km2 - pairs$clear_km2), rmse_fitted = NA_real_, theil_u_bias = theil(pairs$filled_km2, pairs$clear_km2)),
     tibble(step = "MODIS calibration", test = "One step left out", n = nrow(paired), unit = "km2",
-           rmse_heldout = rmse(loo), rmse_fitted = rmse(residuals(calibration)),
-           theil_u_bias = theil(paired$landsat - loo, paired$landsat)),
+    rmse_heldout = rmse(loo), rmse_fitted = rmse(residuals(calibration)), theil_u_bias = theil(paired$landsat - loo, paired$landsat)),
     tibble(step = "Water index time series", test = "Late dry-season views removed", n = nrow(gap), unit = "km2",
-           rmse_heldout = rmse(gap$rebuilt_km2 - gap$seen_km2), rmse_fitted = rmse(gap$fitted_km2 - gap$seen_km2),
-           theil_u_bias = theil(gap$rebuilt_km2, gap$seen_km2)),
+    rmse_heldout = rmse(gap$rebuilt_km2 - gap$seen_km2), rmse_fitted = rmse(gap$fitted_km2 - gap$seen_km2),
+    theil_u_bias = theil(gap$rebuilt_km2, gap$seen_km2)),
     tibble(step = "Harmonic MNDWI fit", test = "Whole date withheld", n = harm$pixels, unit = "MNDWI",
-           rmse_heldout = harm$rmse_heldout, rmse_fitted = harm$rmse_fitted, theil_u_bias = harm$theil_u_bias),
+    rmse_heldout = harm$rmse_heldout, rmse_fitted = harm$rmse_fitted, theil_u_bias = harm$theil_u_bias),
     tibble(step = "HISTARFM", test = "Monthly Landsat view withheld", n = sum(hold$pixels[hold$band == "blue"]), unit = "reflectance",
-           rmse_heldout = sqrt(hold_mse), rmse_fitted = NA_real_, theil_u_bias = hold_me^2 / hold_mse),
+    rmse_heldout = sqrt(hold_mse), rmse_fitted = NA_real_, theil_u_bias = hold_me^2 / hold_mse),
     tibble(step = "Random forest", test = paste("Each", sub("held-out ", "", rf$design), "left out"), n = rf$points, unit = "probability",
-           rmse_heldout = rf$rmse_heldout, rmse_fitted = rf$rmse_training_oob, theil_u_bias = rf$theil_u_bias)
-  ) |>
-    mutate(rmse_ratio = rmse_heldout / rmse_fitted, .before = theil_u_bias) |>
-    write_csv(val_file)
+    rmse_heldout = rf$rmse_heldout, rmse_fitted = rf$rmse_training_oob, theil_u_bias = rf$theil_u_bias)) |>
+    mutate(rmse_ratio = rmse_heldout / rmse_fitted, .before = theil_u_bias) |> write_csv(val_file)
 }
 ```
 
@@ -4083,11 +3876,10 @@ if (!file.exists(rel_file)) {
   rel <- dplyr::left_join(hold, means, by = c("month", "band"))
   stopifnot(nrow(rel) == nrow(hold), all(rel$pixels == rel$pixels_landsat))
   pooled <- dplyr::summarise(rel, month = "All", band = "all", mean_landsat = sum(pixels * mean_landsat) / sum(pixels),
-                             rmse = sqrt(sum(pixels * rmse^2) / sum(pixels)), predicted_sd = sqrt(sum(pixels * predicted_sd^2) / sum(pixels)), pixels = sum(pixels))
+    rmse = sqrt(sum(pixels * rmse^2) / sum(pixels)), predicted_sd = sqrt(sum(pixels * predicted_sd^2) / sum(pixels)), pixels = sum(pixels))
   dplyr::bind_rows(dplyr::select(rel, month, band, pixels, mean_landsat, rmse, predicted_sd), pooled) |>
     dplyr::mutate(relative_rmse_pct = 100 * rmse / mean_landsat, relative_predicted_sd_pct = 100 * predicted_sd / mean_landsat,
-                  rmse_over_predicted_sd = rmse / predicted_sd) |>
-    readr::write_csv(rel_file)
+    rmse_over_predicted_sd = rmse / predicted_sd) |> readr::write_csv(rel_file)
 }
 ```
 
@@ -4129,7 +3921,7 @@ if (!file.exists("03.outputs/CSV/sits_2012_confusion.csv")) {
   pred |> dplyr::summarise(points = dplyr::n(), correct = sum(class == label), .by = c(design, fold)) |>
     readr::write_csv("03.outputs/CSV/sits_2012_fold_accuracy.csv")
   rf <- fit(add_fractions(sits_select(samples, bands = c(bands, "MNDWI", "WRI", "AWEISH")), samples),
-            pick(readr::read_csv("03.outputs/CSV/sits_2012_tuning_all_points.csv", show_col_types = FALSE))$mtry)
+    pick(readr::read_csv("03.outputs/CSV/sits_2012_tuning_all_points.csv", show_col_types = FALSE))$mtry)
   imp <- environment(rf)$model$importance
   tibble::tibble(input = sub("1$", "", rownames(imp)), mean_decrease_accuracy = imp[, "MeanDecreaseAccuracy"]) |>
     dplyr::arrange(dplyr::desc(mean_decrease_accuracy)) |> readr::write_csv("03.outputs/CSV/sits_2012_importance.csv")
@@ -4177,19 +3969,18 @@ if (!file.exists("03.outputs/CSV/sits_2012_point_review.csv")) {
     tidyr::pivot_wider(names_from = design, values_from = c(class, p_label), names_glue = "rf_{design}_{.value}")
   name <- sprintf("A%d-%03d", samples$id %/% 1000, samples$id %% 1000)
   tibble::tibble(id = samples$id, point = name, source = samples$source, date = samples$date, area = samples$area, block = samples$block, label = y,
-                 longitude = samples$longitude, latitude = samples$latitude, tibble::as_tibble(X),
-                 nearest_same_class = name[nn], nearest_same_class_date = samples$date[nn], nearest_same_class_m = D[cbind(seq_len(n), nn)],
-                 !!!stats::setNames(as.data.frame(sh), paste("share", cl)), own_share = sh[cbind(seq_len(n), match(types[y], colnames(sh)))],
-                 own_share_smallest = apply(sh, 1, which.min) == match(types[y], colnames(sh)),
-                 weakest_pair = sapply(pairs[weakest], paste, collapse = " vs "), jm_weakest_pair = base[weakest], jm_without_point = without,
-                 jm_change = without - base[weakest], mahalanobis_d2 = d2, lda_class = as.character(lda$class),
-                 lda_p_label = lda$posterior[cbind(seq_len(n), match(y, cl))]) |>
-    dplyr::left_join(rf, by = "id") |>
+    longitude = samples$longitude, latitude = samples$latitude, tibble::as_tibble(X),
+    nearest_same_class = name[nn], nearest_same_class_date = samples$date[nn], nearest_same_class_m = D[cbind(seq_len(n), nn)],
+    !!!stats::setNames(as.data.frame(sh), paste("share", cl)), own_share = sh[cbind(seq_len(n), match(types[y], colnames(sh)))],
+    own_share_smallest = apply(sh, 1, which.min) == match(types[y], colnames(sh)),
+    weakest_pair = sapply(pairs[weakest], paste, collapse = " vs "), jm_weakest_pair = base[weakest], jm_without_point = without,
+    jm_change = without - base[weakest], mahalanobis_d2 = d2, lda_class = as.character(lda$class),
+    lda_p_label = lda$posterior[cbind(seq_len(n), match(y, cl))]) |> dplyr::left_join(rf, by = "id") |>
     dplyr::mutate(flag_near = nearest_same_class_m < 500, flag_mixture = own_share_smallest | own_share < 0.5,
-                  flag_separability = jm_change > 0 & jm_change > stats::quantile(jm_change, 0.75) + 1.5 * stats::IQR(jm_change), .by = label) |>
+    flag_separability = jm_change > 0 & jm_change > stats::quantile(jm_change, 0.75) + 1.5 * stats::IQR(jm_change), .by = label) |>
     dplyr::mutate(flag_mahalanobis = mahalanobis_d2 > stats::qchisq(0.975, length(bands)), flag_lda = lda_class != label,
-                  flag_rf = rf_area_class != label & rf_date_class != label,
-                  flags = flag_near + flag_mixture + flag_separability + flag_mahalanobis + flag_lda + flag_rf) |>
+    flag_rf = rf_area_class != label & rf_date_class != label,
+    flags = flag_near + flag_mixture + flag_separability + flag_mahalanobis + flag_lda + flag_rf) |>
     readr::write_csv("03.outputs/CSV/sits_2012_point_review.csv")
 }
 ```
@@ -4201,6 +3992,7 @@ if (!file.exists("03.outputs/CSV/sits_2012_point_review.csv")) {
 # Class codes in sits order, and the class map of each date written by chunk sits-2012-maps
 codes <- sort(cl)
 class_map <- function(d) terra::rast(list.files(file.path(sits_dir, "maps", d), "class_rf\\.tif$", full.names = TRUE))
+
 # Figure 4, the six class maps
 if (!file.exists("03.outputs/PNG/sits_2012_class_maps.png")) {
   cols <- c("open water" = "#2563eb", "flooded vegetation" = "#10b981", "dry vegetation" = "#334155", "bare soil" = "#94a3b8")
@@ -4231,11 +4023,12 @@ if (!file.exists("03.outputs/CSV/sits_2012_entropy.csv")) {
       dplyr::filter(!is.na(class), !is.na(entropy))
   }))
   stats <- function(x) dplyr::summarise(x, pixels = dplyr::n(), median_entropy = median(entropy), share_above_half = mean(entropy > 0.5),
-                                       km2_above_half = sum(entropy > 0.5) * 900 / 1e6, .by = dplyr::any_of(c("date", "class")))
+    km2_above_half = sum(entropy > 0.5) * 900 / 1e6, .by = dplyr::any_of(c("date", "class")))
   dplyr::bind_rows(stats(px), dplyr::mutate(stats(dplyr::select(px, -date)), date = "all six dates"),
-                   dplyr::mutate(stats(dplyr::select(px, -date, -class)), date = "all six dates", class = "all classes")) |>
+    dplyr::mutate(stats(dplyr::select(px, -date, -class)), date = "all six dates", class = "all classes")) |>
     readr::write_csv("03.outputs/CSV/sits_2012_entropy.csv")
 }
+
 # Figure 5, the six entropy maps on one light-to-dark orange scale from 0 to 1
 if (!file.exists("03.outputs/PNG/sits_2012_entropy_maps.png")) {
   pal <- grDevices::hcl.colors(64, "Oranges", rev = TRUE)
@@ -4338,7 +4131,7 @@ The entropy of the class probabilities (@eq-rf) exceeded 0.5 in 1.3% of open wat
 if (!file.exists("03.outputs/CSV/sits_2012_index_threshold.csv")) {
   v <- dplyr::bind_rows(lapply(samples$time_series, function(x) x[1, c("GREEN", "NIR08", "MNDWI", "AWEISH", "WRI")]))
   m <- tibble::tibble(class = samples$label, NDWI = (v$GREEN - v$NIR08) / (v$GREEN + v$NIR08) > 0,
-                      MNDWI = v$MNDWI > 0, AWEIsh = v$AWEISH > 0, WRI = v$WRI > 1)
+    MNDWI = v$MNDWI > 0, AWEIsh = v$AWEISH > 0, WRI = v$WRI > 1)
   dplyr::bind_rows(lapply(c("NDWI", "MNDWI", "AWEIsh", "WRI"), function(i) {
     w <- m[m$class %in% c("open water", "flooded vegetation"), ]
     m |> dplyr::summarise(points = dplyr::n(), read_as_water = sum(.data[[i]]), share = mean(.data[[i]]), .by = class) |>
@@ -4358,32 +4151,25 @@ if (!file.exists("03.outputs/CSV/sits_2012_index_threshold.csv")) {
 # of its mean from a moving block bootstrap of one-year blocks, 23 steps, 2,000
 # resamples (Künsch, 1989), because neighbouring steps are correlated.
 month_file <- here::here("03.outputs", "CSV", "record_monthly_statistics.csv")
-year_file  <- here::here("03.outputs", "CSV", "record_annual_statistics.csv")
-boot_file  <- here::here("03.outputs", "CSV", "record_mean_bootstrap.csv")
+year_file <- here::here("03.outputs", "CSV", "record_annual_statistics.csv")
+boot_file <- here::here("03.outputs", "CSV", "record_mean_bootstrap.csv")
 if (!all(file.exists(c(month_file, year_file, boot_file)))) {
   dated <- record |> mutate(month = as.integer(format(date, "%m")), year = as.integer(format(date, "%Y")))
-  dated |>
-    group_by(month) |>
-    summarise(steps = n(), mean_km2 = mean(open_water), median_km2 = median(open_water), sd_km2 = sd(open_water),
-              lowest_km2 = min(open_water), lowest_year = year[which.min(open_water)],
-              highest_km2 = max(open_water), highest_year = year[which.max(open_water)], .groups = "drop") |>
-    write_csv(month_file)
-  dated |>
-    group_by(year) |>
+  dated |> group_by(month) |> summarise(steps = n(), mean_km2 = mean(open_water), median_km2 = median(open_water), sd_km2 = sd(open_water),
+    lowest_km2 = min(open_water), lowest_year = year[which.min(open_water)],
+    highest_km2 = max(open_water), highest_year = year[which.max(open_water)], .groups = "drop") |> write_csv(month_file)
+  dated |> group_by(year) |>
     summarise(steps = n(), observed = sum(source == "observed"), mean_km2 = mean(open_water), median_km2 = median(open_water),
-              sd_km2 = sd(open_water), lowest_km2 = min(open_water), lowest_date = date[which.min(open_water)],
-              highest_km2 = max(open_water), highest_date = date[which.max(open_water)], .groups = "drop") |>
-    mutate(range_km2 = highest_km2 - lowest_km2) |>
+    sd_km2 = sd(open_water), lowest_km2 = min(open_water), lowest_date = date[which.min(open_water)],
+    highest_km2 = max(open_water), highest_date = date[which.max(open_water)], .groups = "drop") |> mutate(range_km2 = highest_km2 - lowest_km2) |>
     write_csv(year_file)
   set.seed(2026)
-  block  <- 23
+  block <- 23
   starts <- seq_len(nrow(record) - block + 1)
-  boot   <- replicate(2000, mean(unlist(lapply(sample(starts, ceiling(nrow(record) / block), replace = TRUE),
-                                               function(i) record$open_water[i:(i + block - 1)]))[seq_len(nrow(record))]))
-  tibble(mean_km2 = mean(record$open_water), sd_km2 = sd(record$open_water), steps = nrow(record),
-         block_steps = block, resamples = length(boot),
-         ci_low = unname(quantile(boot, 0.025)), ci_high = unname(quantile(boot, 0.975))) |>
-    write_csv(boot_file)
+  boot <- replicate(2000, mean(unlist(lapply(sample(starts, ceiling(nrow(record) / block), replace = TRUE),
+    function(i) record$open_water[i:(i + block - 1)]))[seq_len(nrow(record))]))
+  tibble(mean_km2 = mean(record$open_water), sd_km2 = sd(record$open_water), steps = nrow(record), block_steps = block, resamples = length(boot),
+    ci_low = unname(quantile(boot, 0.025)), ci_high = unname(quantile(boot, 0.975))) |> write_csv(boot_file)
 }
 ```
 
@@ -4398,24 +4184,22 @@ if (!all(file.exists(c(month_file, year_file, boot_file)))) {
 # writes to file, computed from the record and the files of Section 2.5.
 text_file <- here::here("03.outputs", "CSV", "record_text_numbers.csv")
 if (!file.exists(text_file)) {
-  rmse    <- function(e) sqrt(mean(e^2))
-  trials  <- read_csv(file.path(csv_dir, "landsat_fill_trials.csv"), show_col_types = FALSE)
-  views   <- read_csv(file.path(csv_dir, "landsat_water_filled.csv"), show_col_types = FALSE)
-  years   <- read_csv(year_file, show_col_types = FALSE)
+  rmse <- function(e) sqrt(mean(e^2))
+  trials <- read_csv(file.path(csv_dir, "landsat_fill_trials.csv"), show_col_types = FALSE)
+  views <- read_csv(file.path(csv_dir, "landsat_water_filled.csv"), show_col_types = FALSE)
+  years <- read_csv(year_file, show_col_types = FALSE)
   view_of <- function(d, column) views[[column]][views$date == as.Date(d)]
-  l7      <- filter(series, date >= as.Date("2011-10-18"), date <= as.Date("2013-03-25"))
-  strips  <- filter(trials, mask == "strips")
-  low_month  <- as.integer(format(years$lowest_date, "%m"))
+  l7 <- filter(series, date >= as.Date("2011-10-18"), date <= as.Date("2013-03-25"))
+  strips <- filter(trials, mask == "strips")
+  low_month <- as.integer(format(years$lowest_date, "%m"))
   high_month <- as.integer(format(years$highest_date, "%m"))
   modis_2018 <- filter(modis, step == step_of(as.Date("2018-11-14")))$area
   row <- function(section, quantity, value, unit, date = NA_character_)
     tibble(section = section, quantity = quantity, value = as.numeric(value), unit = unit, date = as.character(date))
-  bind_rows(
-    row("2.5", "steps in the record", nrow(record), "count"),
+  bind_rows(row("2.5", "steps in the record", nrow(record), "count"),
     row("2.5", "steps with a direct observation", sum(record$source == "observed"), "count"),
     row("2.5", "steps estimated by the model alone", sum(record$source != "observed"), "count"),
-    row("2.5", "median yearly range of open water", median(years$range_km2), "km2"),
-    row("2.5", "fill trials", nrow(trials), "count"),
+    row("2.5", "median yearly range of open water", median(years$range_km2), "km2"), row("2.5", "fill trials", nrow(trials), "count"),
     row("2.5", "clear dates hidden in the fill trials", n_distinct(trials$truth_date), "count"),
     row("2.5", "cloud masks laid over each clear date", nrow(trials) / n_distinct(trials$truth_date), "count"),
     row("2.5", "fill RMSE under Landsat 7 strip masks", rmse(strips$filled_km2 - strips$true_km2), "km2"),
@@ -4436,9 +4220,7 @@ if (!file.exists(text_file)) {
     row("3.1", "calibrated MODIS open water", coef(calibration)[1] + coef(calibration)[2] * modis_2018, "km2", "2018-11-14"),
     row("3.1", "filled Landsat open water", view_of("1995-10-06", "water_km2"), "km2", "1995-10-06"),
     row("3.1", "filled Landsat open water", view_of("1995-10-22", "water_km2"), "km2", "1995-10-22"),
-    row("3.1", "filled Landsat open water", view_of("1996-01-10", "water_km2"), "km2", "1996-01-10")
-  ) |>
-    write_csv(text_file)
+    row("3.1", "filled Landsat open water", view_of("1996-01-10", "water_km2"), "km2", "1996-01-10")) |> write_csv(text_file)
 }
 ```
 
@@ -4455,23 +4237,12 @@ if (!file.exists(text_file)) {
 # https://landsatlook.usgs.gov/stac-server. No inputs manifest row exists for it.
 usgs_file <- here::here("03.outputs", "CSV", "landsat_usgs_scenes_1995.csv")
 if (!file.exists(usgs_file)) {
-  query <- list(
-    collections = list("landsat-c2l2-sr"),
-    datetime    = "1995-10-01T00:00:00Z/1996-01-15T23:59:59Z",
-    query       = list(`landsat:wrs_path` = list(eq = "167"),
-                       `landsat:wrs_row`  = list(`in` = list("070", "071"))),
-    limit       = 50)
-  found <- httr2::request("https://landsatlook.usgs.gov/stac-server/search") |>
-    httr2::req_body_json(query) |>
-    httr2::req_perform() |>
+  query <- list(collections = list("landsat-c2l2-sr"), datetime = "1995-10-01T00:00:00Z/1996-01-15T23:59:59Z",
+    query = list(`landsat:wrs_path` = list(eq = "167"), `landsat:wrs_row` = list(`in` = list("070", "071"))), limit = 50)
+  found <- httr2::request("https://landsatlook.usgs.gov/stac-server/search") |> httr2::req_body_json(query) |> httr2::req_perform() |>
     httr2::resp_body_json()
-  map_dfr(found$features, function(f) tibble(
-    id        = f$id,
-    date      = as.Date(substr(f$properties$datetime, 1, 10)),
-    tier      = f$properties$`landsat:collection_category`,
-    cloud_pct = f$properties$`eo:cloud_cover`)) |>
-    arrange(date, id) |>
-    write_csv(usgs_file)
+  map_dfr(found$features, function(f) tibble(id = f$id, date = as.Date(substr(f$properties$datetime, 1, 10)),
+    tier = f$properties$`landsat:collection_category`, cloud_pct = f$properties$`eo:cloud_cover`)) |> arrange(date, id) |> write_csv(usgs_file)
 }
 ```
 
@@ -4487,48 +4258,18 @@ if (!file.exists(usgs_file)) {
 # within each year. Both are read from the fused series built in Section 2.3,
 # so nothing here is a figure quoted from elsewhere.
 
-annual <- record |>
-  mutate(year = as.integer(format(date, "%Y"))) |>
-  group_by(year) |>
-  summarise(
-    mean_km2 = mean(open_water),
-    min_km2  = min(open_water),
-    max_km2  = max(open_water),
-    .groups  = "drop"
-  )
+annual <- record |> mutate(year = as.integer(format(date, "%Y"))) |> group_by(year) |> summarise(mean_km2 = mean(open_water),
+  min_km2 = min(open_water), max_km2 = max(open_water), .groups = "drop")
 
-tibble(
-  quantity = c("steps in the record",
-               "steps carrying a direct observation",
-               "mean open water",
-               "standard deviation of open water",
-               "95% CI of mean open water, block bootstrap, lower bound",
-               "95% CI of mean open water, block bootstrap, upper bound",
-               "mean width of the 95% credible interval, 1984 to 1999",
-               "mean width of the 95% credible interval, 2015 to 2025",
-               "driest sixteen-day step",
-               "wettest sixteen-day step",
-               "deepest seasonal minimum, and its year",
-               "1995 recession minimum",
-               "2012 fieldwork minimum"),
-  value = c(
-    nrow(record),
-    sum(record$source == "observed"),
-    round(mean(record$open_water)),
-    round(sd(record$open_water)),
-    round(read_csv(boot_file, show_col_types = FALSE)$ci_low),
-    round(read_csv(boot_file, show_col_types = FALSE)$ci_high),
-    round(mean((record$upper - record$lower)[record$era == "1984-1999"])),
-    round(mean((record$upper - record$lower)[record$era == "2015-2025"])),
-    round(min(record$open_water)),
-    round(max(record$open_water)),
-    paste0(round(min(annual$min_km2)), " (",
-           annual$year[which.min(annual$min_km2)], ")"),
-    round(annual$min_km2[annual$year == 1995]),
-    round(annual$min_km2[annual$year == 2012])
-  ),
-  units = c("count", "count", rep("km2", 11))
-) |>
+tibble(quantity = c("steps in the record", "steps carrying a direct observation", "mean open water", "standard deviation of open water",
+  "95% CI of mean open water, block bootstrap, lower bound", "95% CI of mean open water, block bootstrap, upper bound",
+  "mean width of the 95% credible interval, 1984 to 1999", "mean width of the 95% credible interval, 2015 to 2025", "driest sixteen-day step",
+  "wettest sixteen-day step", "deepest seasonal minimum, and its year", "1995 recession minimum", "2012 fieldwork minimum"), value = c(nrow(record),
+  sum(record$source == "observed"), round(mean(record$open_water)), round(sd(record$open_water)),
+  round(read_csv(boot_file, show_col_types = FALSE)$ci_low), round(read_csv(boot_file, show_col_types = FALSE)$ci_high),
+  round(mean((record$upper - record$lower)[record$era == "1984-1999"])), round(mean((record$upper - record$lower)[record$era == "2015-2025"])),
+  round(min(record$open_water)), round(max(record$open_water)), paste0(round(min(annual$min_km2)), " (", annual$year[which.min(annual$min_km2)], ")"),
+  round(annual$min_km2[annual$year == 1995]), round(annual$min_km2[annual$year == 2012])), units = c("count", "count", rep("km2", 11))) |>
   knitr::kable(caption = "The record in summary. Areas are square kilometres.")
 ```
 
@@ -4594,32 +4335,17 @@ The same threshold produced the water index time series of open water from 1 Jan
 #| fig-width: 11
 #| fig-height: 5
 
-era_shading <- tibble(
-  xmin = as.Date(c("1984-01-01", "2015-01-01")),
-  xmax = as.Date(c("2000-01-01", "2026-01-01"))
-)
+era_shading <- tibble(xmin = as.Date(c("1984-01-01", "2015-01-01")), xmax = as.Date(c("2000-01-01", "2026-01-01")))
 
-record_plot <- ggplot(record, aes(date, open_water)) +
-  geom_rect(
-    data = era_shading,
-    aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
-    inherit.aes = FALSE, fill = "#1F6E8C", alpha = 0.05
-  ) +
-  geom_ribbon(aes(ymin = lower, ymax = upper),
-              fill = "#1F6E8C", alpha = 0.22) +
-  geom_line(colour = "#12455A", linewidth = 0.35) +
-  scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
-  labs(x = NULL, y = expression("open water (km"^2*")")) +
-  theme_minimal(base_size = 11) +
-  theme(
-    panel.grid.minor = element_blank(),
-    panel.grid.major.x = element_blank()
-  )
+record_plot <- ggplot(record, aes(date, open_water)) + geom_rect(data = era_shading, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
+  inherit.aes = FALSE, fill = "#1F6E8C", alpha = 0.05) + geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#1F6E8C", alpha = 0.22) +
+  geom_line(colour = "#12455A", linewidth = 0.35) + scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
+  labs(x = NULL, y = expression("open water (km"^2*")")) + theme_minimal(base_size = 11) + theme(panel.grid.minor = element_blank(),
+  panel.grid.major.x = element_blank())
 
 # Saved on every render for the repository README, so the image and the
 # record cannot drift apart.
-ggsave(here::here("03.outputs", "PNG", "record-figure.png"), record_plot,
-       width = 11, height = 5, dpi = 200, bg = "white")
+ggsave(here::here("03.outputs", "PNG", "record-figure.png"), record_plot, width = 11, height = 5, dpi = 200, bg = "white")
 record_plot
 ```
 
@@ -4638,32 +4364,24 @@ record_plot
 # text are drawn in colour and the other 37 in grey. The colours passed a
 # colour-blind separation check.
 
-named_years <- c(`1995` = "#257de0", `2002` = "#f47230", `2012` = "#00b894",
-                 `2018` = "#f2a600", `2023` = "#ee7fac")
+named_years <- c(`1995` = "#257de0", `2002` = "#f47230", `2012` = "#00b894", `2018` = "#f2a600", `2023` = "#ee7fac")
 line_keys <- c(names(named_years), "Other years")
-by_day <- record |>
-  mutate(year = format(date, "%Y"),
-         day  = as.integer(format(date, "%j")),
-         key  = factor(if_else(year %in% names(named_years), year, "Other years"), levels = line_keys),
-         year = factor(year, levels = c(setdiff(sort(unique(year)), names(named_years)), names(named_years))))
+by_day <- record |> mutate(year = format(date, "%Y"), day = as.integer(format(date, "%j")),
+  key = factor(if_else(year %in% names(named_years), year, "Other years"), levels = line_keys),
+  year = factor(year, levels = c(setdiff(sort(unique(year)), names(named_years)), names(named_years))))
 month_mid <- as.integer(format(as.Date(sprintf("2001-%02d-15", 1:12)), "%j"))
 
-year_plot <- ggplot(by_day, aes(day, open_water, group = year, colour = key, linewidth = key)) +
-  geom_line() +
+year_plot <- ggplot(by_day, aes(day, open_water, group = year, colour = key, linewidth = key)) + geom_line() +
   scale_colour_manual(values = c(named_years, `Other years` = "grey78"), breaks = line_keys, name = NULL) +
   scale_linewidth_manual(values = c(rep(0.9, 5), 0.3), breaks = line_keys, name = NULL) +
   scale_x_continuous(breaks = month_mid, labels = month.abb, limits = c(1, 366), expand = c(0.01, 0)) +
   scale_y_continuous(limits = c(0, 2000), breaks = seq(0, 2000, 500), labels = scales::comma) +
-  guides(colour = guide_legend(nrow = 1), linewidth = guide_legend(nrow = 1)) +
-  labs(x = NULL, y = expression("open water (km"^2*")")) +
-  theme_minimal(base_size = 11) +
-  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
-        legend.position = "top", legend.justification = "left",
-        legend.key.width = grid::unit(1.6, "lines"), legend.margin = ggplot2::margin(0, 0, 0, 0))
+  guides(colour = guide_legend(nrow = 1), linewidth = guide_legend(nrow = 1)) + labs(x = NULL, y = expression("open water (km"^2*")")) +
+  theme_minimal(base_size = 11) + theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+  legend.position = "top", legend.justification = "left", legend.key.width = grid::unit(1.6, "lines"), legend.margin = ggplot2::margin(0, 0, 0, 0))
 
 # Saved on every render for the repository README.
-ggsave(here::here("03.outputs", "PNG", "record-year-lines.png"), year_plot,
-       width = 11, height = 5.5, dpi = 200, bg = "white")
+ggsave(here::here("03.outputs", "PNG", "record-year-lines.png"), year_plot, width = 11, height = 5.5, dpi = 200, bg = "white")
 year_plot
 ```
 
