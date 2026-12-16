@@ -15153,6 +15153,63 @@ if (!file.exists("03.outputs/CSV/sits_2012_blind_accuracy.csv")) {
 }
 ```
 
+```{r sits-2012-point-review}
+#| echo: false
+#| eval: true
+#| output: false
+# Checks on each training point read by sits, for a review of the points to drop
+# or relabel. Distances are measured in UTM zone 36S, and the spectral checks use
+# the six reflectance bands. A point is flagged where the nearest point of its class
+# lies within 500 m; where its own class has the smallest mixture share or a share
+# under 0.5, with the endmembers of its date from chunk sits-2012-cube; where
+# dropping it raises the Jeffries-Matusita distance of its class's least separable
+# pair, from chunk sits-2012-separability, above the upper Tukey fence, the third
+# quartile plus 1.5 times the interquartile range of that rise among the points of
+# its class; where its Mahalanobis distance to its class centre exceeds the
+# chi-square 0.975 quantile with 6 degrees of freedom, or leave-one-out linear
+# discriminant analysis gives another class, as in chunk chilwa-points-diagnostics;
+# and where the random forest of chunk sits-2012-accuracy gives another class both
+# when the point's area and when its date were held out.
+if (!file.exists("03.outputs/CSV/sits_2012_point_review.csv")) {
+  jm <- function(a, b) {
+    m <- colMeans(a) - colMeans(b); S1 <- stats::cov(a); S2 <- stats::cov(b); S <- (S1 + S2) / 2
+    ld <- function(M) as.numeric(determinant(M, logarithm = TRUE)$modulus)
+    2 * (1 - exp(-(drop(t(m) %*% solve(S, m)) / 8 + 0.5 * (ld(S) - (ld(S1) + ld(S2)) / 2))))
+  }
+  X <- as.matrix(dplyr::bind_rows(lapply(samples$time_series, function(x) x[1, bands]))); y <- samples$label; n <- length(y)
+  xy <- terra::crds(terra::project(terra::vect(cbind(samples$longitude, samples$latitude), crs = "EPSG:4326"), "EPSG:32736"))
+  D <- as.matrix(stats::dist(xy)); D[outer(y, y, "!=")] <- Inf; diag(D) <- Inf
+  nn <- apply(D, 1, which.min)
+  mix <- dplyr::bind_rows(lapply(dates, function(d) sits_mixture_model(samples[samples$date == d, ], endmembers = endmembers(samples, d), rmse_band = FALSE, multicores = 1L, progress = FALSE)))
+  sh <- as.matrix(dplyr::bind_rows(lapply(mix$time_series, function(x) x[1, unname(types)])))[match(samples$id, mix$id), ]
+  pairs <- utils::combn(cl, 2, simplify = FALSE)
+  base <- sapply(pairs, function(k) jm(X[y == k[1], ], X[y == k[2], ]))
+  weakest <- sapply(cl, function(k) which.min(ifelse(sapply(pairs, function(p) k %in% p), base, Inf)))[y]
+  without <- sapply(seq_len(n), function(i) { k <- pairs[[weakest[i]]]; jm(X[-i, ][y[-i] == k[1], ], X[-i, ][y[-i] == k[2], ]) })
+  d2 <- sapply(seq_len(n), function(i) stats::mahalanobis(X[i, ], colMeans(X[y == y[i], ]), stats::cov(X[y == y[i], ])))
+  lda <- MASS::lda(class ~ ., data = data.frame(class = factor(y, cl), scale(X)), CV = TRUE)
+  rf <- readr::read_csv("03.outputs/CSV/sits_2012_accuracy_predictions.csv", show_col_types = FALSE) |> dplyr::filter(set == "held-out")
+  rf <- dplyr::transmute(rf, id, design = sub("held-out ", "", design), class, p_label = as.matrix(rf[, cl])[cbind(seq_len(nrow(rf)), match(label, cl))]) |>
+    tidyr::pivot_wider(names_from = design, values_from = c(class, p_label), names_glue = "rf_{design}_{.value}")
+  name <- sprintf("A%d-%03d", samples$id %/% 1000, samples$id %% 1000)
+  tibble::tibble(id = samples$id, point = name, source = samples$source, date = samples$date, area = samples$area, block = samples$block, label = y,
+                 longitude = samples$longitude, latitude = samples$latitude, tibble::as_tibble(X),
+                 nearest_same_class = name[nn], nearest_same_class_date = samples$date[nn], nearest_same_class_m = D[cbind(seq_len(n), nn)],
+                 !!!stats::setNames(as.data.frame(sh), paste("share", cl)), own_share = sh[cbind(seq_len(n), match(types[y], colnames(sh)))],
+                 own_share_smallest = apply(sh, 1, which.min) == match(types[y], colnames(sh)),
+                 weakest_pair = sapply(pairs[weakest], paste, collapse = " vs "), jm_weakest_pair = base[weakest], jm_without_point = without,
+                 jm_change = without - base[weakest], mahalanobis_d2 = d2, lda_class = as.character(lda$class),
+                 lda_p_label = lda$posterior[cbind(seq_len(n), match(y, cl))]) |>
+    dplyr::left_join(rf, by = "id") |>
+    dplyr::mutate(flag_near = nearest_same_class_m < 500, flag_mixture = own_share_smallest | own_share < 0.5,
+                  flag_separability = jm_change > 0 & jm_change > stats::quantile(jm_change, 0.75) + 1.5 * stats::IQR(jm_change), .by = label) |>
+    dplyr::mutate(flag_mahalanobis = mahalanobis_d2 > stats::qchisq(0.975, length(bands)), flag_lda = lda_class != label,
+                  flag_rf = rf_area_class != label & rf_date_class != label,
+                  flags = flag_near + flag_mixture + flag_separability + flag_mahalanobis + flag_lda + flag_rf) |>
+    readr::write_csv("03.outputs/CSV/sits_2012_point_review.csv")
+}
+```
+
 ```{r sits-2012-class-figure}
 #| echo: false
 #| eval: true
