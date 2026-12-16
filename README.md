@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Inland wetlands are among Earth's most threatened ecosystems, yet tracking their rapid hydro-ecological shifts remains a persistent remote sensing challenge. Across sub-Saharan Africa, where wetlands sustain rural populations and vital fisheries, optical water indices systematically miss water beneath emergent reeds ("flooded vegetation"). Cloud cover and sensor failures interrupt the optical record, and limited access leaves ground-truth data scarce. In Malawi's Lake Chilwa, a shallow, closed-basin Ramsar site supplying 20% of the national fish catch, this observational limitation undermines fisheries governance and contributes to conflict during lake recessions. This study addressed the limitation by integrating multi-sensor spatiotemporal time-series fusion with participatory mapping from migrant fishers to reconstruct Lake Chilwa's inundation dynamics (1984–2025). Landsat and MODIS observations were assimilated by Kalman filtering into an open-water time series at 16-day steps. The Highly Scalable Temporal Adaptive Reflectance Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data gap from sensor failure. A random forest classifier, incorporating spectral mixture analysis and trained on 153 reference points, delineated open water, flooded vegetation, dry vegetation, and bare soil. The classifier achieved an overall accuracy of 98.0% and a producer's accuracy of 100% for flooded vegetation. The Modified Normalised Difference Water Index, which maps water where it exceeds zero, reached a producer's accuracy of only 17% for that class. Open water averaged 1,163 km² over 42 years but fell to 52 km² in November 2018, the lowest extent observed in the record and concealed by annual means. Open-water extent underestimated total inundated area by a mean of 44% in annual spectral mixture analysis (1984–2024) and by 23%–32% in the six 2012 class maps, both probably lower bounds. Wetland monitoring in closed basins should therefore report flooded vegetation alongside open water at sub-annual intervals.
+Inland wetlands are among Earth's most threatened ecosystems, yet tracking their rapid hydro-ecological shifts remains a persistent remote sensing challenge. Across sub-Saharan Africa, where wetlands sustain rural populations and vital fisheries, optical water indices systematically miss water beneath emergent reeds ("flooded vegetation"). Cloud cover and sensor failures interrupt the optical record, and limited access leaves ground-truth data scarce. In Malawi's Lake Chilwa, a shallow, closed-basin Ramsar site supplying 20% of the national fish catch, this observational limitation undermines fisheries governance and contributes to conflict during lake recessions. This study addressed the limitation by integrating multi-sensor spatiotemporal time-series fusion with participatory mapping from migrant fishers to reconstruct Lake Chilwa's inundation dynamics (1984–2025). The Highly Scalable Temporal Adaptive Reflectance Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data gap from sensor failure. A random forest classifier, incorporating spectral mixture analysis and trained on 291 reference points, delineated open water, flooded vegetation, dry vegetation, and bare soil. The classifier achieved an overall accuracy of 91.4% and a producer's accuracy of 94.9% for flooded vegetation. The Modified Normalised Difference Water Index, which maps water where it exceeds zero, reached a producer's accuracy of only 27.8% for that class. In yearly Landsat composites from 1984 to 2025, four water indices recovered at most 76% of total inundated area. Open- water extent underestimated total inundated area by a mean of 18% in those years and by 21%–35% in the six 2012 class maps, both probably lower bounds. Landsat and MODIS observations were assimilated by Kalman filtering into an open-water time series at 16-day steps. Open water averaged 1,163 km² over 42 years but fell to 52 km² in November 2018, the lowest extent observed in the record and concealed by annual means. Wetland monitoring in closed basins should therefore report flooded vegetation alongside open water at sub-annual intervals.
 
 ## Methods
 
@@ -18,20 +18,21 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *MODIS, Moderate Resolution Imaging Spectroradiometer.*
 
 | Data stream | Coverage | Gaps |
-| --- | --- | --- |
-| Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; water index time series from all five, annual composites from Landsat 5 and 8 | Landsat 7 alone in 2012; annual composites absent for 1985, 1988, 2002 and 2012 |
-| MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps | 500 m grid cannot resolve the vegetated class |
-| Ground truth points | 2011 to 2012; 153 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
+|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Landsat 4, 5, 7, 8, and 9 | 1984 to 2025; water index time series from all five, annual geomedians from Landsat 5, 7, 8, and 9 | Landsat 7 alone in 2012; no geomedian for 1988, and 1985, 1987, and 1992 incomplete |
+| MODIS surface reflectance | Feb 2000 to 2024, combined with Landsat at 16-day steps; January to September 2012 in HISTARFM | 500 m grid cannot resolve the vegetated class |
+| Ground truth points | 2011 to 2012; 291 points on six Landsat 7 dates, 20 Feb to 26 Sep 2012 | No image date from June to August 2012 |
 
-![](03.outputs/PNG/fig07_sma_endmembers.png)
+![](03.outputs/PNG/sits_endmembers.png)
 
-*Figure 3. Endmember spectra and open-water fraction in 2023 and 2018.*
+*Figure 3. Endmember spectra of the four classes.*\
+*Lines, median reflectance at the 291 training points; bands, interquartile range.*
 
 *Table 2. Water indices computed from Landsat.*\
 *NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; NDPI, Normalised Difference Pond Index; NIR, near infrared; SWIR1 and SWIR2, first and second shortwave infrared.*
 
 | Index | Formula | Source |
-| :--- | :--- | :--- |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------|
 | NDWI | (Green - NIR) / (Green + NIR) | McFeeters (1996) |
 | MNDWI | (Green - SWIR1) / (Green + SWIR1) | Xu (2006) |
 | AWEIsh | Blue + 2.5 x Green - 1.5 x (NIR + SWIR1) - 0.25 x SWIR2 | Feyisa et al. (2014) |
@@ -40,92 +41,77 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 ## Results
 
-*Table 3. Held-out validation of each fitted step.*\
+*Table 3. Validation of each fitted step.*\
 *RMSE, root mean square error; cross-v., cross-validation; MODIS, Moderate Resolution Imaging Spectroradiometer; HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
-| Step | Held-out test | n | Unit | RMSE cross-v. | RMSE full model | RMSE ratio | Theil's U bias |
-| :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: |
+| Step | Test | n | Unit | RMSE cross-v. | RMSE full model | RMSE ratio | Theil's U bias |
+|:-------------------|:----------------------------------|-----:|:------------|------:|------:|------:|------:|
+| HISTARFM | Monthly Landsat view withheld | 7,914,986 | reflectance | 0.0215 |  |  | 0.005 |
+| Harmonic MNDWI fit | Whole date withheld | 3,051,669 | MNDWI | 0.0996 | 0.0853 | 1.167 | 0.000 |
+| Random forest | Each area as test fold | 291 | probability | 0.201 | 0.187 | 1.079 | 0.001 |
+| Random forest | Each date as test fold | 291 | probability | 0.186 | 0.188 | 0.990 | 0.001 |
 | Landsat fill | Clear dates under real cloud masks | 3,760 | km² | 24.4 |  |  | 0.009 |
 | Landsat fill | Clear view by another satellite within 8 days | 93 | km² | 26.1 |  |  | 0.068 |
 | MODIS calibration | One step left out | 226 | km² | 34.6 | 34.1 | 1.017 | 0.000 |
 | Water index time series | Late dry-season views removed | 35 | km² | 166.2 | 24.6 | 6.769 | 0.233 |
-| Harmonic MNDWI fit | Whole date withheld | 3,051,669 | MNDWI | 0.0996 | 0.0853 | 1.167 | 0.000 |
-| HISTARFM | Monthly Landsat view withheld | 7,914,986 | reflectance | 0.0215 |  |  | 0.005 |
-| Random forest | Each area left out | 153 | probability | 0.130 | 0.087 | 1.490 | 0.014 |
-| Random forest | Each date left out | 153 | probability | 0.096 | 0.073 | 1.312 | 0.001 |
 
-![](03.outputs/PNG/fig04_inundation_hydrograph.png)
+*Table 4. 2012 class map areas.*\
+*Share, flooded vegetation as a percentage of open water and flooded vegetation together.*
 
-*Figure 4. Lake Chilwa inundation fractions and Landsat scenes, 1984 to 2024.*
+| Date | Open water (km²) | Flooded vegetation (km²) | Share (%) |
+|:----------------|------:|------:|------:|
+| 20 February | 1,067 | 574 | 35 |
+| 22 February | 1,069 | 570 | 35 |
+| 29 March | 1,074 | 517 | 33 |
+| 19 April | 1,100 | 458 | 29 |
+| 20 May | 1,089 | 416 | 28 |
+| 26 September | 996 | 268 | 21 |
 
-*Table 4. Confusion matrices of the random forest at the 153 training points.*\
-*Rows, reference class; columns, mapped class; PA, producer's accuracy; UA, user's accuracy.*
+![](03.outputs/PNG/sits_2012_class_maps.png)
 
-| Left out | Reference | Open water | Flooded vegetation | Dry vegetation | Bare soil | PA (%) |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| Each area | Open water | 40 | 0 | 0 | 0 | 100.0 |
-|  | Flooded vegetation | 0 | 41 | 0 | 0 | 100.0 |
-|  | Dry vegetation | 0 | 0 | 35 | 2 | 94.6 |
-|  | Bare soil | 0 | 1 | 0 | 34 | 97.1 |
-|  | UA (%) | 100.0 | 97.6 | 100.0 | 94.4 |  |
-| Each date | Open water | 40 | 0 | 0 | 0 | 100.0 |
-|  | Flooded vegetation | 0 | 40 | 1 | 0 | 97.6 |
-|  | Dry vegetation | 0 | 0 | 36 | 1 | 97.3 |
-|  | Bare soil | 0 | 0 | 0 | 35 | 100.0 |
-|  | UA (%) | 100.0 | 100.0 | 97.3 | 97.2 |  |
-
-*Table 5. 2012 class map areas against the water index time series.*\
-*OW, open water; FV, flooded vegetation; CI, credible interval.*
-
-| Date | Map OW (km²) | Map FV (km²) | FV share (%) | Record OW (km²) | Record 95% CI |
-| :--- | ---: | ---: | ---: | ---: | :--- |
-| 20 February | 1,090 | 492 | 31 | 1,091 | [1,045 ± 1,136] |
-| 22 February | 1,087 | 501 | 32 | 1,091 | [1,045 ± 1,136] |
-| 29 March | 1,090 | 441 | 29 | 1,096 | [1,056 ± 1,135] |
-| 19 April | 1,109 | 400 | 27 | 1,104 | [1,069 ± 1,140] |
-| 20 May | 1,091 | 395 | 27 | 1,100 | [1,066 ± 1,135] |
-| 26 September | 1,057 | 314 | 23 | 980 | [945 ± 1,015] |
-
-![](03.outputs/PNG/histarfm_2012_class_maps.png)
-
-*Figure 5. 2012 class maps on the HISTARFM images.*\
+*Figure 4. 2012 class maps on the HISTARFM images.*\
 *HISTARFM, Highly Scalable Temporal Adaptive Reflectance Fusion Model.*
 
-![](03.outputs/PNG/histarfm_2012_entropy_maps.png)
+*Table 5. Confusion matrices of the random forest at the 291 training points.*\
+*Rows, reference class; columns, mapped class; PA, producer's accuracy; UA, user's accuracy.*
 
-*Figure 6. Entropy of the 2012 class maps.*\
-*Entropy, 0 when all 500 trees agreed and 1.39 for an even split among four classes.*
+| Test fold | Reference | Open water | Flooded vegetation | Dry vegetation | Bare soil | PA (%) |
+|:----------------------|:---------------------------------------|--------------:|-----------------------:|-----------------------:|-------------:|-------------:|
+| Each area | Open water | 82 | 2 | 1 | 0 | 96.5 |
+|  | Flooded vegetation | 3 | 75 | 0 | 1 | 94.9 |
+|  | Dry vegetation | 0 | 4 | 66 | 8 | 84.6 |
+|  | Bare soil | 0 | 0 | 6 | 43 | 87.8 |
+|  | UA (%) | 96.5 | 92.6 | 90.4 | 82.7 |  |
+| Each date | Open water | 81 | 3 | 1 | 0 | 95.3 |
+|  | Flooded vegetation | 3 | 72 | 2 | 2 | 91.1 |
+|  | Dry vegetation | 0 | 4 | 67 | 7 | 85.9 |
+|  | Bare soil | 0 | 1 | 5 | 43 | 87.8 |
+|  | UA (%) | 96.4 | 90.0 | 89.3 | 82.7 |  |
 
-*Table 6. Random forest accuracy by input set, each area left out in turn.*\
-*OA, overall accuracy; CI, confidence interval; κ, Cohen's kappa; FV, flooded vegetation; PA, producer's accuracy; UA, user's accuracy; RMSE, root mean square error of the class probabilities.*
+![](03.outputs/PNG/sits_2012_entropy_maps.png)
 
-| Input set | Inputs | OA (%) | 95% CI | κ | FV PA (%) | FV UA (%) | RMSE | RMSE ratio | Theil's U bias |
-| :--- | ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bands + indices + fractions | 11 | 98.0 | [94.4 ± 99.6] | 0.97 | 100.0 | 97.6 | 0.130 | 1.490 | 0.014 |
-| Bands + fractions | 8 | 98.0 | [94.4 ± 99.6] | 0.97 | 97.6 | 97.6 | 0.140 | 1.511 | 0.013 |
-| Bands + indices | 9 | 96.7 | [92.5 ± 98.9] | 0.96 | 100.0 | 93.2 | 0.132 | 1.692 | 0.019 |
-| Bands | 6 | 94.8 | [90.0 ± 97.7] | 0.93 | 95.1 | 97.5 | 0.154 | 1.609 | 0.012 |
-| Indices + fractions | 5 | 93.5 | [88.3 ± 96.8] | 0.91 | 97.6 | 90.9 | 0.168 | 1.188 | 0.008 |
-| Indices | 3 | 91.5 | [85.9 ± 95.4] | 0.89 | 97.6 | 90.9 | 0.175 | 1.281 | 0.008 |
-| Fractions | 2 | 70.6 | [62.7 ± 77.7] | 0.61 | 92.7 | 79.2 | 0.320 | 1.098 | 0.007 |
-| MNDWI alone | 1 | 68.0 | [60.0 ± 75.3] | 0.57 | 82.9 | 75.6 | 0.352 | 1.101 | 0.008 |
+*Figure 5. Entropy of the 2012 class maps.*\
+*Entropy, 0.0019 when all 500 trees agreed and 1 for an even split among four classes.*
 
-*Table 7. Correlation among the water indices, 1984 to 2024.*\
-*r, Pearson correlation of basin-mean annual values.*
+*Table 6. Yearly inundated area of the lake zone from spectral mixture analysis and four water indices, 1984 to 2025.*\
+*Threshold, index value above which a pixel was read as water; OW and FV points, share of the open water and flooded vegetation training points read as water; 16-day record, annual mean of the water index time series; Share, percentage of mixture total inundated area; r, Pearson correlation with mixture open water over 38 years; NDWI, Normalised Difference Water Index; MNDWI, Modified Normalised Difference Water Index; AWEIsh, Automated Water Extraction Index, shadow form; WRI, Water Ratio Index; \* *p* ≤ 0.05, \*\* *p* ≤ 0.01, \*\*\* *p* ≤ 0.001, \*\*\*\* *p* ≤ 0.0001.*
 
-|  | NDWI | MNDWI | AWEIsh | WRI | NDPI |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| NDWI | 1.00 | 0.42 | 0.74 | 0.71 | -0.42 |
-| MNDWI | 0.42 | 1.00 | 0.55 | 0.82 | -1.00 |
-| AWEIsh | 0.74 | 0.55 | 1.00 | 0.64 | -0.55 |
-| WRI | 0.71 | 0.82 | 0.64 | 1.00 | -0.82 |
-| NDPI | -0.42 | -1.00 | -0.55 | -0.82 | 1.00 |
+| Record | Threshold | OW points (%) | FV points (%) | Mean (km²) | SD (km²) | Lowest (km²) | Highest (km²) | Share (%) | *r* |
+|:---------------------------|------:|------:|------:|------:|------:|:-------------|:-------------|------:|------:|
+| Mixture open water |  |  |  | 1,247 | 234 | 769 (2018) | 1,916 (2023) | 82 |  |
+| Mixture flooded vegetation |  |  |  | 280 | 152 | 27 (2024) | 667 (1986) | 18 | -0.197 |
+| Mixture total inundated |  |  |  | 1,527 | 252 | 944 (2018) | 1,996 (1991) | 100 | 0.808**** |
+| NDWI | 0 | 37.6 | 0.0 | 877 | 437 | 0 (1995) | 1,607 (2024) | 57 | 0.792**** |
+| MNDWI | 0 | 98.8 | 27.8 | 1,166 | 243 | 693 (2018) | 1,934 (2023) | 76 | 0.955**** |
+| AWEIsh | 0 | 96.5 | 3.8 | 1,105 | 297 | 28 (1995) | 1,872 (2023) | 72 | 0.906**** |
+| WRI | 1 | 92.9 | 2.5 | 1,092 | 304 | 9 (1995) | 1,875 (2023) | 72 | 0.904**** |
+| MNDWI, 16-day record | 0 | 98.8 | 27.8 | 1,155 | 237 | 621 (2018) | 1,848 (2024) | 76 | 0.959**** |
 
 ![](03.outputs/PNG/record-figure.png)
 
-*Figure 7. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
+*Figure 6. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
 *Band, 95% credible interval.*
 
 ![](03.outputs/PNG/record-year-lines.png)
 
-*Figure 8. Lake Chilwa open water through each year, 1984 to 2025.*
+*Figure 7. Lake Chilwa open water through each year, 1984 to 2025.*
