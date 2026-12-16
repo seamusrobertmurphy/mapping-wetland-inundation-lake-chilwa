@@ -1244,7 +1244,7 @@ MODIS 8-day 500 m surface reflectance composites came from Collection 6.1, from 
 
 The lake's 2012 open-water extent (Section 2.1) was the largest body with MNDWI above zero on 22 February 2012, read from a harmonic model fitted to each pixel. The model had a level, a linear drift, and annual and half-yearly terms, fitted to 243 Landsat scenes from June 2010 to June 2014. It was tested by withholding each of three whole dates, 30 January, 15 February, and 19 April 2012 (Table 3).
 
-For the water index time series, every Landsat scene of Worldwide Reference System path 167, rows 70 and 71, with scene cloud of 80% or less was read. The 1,697 scenes fell on 925 dates from 1984 to 2025, and 133 of them were Tier 2. Tier 2 was included because it held the only scenes of 71 dates, among them 22 October 1995. Each was cut to a lake zone of 3,974 km², the 2012 open-water extent buffered by 15 km within the derived basin. Scenes were resampled to the 30 m grid by nearest neighbour. Tier 2 scenes were registered to the mean MNDWI of all Tier 1 scenes by masked normalised cross-correlation (Padfield, 2012), at 60 m and then at 30 m. A scene was moved where the move raised its Pearson correlation with that mean by 0.02 or more. It was dropped where the correlation stayed below 0.6, or where cloud hid almost all of the zone. Of the 133 Tier 2 scenes, 63 were moved, by a median of 3.5 km, and 29 were dropped. None of 79 Tier 1 control scenes met the rule for a move.
+For the water index time series, every Landsat scene of Worldwide Reference System path 167, rows 70 and 71, with scene cloud of 80% or less was read. The 1,697 scenes fell on 925 dates from 1984 to 2025, and 133 of them were Tier 2. Tier 2 was included because it held the only scenes of 71 dates, among them 22 October 1995. Each was cut to a lake zone of 3,974 km², the lake's HydroLAKES outline (Messager et al., 2016) buffered by 15 km within the derived basin. Scenes were resampled to the 30 m grid by nearest neighbour. Tier 2 scenes were registered to the mean MNDWI of all Tier 1 scenes by masked normalised cross-correlation (Padfield, 2012), at 60 m and then at 30 m. A scene was moved where the move raised its Pearson correlation with that mean by 0.02 or more. It was dropped where the correlation stayed below 0.6, or where cloud hid almost all of the zone. Of the 133 Tier 2 scenes, 63 were moved, by a median of 3.5 km, and 29 were dropped. None of 79 Tier 1 control scenes met the rule for a move.
 
 Clear Landsat 7 views within 24 days of each image date left part of a 2,667 km² box around the lake unseen. The unseen area ranged from 145 km² on 26 September to 1,308 km² on 29 March. HISTARFM (Moreno-Martínez et al., 2020) was therefore rebuilt pixel by pixel to give gap-free monthly reflectance in the six bands for January to September 2012. Its screen for negative NDVI was left out, so that open-water pixels were filled. It used MODIS Terra alone, with its internal cloud flag also masked. MODIS was resampled from the 500 m sinusoidal grid to the 30 m Landsat grid in Universal Transverse Mercator zone 36 South by nearest neighbour. Each band of each pixel was estimated for month $t$ as
 
@@ -1413,7 +1413,7 @@ $$ {#eq-unmix}
 
 where $R_{i}$ was the pixel's reflectance in band $i$, $R_{ik}$ that of endmember $k$, $f_{k}$ its share, and $\varepsilon_{i}$ the residual. Endmembers 1 to 4 were open water, flooded vegetation, dry vegetation, and bare soil. They were the median spectrum of each class at the training points of each date for 2012, and at all 291 points for the yearly record (Figure 3). The shares were solved in the sits package (Simoes et al., 2021; Camara et al., 2024) by non-negative least squares and divided by their sum. This allowed each pixel to be evenly brighter or darker than the endmembers (Drumetz et al., 2016).
 
-The yearly record used the annual geomedians of Digital Earth Africa, the geometric median of each year's clear Landsat observations (Roberts et al., 2017). They covered every year from 1984 to 2025 except 1988. The composites of 1985 and 1992 held no data over the lake, and that of 1987 covered half of it, so those years were left out. Each was cut to a lake zone of 3,974 km², the 2012 open-water extent buffered by 15 km within the derived basin. The shares of each class were summed over the zone.
+The yearly record used the annual geomedians of Digital Earth Africa, the geometric median of each year's clear Landsat observations (Roberts et al., 2017). They covered every year from 1984 to 2025 except 1988. The composites of 1985 and 1992 held no data over the lake, and that of 1987 covered half of it, so those years were left out. Each was cut to a lake zone of 3,974 km², the lake's HydroLAKES outline buffered by 15 km within the derived basin. The shares of each class were summed over the zone.
 
 ![](../03.outputs/PNG/sits_endmembers.png){width="80%"}
 
@@ -2993,8 +2993,8 @@ if (!file.exists("03.outputs/CSV/sits_2012_class_areas.csv")) {
 ```
 
 ```{r sits-yearly-record}
-# The yearly record over the lake zone, the 2012 open-water extent buffered by
-# 15 km within the derived basin, from one cloud-free Landsat composite per year.
+# The yearly record over the lake zone, the HydroLAKES outline of the lake buffered
+# by 15 km within the derived basin, from one cloud-free Landsat composite per year.
 # sits solves the mixture shares with the endmembers of the 291 training points and
 # computes four water indices (Table 2), each with its published water threshold.
 yearly_dir <- file.path(sits_dir, "yearly")
@@ -4791,6 +4791,8 @@ Masek, J. G., Vermote, E. F., Saleous, N. E., Wolfe, R., Hall, F. G., Huemmrich,
 Matthews, M. W. (2011). A current review of empirical procedures of remote sensing in inland and near-coastal transitional waters. *International Journal of Remote Sensing*, *32*(21), 6855-6899.
 
 McFeeters, S. K. (1996). The use of the normalized difference water index (NDWI) in the delineation of open water features. *International Journal of Remote Sensing*, *17*(7), 1425-1432.
+
+Messager, M. L., Lehner, B., Grill, G., Nedeva, I., & Schmitt, O. (2016). Estimating the volume and age of water stored in global lakes using a geo-statistical approach. *Nature Communications*, *7*, 13603. https://doi.org/10.1038/ncomms13603
 
 Mitchell, P. (2012). People and wetlands in Africa. In F. Menotti & A. O'Sullivan (Eds.), *The Oxford handbook of wetland archaeology*. Oxford University Press. https://doi.org/10.1093/oxfordhb/9780199573493.013.0008
 
