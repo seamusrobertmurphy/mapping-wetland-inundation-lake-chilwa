@@ -107,11 +107,16 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 | WRI | 1 | 92.9 | 2.5 | 1,092 | 304 | 9 (1995) | 1,875 (2023) | 72 | 0.904**** |
 | MNDWI, 16-day record | 0 | 98.8 | 27.8 | 1,155 | 237 | 621 (2018) | 1,848 (2024) | 76 | 0.959**** |
 
+![](03.outputs/PNG/yearly-record-bars.png)
+
+*Figure 6. Lake Chilwa yearly open water and flooded vegetation, 1984 to 2025.*\
+*Tick, MNDWI water area of the same composite; MNDWI, Modified Normalised Difference Water Index.*
+
 ![](03.outputs/PNG/record-figure.png)
 
-*Figure 6. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
+*Figure 7. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
 *Band, 95% credible interval.*
 
 ![](03.outputs/PNG/record-year-lines.png)
 
-*Figure 7. Lake Chilwa open water through each year, 1984 to 2025.*
+*Figure 8. Lake Chilwa open water through each year, 1984 to 2025.*

@@ -4532,7 +4532,7 @@ tibble(
   knitr::kable(caption = "The record in summary. Areas are square kilometres.")
 ```
 
-Over the 3,974 km² lake zone, total inundated area in the yearly mixture record averaged 1,527 km² (*SD* = 252) across 38 complete years (Table 6). Open water averaged 1,247 km² (*SD* = 234), from 769 km² in 2018 to 1,916 km² in 2023. Flooded vegetation averaged 280 km² (*SD* = 152), 18.3% of total inundated area, and did not vary with open water between years (*r*(36) = -0.197 \[-0.486 ± 0.131\], *p* = 0.236, *N* = 38). Its share was highest in 1995, at 604 km² or 41.9% of total inundated area, when open water fell to 837 km². Each water index recovered less than total inundated area, from 57.5% for NDWI to 76.4% for MNDWI. All four followed mixture open water, MNDWI most closely (*r*(36) = 0.955 \[0.914 ± 0.976\], *p* < 0.001, *N* = 38) and NDWI least (*r*(36) = 0.792 \[0.632 ± 0.887\], *p* < 0.001, *N* = 38). In 1995, NDWI, AWEIsh, and WRI read 0 to 28 km² of water, against 837 km² of open water in the mixture record. At the training points, MNDWI read 98.8% of open water points as water but 27.8% of flooded vegetation points (Fisher's exact test, *p* < 0.001). AWEIsh and WRI read 3.8% and 2.5% of flooded vegetation points as water, and NDWI none. NDWI also read only 37.6% of open water points as water. The annual mean of the water index time series followed mixture open water (*r*(36) = 0.959 \[0.922 ± 0.979\], *p* < 0.001, *N* = 38), and both placed their lowest year in 2018.
+Over the 3,974 km² lake zone, total inundated area in the yearly mixture record averaged 1,527 km² (*SD* = 252) across 38 complete years (Table 6, Figure 6). Open water averaged 1,247 km² (*SD* = 234), from 769 km² in 2018 to 1,916 km² in 2023. Flooded vegetation averaged 280 km² (*SD* = 152), 18.3% of total inundated area, and did not vary with open water between years (*r*(36) = -0.197 \[-0.486 ± 0.131\], *p* = 0.236, *N* = 38). Its share was highest in 1995, at 604 km² or 41.9% of total inundated area, when open water fell to 837 km². Each water index recovered less than total inundated area, from 57.5% for NDWI to 76.4% for MNDWI. All four followed mixture open water, MNDWI most closely (*r*(36) = 0.955 \[0.914 ± 0.976\], *p* < 0.001, *N* = 38) and NDWI least (*r*(36) = 0.792 \[0.632 ± 0.887\], *p* < 0.001, *N* = 38). In 1995, NDWI, AWEIsh, and WRI read 0 to 28 km² of water, against 837 km² of open water in the mixture record. At the training points, MNDWI read 98.8% of open water points as water but 27.8% of flooded vegetation points (Fisher's exact test, *p* < 0.001). AWEIsh and WRI read 3.8% and 2.5% of flooded vegetation points as water, and NDWI none. NDWI also read only 37.6% of open water points as water. The annual mean of the water index time series followed mixture open water (*r*(36) = 0.959 \[0.922 ± 0.979\], *p* < 0.001, *N* = 38), and both placed their lowest year in 2018.
 
 ::: {.landscape}
 
@@ -4552,7 +4552,38 @@ Over the 3,974 km² lake zone, total inundated area in the yearly mixture record
 
 :::
 
-The same threshold produced the water index time series of open water from 1 January 1984 to 19 December 2025 (Figure 6). Open water averaged 1,163 \[1,096 ± 1,230\] km² (*SD* = 244), from 52 km² on 14 November 2018 to 1,953 km² on 4 May 2023. Within a year, the difference between the lowest and highest steps had a median of 152 km², from 44 km² in 2002 to 856 km² in 2023 (Figure 7). The yearly low fell between October and January in 38 of the 42 years, and the yearly high between February and April in 22. Seasonal migrant fishers spent weeks to months on *zimbowera* inside the reeds and returned home to clear and plant fields from January to April. Fishers from Machinga district travelled south each year to the deeper grounds off Zomba and Phalombe, because the shallow northern waters dried first (Murphy, 2014).
+```{r yearly-record-bars}
+#| eval: true
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 11
+#| fig-height: 5
+# Yearly open water and flooded vegetation from the mixture record, stacked, with the MNDWI water area of the same composite
+# as a tick. Both files are written by chunks sits-yearly-record and sits-yearly-summary. Years under 95% coverage are left out, as in Table 6
+yr <- readr::read_csv("03.outputs/CSV/sits_yearly_record.csv", show_col_types = FALSE)
+cov <- readr::read_csv("03.outputs/CSV/sits_yearly_coverage.csv", show_col_types = FALSE)
+yr <- yr[yr$year %in% cov$year[cov$coverage >= 0.95], ]
+
+bars <- tidyr::pivot_longer(yr, c(`mixture open water`, `mixture flooded vegetation`), names_to = "class", values_to = "km2") |>
+  dplyr::mutate(class = factor(sub("mixture ", "", class), levels = c("flooded vegetation", "open water")))
+
+yearly_plot <- ggplot(bars, aes(year, km2, fill = class)) + geom_col(width = 0.8, colour = "white", linewidth = 0.3) +
+  geom_errorbar(data = yr, aes(year, ymin = MNDWI, ymax = MNDWI, colour = "MNDWI water area"), width = 1, linewidth = 0.9, inherit.aes = FALSE) +
+  scale_fill_manual(values = c(`open water` = "#2563eb", `flooded vegetation` = "#10b981"), breaks = c("open water", "flooded vegetation"), name = NULL) +
+  scale_colour_manual(values = "grey10", name = NULL) + guides(fill = guide_legend(order = 1), colour = guide_legend(order = 2)) +
+  scale_x_continuous(breaks = seq(1985, 2025, 5), expand = c(0.01, 0)) + scale_y_continuous(limits = c(0, 2050), labels = scales::comma, expand = c(0, 0)) +
+  labs(x = NULL, y = expression("area (km"^2*")")) + theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(), legend.position = "top", legend.justification = "left")
+
+ggsave(here::here("03.outputs", "PNG", "yearly-record-bars.png"), yearly_plot, width = 11, height = 5, dpi = 200, bg = "white")
+yearly_plot
+```
+
+*Figure 6. Lake Chilwa yearly open water and flooded vegetation, 1984 to 2025.*\
+*Tick, MNDWI water area of the same composite; MNDWI, Modified Normalised Difference Water Index.*
+
+The same threshold produced the water index time series of open water from 1 January 1984 to 19 December 2025 (Figure 7). Open water averaged 1,163 \[1,096 ± 1,230\] km² (*SD* = 244), from 52 km² on 14 November 2018 to 1,953 km² on 4 May 2023. Within a year, the difference between the lowest and highest steps had a median of 152 km², from 44 km² in 2002 to 856 km² in 2023 (Figure 8). The yearly low fell between October and January in 38 of the 42 years, and the yearly high between February and April in 22. Seasonal migrant fishers spent weeks to months on *zimbowera* inside the reeds and returned home to clear and plant fields from January to April. Fishers from Machinga district travelled south each year to the deeper grounds off Zomba and Phalombe, because the shallow northern waters dried first (Murphy, 2014).
 
 ```{r record-figure}
 #| eval: true
@@ -4592,7 +4623,7 @@ ggsave(here::here("03.outputs", "PNG", "record-figure.png"), record_plot,
 record_plot
 ```
 
-*Figure 6. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
+*Figure 7. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
 *Band, 95% credible interval.*
 
 ```{r record-year-lines}
@@ -4636,7 +4667,7 @@ ggsave(here::here("03.outputs", "PNG", "record-year-lines.png"), year_plot,
 year_plot
 ```
 
-*Figure 7. Lake Chilwa open water through each year, 1984 to 2025.*
+*Figure 8. Lake Chilwa open water through each year, 1984 to 2025.*
 
 The 2018 minimum was the lowest extent observed in the time series, and the annual mean for 2018, at 621 km², concealed it. In November 2018, Landsat observed 1 to 4 km² of open water, but the time series stayed at 52 km², because calibrated MODIS estimated 93 km² for that step. In 1995, the filled Landsat views fell to 331 km² on 22 October, and no Landsat image observed the lake again until 10 January 1996, at 512 km². Key informants described the 1995 to 1996 refill as a recolonisation of fishing camps from south to north. The time series rose from 538 km² on 2 January 1996 to 1,162 km² on 22 March. In 2012, the fieldwork year, open water fell from 1,106 km² on 5 May to 860 km² on 15 December, a loss of 246 km². In that dry season, the northern camps were abandoned first, the reverse of the 1996 refill (Murphy, 2014). The 95% credible interval averaged 321 km² wide before 2000, when Landsat was the only sensor, and 85 km² from 2015.
 
