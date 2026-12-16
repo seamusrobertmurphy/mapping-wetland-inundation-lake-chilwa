@@ -15169,7 +15169,7 @@ if (!file.exists("03.outputs/CSV/sits_2012_blind_accuracy.csv")) {
 # chi-square 0.975 quantile with 6 degrees of freedom, or leave-one-out linear
 # discriminant analysis gives another class, as in chunk chilwa-points-diagnostics;
 # and where the random forest of chunk sits-2012-accuracy gives another class both
-# when the point's area and when its date were held out.
+# when the point's area and when its date formed the test fold of the cross-validation.
 if (!file.exists("03.outputs/CSV/sits_2012_point_review.csv")) {
   jm <- function(a, b) {
     m <- colMeans(a) - colMeans(b); S1 <- stats::cov(a); S2 <- stats::cov(b); S <- (S1 + S2) / 2
