@@ -3908,6 +3908,52 @@ if (!file.exists("03.outputs/PNG/sits_2012_class_maps.png")) {
 }
 ```
 
+```{python gee-assets-2012}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: false
+# The six 2012 class maps of chunk sits-2012-maps, published as a public Earth Engine image collection. Each map goes to the Cloud Storage bucket
+# manuscripts-december-chilwa and is ingested from there, with 255 as no data. Values are 1 bare soil, 2 dry vegetation, 3 flooded vegetation, 4 open water
+import glob, json, os, time, ee
+from google.oauth2.credentials import Credentials
+from google.cloud import storage
+ee.Initialize(project="manuscripts-december"); col = "projects/manuscripts-december/assets/chilwa/lake_chilwa_classes_2012"
+try: done = ee.ImageCollection(col).size().getInfo() == 6
+except ee.EEException: done = False
+
+if not done:
+    c = json.load(open(os.path.expanduser("~/.config/earthengine/credentials")))
+    cred = Credentials(None, refresh_token=c["refresh_token"], client_id=c["client_id"], client_secret=c["client_secret"],
+      token_uri="https://oauth2.googleapis.com/token", scopes=c["scopes"])
+    gcs = storage.Client(project="manuscripts-december", credentials=cred); bucket = gcs.lookup_bucket("manuscripts-december-chilwa")
+    if bucket is None:
+        bucket = gcs.bucket("manuscripts-december-chilwa"); bucket.iam_configuration.uniform_bucket_level_access_enabled = True
+        bucket = gcs.create_bucket(bucket, location="us-central1")
+
+    try: ee.data.getAsset(col)
+    except ee.EEException: ee.data.createAsset({"type": "IMAGE_COLLECTION"}, col)
+    ee.data.setAssetProperties(col, {"description": "Lake Chilwa, Malawi. Land cover on six 2012 dates from a sits random forest "
+      "on gap-filled Landsat 7, 30 m, EPSG:32736. "
+      "Values 1 bare soil, 2 dry vegetation, 3 flooded vegetation, 4 open water.", "class_names": "bare soil,dry vegetation,flooded vegetation,open water",
+      "class_values": "1,2,3,4", "class_palette": "94a3b8,334155,10b981,2563eb"})
+
+    tasks = []
+    for f in sorted(glob.glob("03.outputs/TIF/sits_2012/maps/*/*_class_rf.tif")):
+        d = os.path.basename(os.path.dirname(f)); img = f"{col}/class_{d.replace('-', '_')}"
+        try: ee.data.getAsset(img); continue
+        except ee.EEException: pass
+        blob = bucket.blob(f"classes_2012/{os.path.basename(f)}")
+        if not blob.exists(): blob.upload_from_filename(f)
+        src = [{"sources": [{"uris": [f"gs://{bucket.name}/{blob.name}"]}]}]
+        tasks.append(ee.data.startIngestion(ee.data.newTaskId()[0], {"name": img, "tilesets": src,
+          "bands": [{"id": "class", "missing_data": {"values": [255]}, "pyramiding_policy": "MODE"}], "start_time": f"{d}T00:00:00Z",
+          "properties": {"date": d, "class_names": "bare soil,dry vegetation,flooded vegetation,open water", "class_values": "1,2,3,4"}})["id"])
+
+    while tasks and any(ee.data.getTaskStatus(t)[0]["state"] in ("READY", "RUNNING") for t in tasks): time.sleep(20)
+    ee.data.setAssetAcl(col, json.dumps({"all_users_can_read": True}))
+```
+
 
 ```{r class-map-entropy}
 #| echo: false
