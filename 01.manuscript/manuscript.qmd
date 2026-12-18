@@ -4275,6 +4275,7 @@ yearly_plot
 #| echo: false
 #| warning: false
 #| message: false
+#| results: hide
 #| fig-width: 11
 #| fig-height: 4.6
 # Open water and flooded vegetation shares of each pixel in four years, from the yearly mixture rasters written by chunk sits-yearly-record.
@@ -4294,7 +4295,7 @@ share_maps <- ggplot(px, aes(x, y)) + geom_raster(aes(fill = fill)) + scale_fill
   geom_point(data = key, aes(colour = class), alpha = 0, shape = 15, size = 6) +
   scale_colour_manual(values = c(`open water` = "#2563eb", `flooded vegetation` = "#10b981", land = "#e7e5e4"), name = NULL) +
   guides(colour = guide_legend(override.aes = list(alpha = 1))) + theme_void(base_size = 12) +
-  theme(strip.text = element_text(size = 14, face = "bold", margin = margin(b = 6)), legend.position = "top", legend.justification = "left", panel.spacing = unit(10, "pt"))
+  theme(strip.text = element_text(size = 14, face = "bold", margin = ggplot2::margin(b = 6)), legend.position = "top", legend.justification = "left", panel.spacing = unit(10, "pt"))
 
 ggsave(here::here("03.outputs", "PNG", "yearly-share-maps.png"), share_maps, width = 11, height = 4.6, dpi = 200, bg = "white")
 share_maps
