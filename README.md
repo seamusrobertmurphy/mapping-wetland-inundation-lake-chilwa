@@ -1,4 +1,4 @@
-# Mapping intra- and inter-annual dynamics of open water and flooded vegetation at Lake Chilwa, Malawi, using Landsat and MODIS time-series fusion and participatory mapping
+# Detecting open water and flooded vegetation through four decades of Lake Chilwa's recessions using satellite time-series fusion and participatory mapping
 
 ## Abstract
 
