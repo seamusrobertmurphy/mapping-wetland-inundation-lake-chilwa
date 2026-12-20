@@ -1,5 +1,5 @@
 ---
-title: "Detecting open water and flooded vegetation through four decades of Lake Chilwa's recessions using satellite time-series fusion and participatory mapping"
+title: "Detecting open water and flooded vegetation dynamics through four decades of Lake Chilwa's recessions using satellite time-series fusion and participatory mapping"
 author: 
   - name: Seamus Murphy
     orcid: 0000-0002-1792-0351 

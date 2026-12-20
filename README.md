@@ -1,4 +1,4 @@
-# Detecting open water and flooded vegetation through four decades of Lake Chilwa's recessions using satellite time-series fusion and participatory mapping
+# Detecting open water and flooded vegetation dynamics through four decades of Lake Chilwa's recessions using satellite time-series fusion and participatory mapping
 
 ## Abstract
 
