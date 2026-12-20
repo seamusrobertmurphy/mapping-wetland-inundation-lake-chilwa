@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Inland wetlands are among Earth's most threatened ecosystems, yet tracking their rapid hydro-ecological shifts remains a persistent remote sensing challenge. Across sub-Saharan Africa, where wetlands sustain rural populations and vital fisheries, optical water indices systematically miss water beneath emergent reeds ("flooded vegetation"). Cloud cover and sensor failures interrupt the optical record, and limited access leaves ground-truth data scarce. In Malawi's Lake Chilwa, a shallow, closed-basin Ramsar site supplying 20% of the national fish catch, this observational limitation undermines fisheries governance and contributes to conflict during lake recessions. This study addressed the limitation by integrating multi-sensor spatiotemporal time-series fusion with participatory mapping from migrant fishers to reconstruct Lake Chilwa's inundation dynamics (1984–2025). The Highly Scalable Temporal Adaptive Reflectance Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data gap from sensor failure. A random forest classifier, incorporating spectral mixture analysis and trained on 291 reference points, delineated open water, flooded vegetation, dry vegetation, and bare soil. The classifier achieved an overall accuracy of 91.4% and a producer's accuracy of 94.9% for flooded vegetation. The Modified Normalised Difference Water Index, which maps water where it exceeds zero, reached a producer's accuracy of only 27.8% for that class. In yearly Landsat composites from 1984 to 2025, four water indices recovered at most 76% of total inundated area. Open- water extent underestimated total inundated area by a mean of 18% in those years and by 21%–35% in the six 2012 class maps, both probably lower bounds. Landsat and MODIS observations were assimilated by Kalman filtering into an open-water time series at 16-day steps. Open water averaged 1,163 km² over 42 years but fell to 52 km² in November 2018, the lowest extent observed in the record and concealed by annual means. Wetland monitoring in closed basins should therefore report flooded vegetation alongside open water at sub-annual intervals.
+Inland wetlands are among Earth's most threatened ecosystems, yet tracking their rapid hydro-ecological shifts remains a remote sensing challenge. Across sub-Saharan Africa, where wetlands sustain rural populations and vital fisheries, optical water indices systematically miss water beneath emergent reeds ("flooded vegetation"). Cloud cover and sensor failures interrupt the optical record, and limited access leaves ground-truth data scarce. At Lake Chilwa, Malawi, a closed-basin Ramsar site supplying 20% of the national fish catch, these limitations undermine fisheries governance and contribute to conflict during recessions. This study integrated multi-sensor spatiotemporal time-series fusion with participatory mapping from migrant fishers to reconstruct inundation dynamics from 1984 to 2025. The Highly Scalable Temporal Adaptive Reflectance Fusion Model reconstructed the 2012 Landsat 7 imagery, addressing the data gap from sensor failure. A random forest incorporating spectral mixture analysis, trained on 291 reference points, mapped four classes with 91.4% overall accuracy and 94.9% producer's accuracy for flooded vegetation. The Modified Normalised Difference Water Index reached only 27.8% producer's accuracy for that class. In yearly Landsat composites, four water indices recovered at most 76% of total inundated area. Open-water extent underestimated total inundated area by a mean of 18% in those years and by 21%–35% in the 2012 class maps, both probably lower bounds. Kalman filtering of Landsat and MODIS observations gave a 16-day open-water time series, which fell to 52 km² in November 2018, a low concealed by annual means. Wetland monitoring in closed basins should therefore report flooded vegetation alongside open water at sub-annual intervals.
 
 ## Methods
 
@@ -12,7 +12,8 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 
 ![](03.outputs/PNG/climate-year-lines.png)
 
-*Figure 2. Basin-mean monthly precipitation in each year, 1984 to 2024.*
+*Figure 2. Basin-mean monthly CHIRPS rainfall in each year, 1984 to 2024.*\
+*CHIRPS, Climate Hazards Group InfraRed Precipitation with Station data.*
 
 *Table 1. Temporal coverage of each data stream.*\
 *MODIS, Moderate Resolution Imaging Spectroradiometer.*
@@ -112,11 +113,16 @@ Inland wetlands are among Earth's most threatened ecosystems, yet tracking their
 *Figure 6. Lake Chilwa yearly open water and flooded vegetation, 1984 to 2025.*\
 *Tick, MNDWI water area of the same composite; MNDWI, Modified Normalised Difference Water Index.*
 
+![](03.outputs/PNG/yearly-share-maps.png)
+
+*Figure 7. Lake Chilwa open water and flooded vegetation shares in four years.*\
+*Colours blend by the share of each pixel, at 90 m.*
+
 ![](03.outputs/PNG/record-figure.png)
 
-*Figure 7. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
+*Figure 8. Lake Chilwa open water at 16-day steps, 1984 to 2025.*\
 *Band, 95% credible interval.*
 
 ![](03.outputs/PNG/record-year-lines.png)
 
-*Figure 8. Lake Chilwa open water through each year, 1984 to 2025.*
+*Figure 9. Lake Chilwa open water through each year, 1984 to 2025.*
